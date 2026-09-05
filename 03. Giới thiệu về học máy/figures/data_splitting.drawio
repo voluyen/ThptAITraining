@@ -1,0 +1,77 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Dataset Split" id="dataset-split">
+    <mxGraphModel dx="800" dy="600" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="300" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="DATASET" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=26;" vertex="1" parent="1">
+          <mxGeometry x="250" y="10" width="300" height="34" as="geometry" />
+        </mxCell>
+
+        <!-- Big brace under DATASET -->
+        <mxCell id="bigBrace" style="shape=curlyBracket;whiteSpace=wrap;html=1;rounded=1;direction=south;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="46" width="720" height="16" as="geometry" />
+        </mxCell>
+
+        <!-- Training Dataset label -->
+        <mxCell id="trainLabel" value="Training Dataset" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="40" y="66" width="470" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Testing Dataset label -->
+        <mxCell id="testLabel" value="Testing Dataset" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="520" y="66" width="240" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Small brace under Training Dataset -->
+        <mxCell id="trainBrace" style="shape=curlyBracket;whiteSpace=wrap;html=1;rounded=1;direction=south;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="94" width="470" height="14" as="geometry" />
+        </mxCell>
+
+        <!-- Small brace under Testing Dataset -->
+        <mxCell id="testBrace" style="shape=curlyBracket;whiteSpace=wrap;html=1;rounded=1;direction=south;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="520" y="94" width="240" height="14" as="geometry" />
+        </mxCell>
+
+        <!-- TRAIN bar -->
+        <mxCell id="trainBar" value="TRAIN" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9ead3;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=15;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="118" width="470" height="42" as="geometry" />
+        </mxCell>
+
+        <!-- TEST bar -->
+        <mxCell id="testBar" value="TEST" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9d2e9;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=15;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="510" y="118" width="250" height="42" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow to Train Model -->
+        <mxCell id="arrowTrain" style="endArrow=block;html=1;rounded=0;strokeWidth=2;fillColor=#000000;strokeColor=#000000;" edge="1" parent="1" source="trainBar" target="trainModel">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="275" y="160" as="sourcePoint" />
+            <mxPoint x="275" y="200" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Arrow to Evaluate Model -->
+        <mxCell id="arrowTest" style="endArrow=block;html=1;rounded=0;strokeWidth=2;fillColor=#000000;strokeColor=#000000;" edge="1" parent="1" source="testBar" target="evalModel">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="635" y="160" as="sourcePoint" />
+            <mxPoint x="635" y="200" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Train Model text -->
+        <mxCell id="trainModel" value="Train Model" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="200" y="200" width="150" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Evaluate Model text -->
+        <mxCell id="evalModel" value="Evaluate Model" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="560" y="200" width="150" height="24" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

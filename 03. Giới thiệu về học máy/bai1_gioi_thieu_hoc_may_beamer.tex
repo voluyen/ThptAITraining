@@ -1,0 +1,559 @@
+\documentclass[aspectratio=43,11pt,t]{beamer}
+
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage{listings}
+\usetikzlibrary{matrix}
+
+\setmainfont{Be Vietnam Pro}
+\setsansfont{Be Vietnam Pro}[BoldFont={Be Vietnam Pro Bold},ItalicFont={Be Vietnam Pro Italic},BoldItalicFont={Be Vietnam Pro Bold Italic}]
+\setmonofont{DejaVu Sans Mono}
+\newfontfamily\semiboldFont{Be Vietnam Pro SemiBold}
+
+\definecolor{mainblue}{RGB}{54,124,210}
+\definecolor{darkblue}{RGB}{28,72,140}
+\definecolor{accentred}{RGB}{210,35,35}
+\definecolor{softgreen}{RGB}{220,245,220}
+\definecolor{softred}{RGB}{250,220,220}
+\definecolor{softgray}{RGB}{245,245,245}
+
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamercolor{title}{fg=mainblue}
+\setbeamercolor{frametitle}{fg=mainblue}
+\setbeamerfont{title}{series=\bfseries,size=\Huge}
+\setbeamerfont{frametitle}{size=\Large}
+\setbeamertemplate{frametitle}{%
+  \vspace{0.4em}%
+  {\semiboldFont\Large\usebeamercolor[fg]{frametitle}\insertframetitle\par}%
+  \vspace{0.3em}%
+}
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamercolor{item}{fg=black}
+\setbeamertemplate{itemize item}{\large\textbullet}
+\setbeamertemplate{itemize subitem}{\small$\circ$}
+\setlength{\parskip}{0.25em}
+
+\lstdefinestyle{py}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{softgray},
+  frame=single,
+  framerule=0pt,
+  breaklines=true
+}
+
+\newcommand{\blue}[1]{\textcolor{mainblue}{#1}}
+\newcommand{\red}[1]{\textcolor{accentred}{#1}}
+\newcommand{\In}[1]{%
+\noindent{\color{blue}\textbf{[IN]:}}\ \texttt{#1}\par}
+
+\newcommand{\Out}[1]{%
+\noindent{\color{red}\textbf{[OUT]:}}\ \texttt{#1}\par}
+
+\newsavebox{\jupbox}
+\newlength{\juplblwidth}
+\newenvironment{jupyterin}[1][1]{%
+\def\jupcellnum{#1}%
+\par\addvspace{0.4em}\noindent
+\begin{lrbox}{\jupbox}
+\begin{minipage}{0.78\linewidth}\ttfamily\scriptsize
+}{%
+\end{minipage}
+\end{lrbox}%
+\settowidth{\juplblwidth}{\ttfamily\bfseries\scriptsize In\,[\jupcellnum]:}%
+\noindent\begin{tikzpicture}[baseline=0pt]
+\node[anchor=north west, inner sep=0pt, yshift=-6.5pt] at (0,0) {\color{mainblue}\ttfamily\bfseries\scriptsize In\,[\jupcellnum]:};
+\node[anchor=north west, xshift=\dimexpr\juplblwidth+6pt\relax, rounded corners=2pt, fill=softgray, draw=mainblue, line width=0.5pt, inner sep=6pt] at (0,0) {\usebox{\jupbox}};
+\end{tikzpicture}\par%
+}
+
+\newcommand{\jupyterout}[2][1]{%
+\par\vspace{2pt}\noindent
+{\color{accentred}\ttfamily\bfseries\scriptsize Out[#1]:}\ \texttt{\scriptsize#2}\par\addvspace{0.4em}}
+
+\newcommand{\jupyterstdout}[1]{%
+\par\vspace{2pt}\noindent{\ttfamily\scriptsize#1}\par\addvspace{0.4em}}
+
+\title{GIỚI THIỆU\\VỀ HỌC MÁY}
+\author{Trình bày: Võ Luyện\\Viện Chuyển đổi số\\Trường Đại học Công Thương Hồ Chí Minh}
+\date{}
+
+\begin{document}
+
+% 1
+\begin{frame}[plain,c]
+\begin{columns}[c]
+\column{0.55\textwidth}
+\begin{center}
+{\usebeamerfont{title}\usebeamercolor[fg]{title} GIỚI THIỆU\\[0.15em]VỀ HỌC MÁY}
+\end{center}
+
+\vspace{1em}
+Trình bày: Võ Luyện
+
+Viện Chuyển đổi số
+
+Trường Đại học Công Thương Hồ Chí Minh
+\column{0.45\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/Artificial_neural_network_colored.pdf}
+\end{columns}
+\end{frame}
+
+% 2
+\begin{frame}{Nội dung}
+\begin{enumerate}
+  \item Giới thiệu về học máy
+  \item Thiết kế hệ thống học máy
+  \item Đánh giá hệ thống học máy
+  \item Tiền xử lý dữ liệu
+\end{enumerate}
+\end{frame}
+
+% 3
+\begin{frame}{1. Giới thiệu về học máy}
+\begin{itemize}
+  \item \textbf{Học máy} (Machine Learning) là một lĩnh vực nghiên cứu của Trí tuệ nhân tạo (Artificial Intelligence).
+  \item Thay vì lập trình sẵn mọi quy tắc, máy tính học từ dữ liệu để:
+  \begin{itemize}
+    \item Nhận biết mẫu.
+    \item Dự đoán kết quả.
+    \item Đưa ra quyết định.
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+% 4
+\begin{frame}{Học máy với lập trình truyền thống}
+\centering
+% \begin{tikzpicture}[node distance=1.6cm,>=Latex]
+% \node[align=center,font=\bfseries] at (3,2.3) {Traditional Programming};
+% \node (d1) at (0,1.4) {Data};
+% \node (r1) at (0,0.5) {\red{Rules}};
+% \node[draw,fill=mainblue!20,minimum width=2.1cm,minimum height=1cm,align=center] (c1) at (3,0.95) {Computer\\(software)};
+% \node (o1) at (6,0.95) {\textcolor{green!55!black}{Output}};
+% \draw[->] (d1) -- (c1); \draw[->] (r1) -- (c1); \draw[->] (c1) -- (o1);
+
+% \node[align=center,font=\bfseries] at (3,-1.1) {Machine Learning};
+% \node (d2) at (0,-2.0) {Data};
+% \node (o2) at (0,-2.9) {\textcolor{green!55!black}{Output}};
+% \node[draw,fill=mainblue!20,minimum width=2.1cm,minimum height=1cm,align=center] (c2) at (3,-2.45) {Computer\\(software)};
+% \node (r2) at (6,-2.45) {\red{Rules}};
+% \draw[->] (d2) -- (c2); \draw[->] (o2) -- (c2); \draw[->] (c2) -- (r2);
+% \end{tikzpicture}
+\includegraphics[width=\linewidth]{figures/A-comparison-of-traditional-programming-and-machine-learning.png}
+\end{frame}
+
+% 5
+\begin{frame}{Máy học gì?}
+\begin{itemize}
+  \item Học một ánh xạ (hàm $f$):
+  \[\red{f: x \mapsto y}\]
+  \item $x$: quan sát (dữ liệu), kinh nghiệm.
+  \item $y$: đầu ra cần dự đoán.
+  \item \textbf{Hồi quy} (Regression): $y \in \mathbb{R}$.
+  \item \textbf{Phân loại} (Classification): $y \in \{1,2,\ldots,K\}$.
+\end{itemize}
+\end{frame}
+
+% 6
+\begin{frame}{Máy học từ đâu?}
+\begin{itemize}
+  \item Từ các quan sát trong quá khứ (tập học - training data set):
+  \[
+  D=\{(x_i,y_i)\}_{i=1}^{N}
+  \]
+  \begin{itemize}
+    \item $x_i$: mẫu dữ liệu thứ $i$.
+    \item $y_i$: nhãn (label) tương ứng với $x_i$.
+    \item $N$: số lượng mẫu dữ liệu.
+  \end{itemize}
+  \item Sau khi học: thu được một mô hình, kinh nghiệm, tri thức mới $(f)$.
+  \item Mục đích: dùng mô hình để suy diễn hoặc dự đoán cho quan sát trong tương lai: $y_z=f(z)$.
+\end{itemize}
+\end{frame}
+
+% 7
+\begin{frame}{Các bài toán học máy cơ bản}
+\begin{itemize}
+  \item \textbf{Học có giám sát}: dữ liệu đã được gán nhãn; mô hình học quy luật để dự đoán dữ liệu mới.
+  \item \textbf{Học không giám sát}: dữ liệu không có nhãn; mô hình tự nhận diện mẫu, cấu trúc hoặc quy luật.
+  \item \textbf{Học bán giám sát}: kết hợp ít dữ liệu có nhãn và nhiều dữ liệu không nhãn.
+  \item \textbf{Học tự giám sát}: tự tạo tín hiệu giám sát từ chính dữ liệu.
+\end{itemize}
+\end{frame}
+
+% 8
+\begin{frame}{Các bài toán học máy cơ bản}
+  \centering
+  \includegraphics[width=0.7\linewidth]{figures/Supervised-and-unsupervised-machine-learning-a-Schematic-representation-of-an.png}
+\end{frame}
+
+% 9
+\begin{frame}{Ví dụ thực tế về học máy (1)}
+\begin{itemize}
+\item Dự đoán giá nhà dựa trên diện tích, vị trí và số phòng.
+\end{itemize}
+\centering
+\begin{tabular}{rrrr}
+\toprule
+Số phòng ngủ & Diện tích & Khu đô thị & Giá bán\\
+\midrule
+3 & 2000 & Times City & \$250,000\\
+2 & 800 & Royal City & \$300,000\\
+2 & 850 & Times City & \$150,000\\
+1 & 550 & Times City & \$78,000\\
+4 & 2000 & KĐT Linh Đàm & \$150,000\\
+\midrule
+3 & 2000 & Royal City & ???\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% 10
+\begin{frame}{Ví dụ thực tế về học máy (2)}
+\begin{itemize}
+\item Phân loại email:
+\begin{itemize}
+\item Thư rác.
+\item Thư bình thường.
+\end{itemize}
+\end{itemize}
+\centering
+\includegraphics[width=\linewidth]{figures/Email-spam-filtering.png}
+\end{frame}
+
+% 11
+\begin{frame}{Ví dụ thực tế về học máy (3)}
+\begin{itemize}
+\item Gợi ý sản phẩm.
+\end{itemize}
+\begin{columns}
+  \column{0.5\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/recommendation_systems_1.png}
+
+  \column{0.5\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/recommendation_systems_2.png}
+\end{columns}
+\end{frame}
+
+% 12
+\begin{frame}{2. Thiết kế hệ thống học máy}
+  \centering
+  \includegraphics[width=\linewidth]{figures/how_machine_learning_works_.png}
+\end{frame}
+
+% 13
+\begin{frame}{Thiết kế hệ thống học máy}
+\begin{itemize}
+\item Một số vấn đề quan trọng khi thiết kế hệ thống học máy.
+\item \blue{Lựa chọn tập học (training data)}
+\begin{itemize}
+\item Tập học ảnh hưởng rất lớn đến hiệu quả của hệ thống.
+\item Dữ liệu huấn luyện có đủ để mô hình học quy luật hay không?
+\item Dữ liệu có đầy đủ các trường hợp hệ thống có thể gặp trong thực tế hay không?
+\item Ví dụ học cần đại diện cho dữ liệu trong tương lai.
+\end{itemize}
+\item \blue{Xác định được bài toán học máy nào?}
+\begin{itemize}
+\item Phân loại? $f:x\rightarrow\{0,1,\ldots,K\}$
+\item Hồi quy? $f:x\rightarrow\mathbb{R}$
+\item Phân cụm?
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+% 14
+\begin{frame}{Thiết kế hệ thống học máy}
+\begin{itemize}
+\item \blue{Lựa chọn thuật toán phù hợp cho tác vụ.}
+\begin{itemize}
+\item Decision Tree
+\item Support Vector Machine
+\item Neural Network
+\item \ldots
+\end{itemize}
+\end{itemize}
+\vspace{1cm}
+\centering
+{\Large\red{Không tồn tại một thuật toán tốt nhất cho mọi bài toán.}}
+\end{frame}
+
+% 15
+\begin{frame}{Chia dữ liệu}
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/data_splitting.png}
+\end{frame}
+
+% 16
+\begin{frame}{Chiến lược chia dữ liệu}
+\begin{itemize}
+\item Hold-out
+\item Stratified sampling (Xem thêm)
+\item Cross-Validation
+\end{itemize}
+\end{frame}
+
+% 17
+\begin{frame}{Hold-out}
+  \centering
+  \includegraphics[width=\linewidth]{figures/hold_out.png}
+\vspace{.3cm}
+\begin{itemize}
+\item Chia tập dữ liệu thành 2 tập con độc lập: tập huấn luyện và tập kiểm tra.
+\begin{itemize}
+\item Tập huấn luyện: huấn luyện mô hình.
+\item Tập kiểm tra: đánh giá hiệu suất của mô hình sau khi huấn luyện.
+\end{itemize}
+\item Tỉ lệ chia thường gặp: 70/30, 80/20.
+\item Nếu dùng validation: 70/15/15 hoặc 80/10/10.
+\end{itemize}
+\end{frame}
+
+% 18
+\begin{frame}{Cross-validation}
+  \begin{itemize}
+  \item K-Fold Cross Validation
+  \begin{itemize}
+  \item Chia tập dữ liệu thành $k$ tập con có kích thước bằng nhau (fold).
+  \item Lặp lại $k$ lần: train trên $k-1$ fold và kiểm tra trên fold còn lại.
+  \item Lấy trung bình $k$ giá trị lỗi để thu được lỗi tổng thể.
+  \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Cross-validation}
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/Cross-validation-mechanism-Kuhn-Johnson-2013.png}
+\end{frame}
+
+% 19
+\begin{frame}{Chiến lược lựa chọn siêu tham số (1)}
+\begin{itemize}
+\item Nhiều mô hình học máy yêu cầu xác định trước các siêu tham số (hyperparameters), ví dụ:
+\begin{itemize}
+\item Decision Tree: max depth.
+\item KNN: số láng giềng $k$.
+\item SVM: $C$, kernel.
+\item Neural network: learning rate, batch size, \ldots
+\end{itemize}
+\item Các siêu tham số ảnh hưởng trực tiếp đến khả năng học và hiệu năng của mô hình.
+\item \textbf{Mục tiêu}: tìm bộ siêu tham số giúp mô hình đạt hiệu năng tốt nhất trên tập Validation.
+\end{itemize}
+\end{frame}
+
+% 20
+\begin{frame}{Chiến lược lựa chọn siêu tham số (2)}
+\textbf{Grid Search}
+\begin{itemize}
+\item Grid Search là phương pháp thử nghiệm toàn bộ các tổ hợp siêu tham số trong một tập giá trị được xác định trước.
+\item Các bước thực hiện:
+\begin{itemize}
+\item Xây dựng tập giá trị ứng viên cho từng siêu tham số.
+\item Huấn luyện mô hình với từng tổ hợp.
+\item Đánh giá trên Validation Set.
+\item Chọn tổ hợp cho kết quả tốt nhất.
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+% 21
+\begin{frame}{3. Đánh giá hệ thống học máy}
+\begin{itemize}
+\item Đối với bài toán hồi quy
+\begin{itemize}
+\item MAE
+\item MSE, RMSE (Xem thêm)
+\end{itemize}
+\item Đối với bài toán phân loại
+\begin{itemize}
+\item Accuracy
+\item Confusion Matrix
+\item Precision và Recall
+\item F1-Score
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+% 22
+\begin{frame}[fragile]{Metrics: MAE}
+\begin{itemize}
+\item Đối với bài toán hồi quy.
+\item MAE (Mean Absolute Error)
+\[\mathrm{MAE}=\frac{1}{n}\sum_{i=1}^{n}|y_i-\hat{y}_i|\]
+\item Trong đó:
+\begin{itemize}
+\item $y$: giá trị đầu ra thực sự.
+\item $\hat{y}$: giá trị đầu ra của mô hình.
+\end{itemize}
+\end{itemize}
+
+% \In{from sklearn.metrics import mean\_absolute\_error}
+% \In{y\_true = [3, -0.5, 2, 7]}
+% \In{y\_pred = [2.5, 0.0, 2, 8]}
+% \In{mean\_absolute\_error(y\_true, y\_pred)}
+
+% \vspace{0.3cm}
+
+% \Out{0.5}
+
+\begin{jupyterin}[1]
+from sklearn.metrics import mean\_absolute\_error\\
+y\_true = [3, -0.5, 2, 7]\\
+y\_pred = [2.5, 0.0, 2, 8]\\
+mean\_absolute\_error(y\_true, y\_pred)
+\end{jupyterin}
+\jupyterout[1]{0.5}
+\end{frame}
+
+% 23
+\begin{frame}[fragile]{Metrics: Accuracy}
+\begin{itemize}
+\item Đối với bài toán phân loại.
+\end{itemize}
+\[\mathrm{Accuracy}=\frac{\text{Số dự đoán đúng}}{\text{Tổng số dự đoán}}\]
+\begin{jupyterin}[2]
+from sklearn.metrics import accuracy\_score\\
+y\_pred = [0, 2, 1, 3]\\
+y\_true = [0, 1, 2, 3]\\
+accuracy\_score(y\_true, y\_pred)
+\end{jupyterin}
+\jupyterout[2]{0.5}
+\begin{itemize}
+\item Accuracy có thể gây hiểu nhầm khi dữ liệu mất cân bằng.
+\item Ví dụ: 95 người không bệnh, 5 người bệnh; dự đoán tất cả là không bệnh vẫn đạt 95\% Accuracy.
+\end{itemize}
+\end{frame}
+
+% 24
+\begin{frame}{Metrics: Confusion Matrix}
+\centering
+\includegraphics[width=0.8\textwidth]{figures/confusion-Matrix.png}
+
+% \vspace{0.6cm}
+% Trục dòng: nhãn thực tế. Trục cột: nhãn dự đoán.
+\end{frame}
+
+% 25
+\begin{frame}{Metrics: Confusion Matrix}
+\begin{itemize}
+\item \blue{TP (True Positive)}: mô hình dự đoán Positive và thực tế cũng là Positive.
+\item \red{FP (False Positive)}: mô hình dự đoán Positive nhưng thực tế là Negative.
+\item \blue{TN (True Negative)}: mô hình dự đoán Negative và thực tế cũng là Negative.
+\item \red{FN (False Negative)}: mô hình dự đoán Negative nhưng thực tế là Positive.
+\end{itemize}
+
+\vspace{0.3cm}
+
+\centering
+\small
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{|>{\centering\arraybackslash}m{3.2cm}|>{\centering\arraybackslash}m{3.2cm}|>{\centering\arraybackslash}m{3.2cm}|}
+\hline
+\cellcolor{gray!15} & \cellcolor{gray!15}\textbf{Predicted\newline Positive} & \cellcolor{gray!15}\textbf{Predicted\newline Negative} \\
+\hline
+\cellcolor{gray!15}\textbf{Actual\newline Positive} & \cellcolor{green!20}True Positive\newline(TP) & \cellcolor{red!15}False Negative\newline(FN) \\
+\hline
+\cellcolor{gray!15}\textbf{Actual\newline Negative} & \cellcolor{red!15}False Positive\newline(FP) & \cellcolor{green!20}True Negative\newline(TN) \\
+\hline
+\end{tabular}
+\end{frame}
+
+% 26
+\begin{frame}{Metrics: Precision và Recall}
+\begin{itemize}
+\item \textbf{Precision}: trong số các mẫu được dự đoán là Positive, có bao nhiêu mẫu thực sự Positive.
+\[\mathrm{Precision}=\frac{TP}{TP+FP}\]
+\item \textbf{Recall}: mô hình tìm được bao nhiêu mẫu Positive trong tổng số các mẫu Positive thực tế.
+\[\mathrm{Recall}=\frac{TP}{TP+FN}\]
+\end{itemize}
+\end{frame}
+
+% 27
+\begin{frame}[fragile]{Metrics: F1-score}
+\begin{itemize}
+\item F1-Score kết hợp Precision và Recall thành một độ đo duy nhất.
+\end{itemize}
+\[F1=\frac{2\times(\mathrm{Precision}\times\mathrm{Recall})}{\mathrm{Precision}+\mathrm{Recall}}\]
+\begin{jupyterin}[3]
+import numpy as np\\
+from sklearn.metrics import f1\_score\\
+y\_true = [0, 1, 2, 0, 1, 2]\\
+y\_pred = [0, 2, 1, 0, 0, 1]\\
+print(f1\_score(y\_true, y\_pred, average='macro'))\\
+print(f1\_score(y\_true, y\_pred, average='micro'))\\
+print(f1\_score(y\_true, y\_pred, average='weighted'))
+\end{jupyterin}
+\jupyterout[3]{0.267 \textbar\ 0.33 \textbar\ 0.267}
+\end{frame}
+
+% 28
+\begin{frame}{4. Tiền xử lý dữ liệu}
+\textbf{Tại sao cần tiền xử lý dữ liệu?}
+
+Dữ liệu thực tế thường chứa:
+\begin{itemize}
+\item Dữ liệu thiếu.
+\item Dữ liệu trùng lặp hoặc nhiễu.
+\item Dữ liệu ở nhiều thang đo khác nhau.
+\end{itemize}
+Nếu không được xử lý phù hợp, dữ liệu kém chất lượng có thể làm giảm hiệu năng và độ chính xác của mô hình học máy.
+\end{frame}
+
+% 29
+\begin{frame}{Làm sạch dữ liệu}
+\begin{itemize}
+\item Dữ liệu thiếu
+\begin{itemize}
+\item Điền giá trị thay thế (Mean, Median, Mode).
+\item Hoặc loại bỏ các mẫu bị thiếu dữ liệu.
+\end{itemize}
+\item Dữ liệu trùng lặp
+\begin{itemize}
+\item Phát hiện và loại bỏ các bản ghi lặp lại.
+\end{itemize}
+\item Dữ liệu nhiễu
+\begin{itemize}
+\item Sửa lỗi hoặc loại bỏ các giá trị bất thường (Outliers).
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+% 30
+\begin{frame}{Biến đổi dữ liệu}
+\begin{itemize}
+\item Chuẩn hóa dữ liệu
+\begin{itemize}
+\item Đưa các thuộc tính số về cùng thang đo.
+\end{itemize}
+\item Phương pháp chuẩn hóa:
+\begin{itemize}
+\item Min-max normalization
+\[X_{scaled}=\frac{X_i-X_{min}}{X_{max}-X_{min}}\]
+\item Z-score normalization
+\[X_{scaled}=\frac{X_i-\mu}{\sigma}\]
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+% 31
+\begin{frame}{Tổng kết}
+\begin{itemize}
+\item Giới thiệu về học máy.
+\item Thiết kế hệ thống học máy: chia dữ liệu, lựa chọn mô hình, lựa chọn tham số, huấn luyện.
+\item Các độ đo đánh giá hệ thống học máy: MAE, Accuracy, Confusion Matrix, Precision, Recall, F1-score.
+\item Tiền xử lý dữ liệu: làm sạch và biến đổi dữ liệu.
+\end{itemize}
+\end{frame}
+
+\end{document}
