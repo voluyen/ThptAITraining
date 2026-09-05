@@ -11,3 +11,9 @@
 *.synctex.gz
 *.bbl
 *.blg
+
+# Moi truong ao Python
+.venv/
+
+# macOS
+.DS_Store
