@@ -1,0 +1,1042 @@
+\documentclass[11pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.symbols, shapes.arrows, positioning, arrows.meta,
+                decorations.pathreplacing, fit, backgrounds}
+
+% Font chinh: Arial - co san tren ca Windows lan macOS, du dau tieng Viet
+\setmainfont{Arial}
+% Font code: DejaVu Sans Mono lay tu chinh TeX Live (goi "dejavu"),
+% nen may nao cai TeX cung tim thay - khong phu thuoc font he thong.
+%   Muon dung Consolas (chi co tren Windows) thi thay 5 dong duoi bang:
+%   \setmonofont{Consolas}
+% LUU Y: DejaVu Sans Mono thieu vai chu tieng Viet co dau (o, e, ...),
+% vi vay khong go tieng Viet co dau trong \texttt{} va trong lstlisting.
+\setmonofont{DejaVuSansMono}[
+  Extension=.ttf, UprightFont=*, BoldFont=*-Bold,
+  ItalicFont=*-Oblique, BoldItalicFont=*-BoldOblique]
+
+\definecolor{codebg}{RGB}{245,245,245}
+% Mau cho cac so do minh hoa
+\definecolor{npA}{RGB}{ 77,199,190}
+\definecolor{npB}{RGB}{ 26,180,168}
+\definecolor{npC}{RGB}{ 58,199,235}
+\definecolor{npD}{RGB}{ 42,140,206}
+\definecolor{npE}{RGB}{ 22, 71,124}
+\definecolor{npWarn}{RGB}{230,120, 40}
+
+\lstset{
+  language=Python,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\footnotesize,
+  aboveskip=5pt,
+  belowskip=5pt,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{orange},
+  showstringspaces=false,
+  breaklines=true,
+  extendedchars=true,
+  inputencoding=utf8,
+  frame=single,
+  numbers=none,
+}
+
+\title[Pandas \& Matplotlib]{Pandas \& Matplotlib --- Xử lý và trực quan hóa dữ liệu}
+\subtitle{Thư viện cho Trí tuệ nhân tạo (2)}
+\author[Võ Luyện]{Trình bày: Võ Luyện}
+\date{}
+
+\begin{document}
+
+\frame{\titlepage}
+
+\begin{frame}{Nội dung bài học}
+\footnotesize
+\begin{columns}[t]
+  \begin{column}{0.48\textwidth}
+    \textbf{Phần A --- Pandas}
+    \tableofcontents[sections={1-8}, hideallsubsections]
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \textbf{Phần B --- Matplotlib}
+    \tableofcontents[sections={9-15}, hideallsubsections]
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Mục tiêu bài học}
+\begin{columns}[t]
+\begin{column}{0.48\textwidth}
+\textbf{Với Pandas}
+\begin{itemize}\footnotesize
+  \item Trình bày cấu trúc của Series và DataFrame
+  \item Nhập dữ liệu từ tệp CSV và kiểm tra tổng quan
+  \item Phân biệt \texttt{loc} và \texttt{iloc} khi truy cập
+  \item Lọc dữ liệu bằng \textbf{boolean masking}
+  \item Tạo cột dẫn xuất và sắp xếp bảng
+  \item Tổng hợp theo nhóm bằng \texttt{groupby}
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Với Matplotlib}
+\begin{itemize}\footnotesize
+  \item Phân biệt Figure và Axes
+  \item Vẽ sáu dạng biểu đồ cơ bản và chọn dạng hợp với câu hỏi
+  \item Đặt tiêu đề, tên trục, chú giải và lưới
+  \item Bố trí nhiều biểu đồ trên một lưới
+  \item Xuất biểu đồ ra tệp ảnh
+  \item Vẽ trực tiếp từ DataFrame bằng \texttt{.plot()}
+\end{itemize}
+\end{column}
+\end{columns}
+\vfill
+\begin{block}{Liên hệ với bài trước}
+NumPy đảm nhiệm \textbf{tính toán trên khối số}. Bài này bổ sung hai thành phần còn lại:
+\textbf{Pandas} cho \textit{dữ liệu dạng bảng}, \textbf{Matplotlib} cho \textit{biểu diễn trực quan}.
+\end{block}
+\end{frame}
+
+% =====================================================================
+\section{Dữ liệu dạng bảng và giới hạn của NumPy}
+
+\begin{frame}{Cấu trúc của dữ liệu dạng bảng}
+\begin{center}
+\begin{tikzpicture}[
+    hd/.style={draw=npE, fill=npE, text=white, minimum height=0.5cm,
+               inner xsep=2pt, anchor=west, font=\scriptsize\bfseries},
+    cl/.style={draw=npE, minimum height=0.45cm,
+               inner xsep=2pt, anchor=west, font=\scriptsize}
+  ]
+  % Moi cot mot be rong rieng: cot ho ten dai hon cac cot so
+  \foreach \x/\w/\t in {0/2.9/hoten, 2.9/1.5/lop, 4.4/1.3/toan, 5.7/1.7/chieucao}
+    \node[hd, minimum width=\w cm] at (\x, 0) {\t};
+  \foreach \r/\a/\b/\c/\d in {%
+      1/Nguyen Van An/10A1/8.5/170,
+      2/Tran Thi Binh/10A1/9.0/158,
+      3/Le Hoang Cuong/10A1/6.5/175} {
+    \node[cl, minimum width=2.9cm, fill=npA!18] at (0,   -\r*0.45) {\a};
+    \node[cl, minimum width=1.5cm, fill=npA!18] at (2.9, -\r*0.45) {\b};
+    \node[cl, minimum width=1.3cm, fill=npC!25] at (4.4, -\r*0.45) {\c};
+    \node[cl, minimum width=1.7cm, fill=npC!25] at (5.7, -\r*0.45) {\d};
+  }
+  \draw[npWarn, thick, decorate, decoration={brace, amplitude=4pt}]
+    (-0.12, -1.58) -- (-0.12, -0.26);
+  \node[font=\scriptsize\bfseries, color=npWarn, align=right, anchor=east]
+    at (-0.35, -0.92) {chữ và số\\ nằm chung\\ một bảng};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item Mỗi \textbf{cột} là một loại thông tin và có \textbf{tên riêng}
+  \item Mỗi \textbf{hàng} là một đối tượng --- ở đây là một học sinh
+  \item Các cột \textbf{khác kiểu nhau}: tên là chữ, điểm là số thập phân, lớp là chữ
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Giới hạn của \texttt{ndarray} với dữ liệu hỗn hợp}
+\begin{block}{Câu hỏi}
+Ta đã có \texttt{ndarray} của NumPy. Nếu nhét cả bảng trên vào một mảng NumPy thì sao?
+\end{block}
+\pause
+\begin{alertblock}{Trả lời}
+\begin{itemize}\footnotesize
+  \item Một \texttt{ndarray} chỉ mang \textbf{một \texttt{dtype} chung}: trộn chữ với số buộc
+        NumPy đưa mọi phần tử về cùng một kiểu --- ở đây là chữ, nên ta \textbf{mất khả năng
+        tính toán}
+  \item Cột không có tên. Muốn lấy điểm Toán phải nhớ "cột số 2" --- rất dễ nhầm
+  \item Không có \textbf{index} cho hàng, nên không tra cứu được theo tên
+\end{itemize}
+\end{alertblock}
+\pause
+\begin{block}{Kết luận}
+Ta cần một cấu trúc chuyên cho \textbf{bảng dữ liệu}: có tên cột và \textbf{index},
+mỗi cột mang một kiểu riêng --- đó chính là \textbf{Pandas}.
+\end{block}
+\end{frame}
+
+\begin{frame}{Thư viện Pandas}
+\begin{itemize}
+  \item \textbf{Pandas} --- thư viện xử lý \textbf{dữ liệu dạng bảng} của Python, ra đời năm 2008
+  \item Tên bắt nguồn từ \textit{panel data} --- một thuật ngữ trong thống kê
+  \item Là công cụ tiêu chuẩn để \textbf{đọc, tổng hợp và chuẩn bị dữ liệu dạng bảng}
+        trong các dự án AI
+\end{itemize}
+\pause
+\begin{block}{Vị trí trong quy trình phát triển AI}
+\begin{center}
+\begin{tikzpicture}[
+    st/.style={draw=npE, thick, rounded corners=3pt, minimum width=2.3cm,
+               minimum height=0.85cm, align=center, font=\scriptsize\bfseries},
+    ar/.style={-{Stealth[length=3mm]}, npE, thick}
+  ]
+  \node[st, fill=npA!30] (a) at (0, 0) {Thu thập\\ dữ liệu};
+  \node[st, fill=npC!35] (b) at (2.9, 0) {\textbf{Pandas}\\ xử lý bảng};
+  \node[st, fill=npD!35] (c) at (5.8, 0) {\textbf{Matplotlib}\\ quan sát};
+  \node[st, fill=npE!30] (d) at (8.7, 0) {NumPy $+$ mô hình\\ huấn luyện};
+  \draw[ar] (a) -- (b);  \draw[ar] (b) -- (c);  \draw[ar] (c) -- (d);
+\end{tikzpicture}
+\end{center}
+\end{block}
+\begin{itemize}
+  \item Người làm AI thường tốn \textbf{phần lớn thời gian} ở hai bước giữa
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Series và DataFrame}
+
+\begin{frame}{Hai cấu trúc dữ liệu cốt lõi}
+\begin{center}
+\begin{tikzpicture}[
+    hd/.style={draw=npE, fill=npE, text=white, minimum width=1.35cm,
+               minimum height=0.48cm, font=\scriptsize\bfseries},
+    cl/.style={draw=npE, minimum width=1.35cm, minimum height=0.44cm,
+               font=\scriptsize},
+    ix/.style={draw=npE, fill=npA!45, minimum width=0.62cm,
+               minimum height=0.44cm, font=\scriptsize\bfseries}
+  ]
+  % --- Series
+  \node[font=\footnotesize\bfseries] at (0.35, 0.85) {Series};
+  \node[hd, minimum width=0.62cm] at (-0.35, 0.30) {};
+  \node[hd] at (0.68, 0.30) {toan};
+  \foreach \r/\i/\v in {1/0/8.5, 2/1/9.0, 3/2/6.5} {
+    \node[ix] at (-0.35, 0.30-\r*0.44) {\i};
+    \node[cl, fill=npC!25] at (0.68, 0.30-\r*0.44) {\v};
+  }
+  \node[font=\tiny, align=center, text width=2.6cm] at (0.2, -1.75)
+       {một chiều\\ (dữ liệu + index)};
+
+  % --- DataFrame
+  \begin{scope}[xshift=4.2cm]
+    \node[font=\footnotesize\bfseries] at (2.05, 0.85) {DataFrame};
+    \node[hd, minimum width=0.62cm] at (-0.35, 0.30) {};
+    \foreach \c/\t in {0/hoten, 1/toan, 2/van} {
+      \node[hd] at (0.68+\c*1.35, 0.30) {\t};
+    }
+    \foreach \r/\i/\a/\b/\c in {1/0/An/8.5/7.0, 2/1/Binh/9.0/8.5, 3/2/Cuong/6.5/5.5} {
+      \node[ix] at (-0.35, 0.30-\r*0.44) {\i};
+      \node[cl, fill=npA!18] at (0.68, 0.30-\r*0.44) {\a};
+      \node[cl, fill=npC!25] at (2.03, 0.30-\r*0.44) {\b};
+      \node[cl, fill=npC!25] at (3.38, 0.30-\r*0.44) {\c};
+    }
+    \node[font=\tiny, align=center, text width=4.5cm] at (1.5, -1.75)
+         {nhiều Series ghép lại,\\ dùng chung một index};
+  \end{scope}
+
+  % --- chu thich index / columns
+  \draw[npWarn, thick, -{Stealth[length=2mm]}] (-1.5, -0.5) -- (-0.75, -0.5);
+  \node[font=\tiny\bfseries, color=npWarn, anchor=east] at (-1.55, -0.5) {index};
+  \draw[npWarn, thick, -{Stealth[length=2mm]}] (4.9, 1.0) -- (4.9, 0.55);
+  \node[font=\tiny\bfseries, color=npWarn, anchor=south] at (4.9, 1.05) {columns};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\footnotesize
+  \item \textbf{Series} --- cấu trúc dữ liệu \textbf{một chiều} kèm \textbf{index}
+  \item \textbf{DataFrame} --- cấu trúc \textbf{hai chiều}: nhiều cột dùng chung một index
+  \item \textbf{index} định danh từng hàng, \textbf{columns} là tên các cột
+  \item Lấy một cột của DataFrame, chẳng hạn \texttt{df["toan"]}, ta được một \textbf{Series}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Khởi tạo Series}
+\begin{lstlisting}
+import pandas as pd          # "pd" is the standard alias
+
+diem = pd.Series([8.5, 9.0, 6.5], name="toan")
+print(diem)
+# 0    8.5
+# 1    9.0
+# 2    6.5
+# Name: toan, dtype: float64
+
+print(diem.mean())      # 8.0   -> same statistics as NumPy
+print(diem.to_numpy())  # [8.5 9.  6.5]  -> a NumPy array
+\end{lstlisting}
+\begin{itemize}\footnotesize
+  \item \texttt{pd} là tên gọi tắt (tiếng Anh: \textit{alias}) quy ước, giống \texttt{np} của NumPy
+  \item \texttt{.to\_numpy()} dùng khi cần lấy dữ liệu của Series ra dưới dạng mảng NumPy
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Index --- truy cập theo index thay vì theo vị trí}
+\begin{lstlisting}
+diem = pd.Series([8.5, 9.0, 6.5], index=["An", "Binh", "Cuong"])
+print(diem)
+# An       8.5
+# Binh     9.0
+# Cuong    6.5
+# dtype: float64
+
+print(diem["Binh"])     # 9.0  -> looked up by NAME
+\end{lstlisting}
+\begin{block}{Nhận xét}
+Với NumPy ta phải nhớ "phần tử số 1". Với Pandas ta gọi thẳng \texttt{"Binh"}.
+Code vì thế \textbf{dễ đọc và ít sai} hơn hẳn.
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Khởi tạo DataFrame từ \texttt{dict}}
+\begin{lstlisting}
+data = {
+    "hoten": ["Nguyen Van An", "Tran Thi Binh",
+              "Le Hoang Cuong"],
+    "lop":   ["10A1", "10A1", "10A1"],
+    "toan":  [8.5, 9.0, 6.5],
+    "van":   [7.0, 8.5, 5.5],
+}
+df = pd.DataFrame(data)
+print(df)
+#             hoten   lop  toan  van
+# 0   Nguyen Van An  10A1   8.5  7.0
+# 1   Tran Thi Binh  10A1   9.0  8.5
+# 2  Le Hoang Cuong  10A1   6.5  5.5
+\end{lstlisting}
+\begin{itemize}\footnotesize
+  \item Mỗi \textbf{khóa} của dict thành một \textbf{tên cột}, mỗi \textbf{giá trị} thành nội dung cột
+  \item Index \texttt{0, 1, 2} được Pandas tự đánh nếu ta không chỉ định
+  \item \texttt{df} là tên biến quy ước cho một DataFrame
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Nhập dữ liệu và kiểm tra ban đầu}
+
+\begin{frame}[fragile]{Đọc dữ liệu từ tệp CSV}
+\begin{lstlisting}
+df = pd.read_csv("data/diem_hocsinh.csv")
+print(df.shape)     # (20, 7)  -> 20 rows, 7 columns
+print(df.head(3))   # first 3 rows
+#             hoten   lop gioitinh  toan  van  anh  chieucao
+# 0   Nguyen Van An  10A1      Nam   8.5  7.0  9.0       170
+# 1   Tran Thi Binh  10A1       Nu   9.0  8.5  8.0       158
+# 2  Le Hoang Cuong  10A1      Nam   6.5  5.5  7.0       175
+\end{lstlisting}
+\begin{itemize}\footnotesize
+  \item \textbf{CSV} (\textit{comma-separated values}) --- file văn bản, mỗi dòng một hàng,
+        các ô cách nhau bởi dấu phẩy. Excel mở và lưu được định dạng này
+  \item \texttt{read\_csv} tự đọc dòng đầu làm \textbf{tên cột} và tự đoán kiểu từng cột
+  \item Pandas còn có \texttt{read\_excel}, \texttt{read\_json}, \texttt{read\_sql}, \ldots
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Kiểm tra nhanh dữ liệu}
+\begin{lstlisting}
+df.head()        # first 5 rows   -> what does it look like?
+df.tail()        # last 5 rows        -> is the file complete?
+df.shape         # (20, 7)            -> how big is it?
+df.columns       # column names   -> what do I have?
+df.info()        # the data type of every column
+df.describe()    # count/mean/std/min/max of number cols
+df.isna().sum()  # empty cells per column -> any missing?
+\end{lstlisting}
+\begin{itemize}\footnotesize
+  \item \texttt{isna().sum()} đếm ô trống của từng cột --- ở bảng này đều bằng \texttt{0}
+\end{itemize}
+\begin{alertblock}{Quy tắc thực hành}
+Luôn chạy \texttt{head()} và \texttt{info()} \textbf{ngay sau khi đọc file}.
+Rất nhiều lỗi về sau đến từ việc không biết dữ liệu của mình thực sự trông thế nào.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{info()} --- kiểu dữ liệu của từng cột}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+df.info()
+# RangeIndex: 20 entries, 0 to 19
+# Data columns (total 7 columns):
+#  #   Column    Non-Null Count  Dtype
+# ---  ------    --------------  -----
+#  0   hoten     20 non-null     object
+#  1   lop       20 non-null     object
+#  2   gioitinh  20 non-null     object
+#  3   toan      20 non-null     float64
+#  4   van       20 non-null     float64
+#  5   anh       20 non-null     float64
+#  6   chieucao  20 non-null     int64
+\end{lstlisting}
+\begin{itemize}\footnotesize
+  \item Trong bảng này, các cột \texttt{object} chứa \textbf{dữ liệu dạng chữ};
+        \texttt{float64} là số thập phân, \texttt{int64} là số nguyên --- đúng các
+        \texttt{dtype} đã học ở NumPy
+  \item Mỗi cột mang \textbf{một kiểu riêng} --- khác biệt căn bản so với \texttt{ndarray}
+  \item \texttt{Non-Null Count} là số ô có dữ liệu; ở đây cả bảy cột đều đủ 20 hàng
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{describe()} --- thống kê mô tả}
+\begin{lstlisting}
+print(df[["toan", "van"]].describe().round(2))
+#         toan    van
+# count  20.00  20.00     <- number of values
+# mean    7.38   7.28     <- average
+# std     1.49   1.29     <- standard deviation (spread)
+# min     4.50   5.00
+# 25%     6.38   6.38     <- a quarter are below this
+# 50%     7.50   7.25     <- the median
+# 75%     8.50   8.12
+# max     9.50   9.50
+\end{lstlisting}
+\begin{block}{Ý nghĩa}
+Chỉ với một lệnh, ta có toàn bộ \textbf{thống kê mô tả} (descriptive statistics) của các cột
+số: mức trung bình, độ phân tán và khoảng giá trị.
+\end{block}
+\end{frame}
+
+% =====================================================================
+\section{Truy cập dữ liệu: loc và iloc}
+
+\begin{frame}[fragile]{Truy cập cột}
+\begin{lstlisting}
+diem_toan = df["toan"]            # one column   -> Series
+bang_diem = df[["toan", "van"]]   # list of cols -> DataFrame
+
+print(type(diem_toan))     # ...core.series.Series
+print(type(bang_diem))     # ...core.frame.DataFrame
+
+print(df["toan"].mean().round(2))  # 7.38
+print(df["toan"].max())            # 9.5
+\end{lstlisting}
+\begin{alertblock}{Lưu ý}
+\texttt{df["toan"]} $\to$ \textbf{một cột} (Series). \quad
+\texttt{df[["toan"]]} $\to$ \textbf{bảng có một cột} (DataFrame).\\
+Hai dấu ngoặc vuông vì bên trong là một \texttt{list} tên cột.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{\texttt{loc} và \texttt{iloc} --- index so với vị trí}
+\begin{center}
+\begin{tikzpicture}[
+    hd/.style={draw=npE, fill=npE, text=white, minimum width=1.5cm,
+               minimum height=0.48cm, font=\scriptsize\bfseries},
+    cl/.style={draw=npE, minimum width=1.5cm, minimum height=0.44cm,
+               font=\scriptsize},
+    ix/.style={draw=npE, fill=npA!45, minimum width=0.7cm,
+               minimum height=0.44cm, font=\scriptsize\bfseries}
+  ]
+  \node[hd, minimum width=0.7cm] at (0, 0) {};
+  \foreach \c/\t in {0/hoten, 1/lop, 2/toan} \node[hd] at (1.1+\c*1.5, 0) {\t};
+  \foreach \r/\i/\a/\b/\c in {1/0/An/10A1/8.5, 2/1/Binh/10A1/9.0, 3/2/Cuong/10A1/6.5} {
+    \node[ix] at (0, -\r*0.44) {\i};
+    \node[cl, fill=npA!18] at (1.1, -\r*0.44) {\a};
+    \node[cl, fill=npA!18] at (2.6, -\r*0.44) {\b};
+    \node[cl, fill=npC!25] at (4.1, -\r*0.44) {\c};
+  }
+  % highlight loc -- row 0 of the "toan" column
+  \draw[npD, ultra thick] (3.35, -0.22) rectangle (4.85, -0.66);
+  \node[font=\scriptsize\bfseries, color=npD, anchor=west] at (5.25, -0.30)
+       {\texttt{df.loc[0, "toan"]}};
+  \node[font=\tiny, color=npD, anchor=west] at (5.25, -0.62)
+       {theo \textbf{index}: hàng \textit{0}, cột tên \textit{toan}};
+  % highlight iloc -- two rows lower, addressed by position instead
+  \draw[npWarn, ultra thick, dashed] (3.35, -1.10) rectangle (4.85, -1.54);
+  \node[font=\scriptsize\bfseries, color=npWarn, anchor=west] at (5.25, -1.18)
+       {\texttt{df.iloc[2, 2]}};
+  \node[font=\tiny, color=npWarn, anchor=west] at (5.25, -1.50)
+       {theo \textbf{số thứ tự}: hàng \textit{2}, cột \textit{2}};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\footnotesize
+  \item \texttt{loc} --- \textbf{lo}cation theo \textbf{index} và tên cột
+  \item \texttt{iloc} --- \textbf{i}nteger location, theo \textbf{số thứ tự}, đếm từ 0 như NumPy
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{loc} --- truy cập theo index}
+\begin{lstlisting}
+print(df.loc[0, "hoten"])          # Nguyen Van An
+
+# rows 0..2, columns "hoten" and "toan"
+print(df.loc[0:2, ["hoten", "toan"]])
+#             hoten  toan
+# 0   Nguyen Van An   8.5
+# 1   Tran Thi Binh   9.0
+# 2  Le Hoang Cuong   6.5
+
+print(df.loc[:, "toan"].mean().round(2))   # ":" = all rows
+\end{lstlisting}
+\begin{alertblock}{Lưu ý}
+Với \texttt{loc}, \texttt{0:2} lấy \textbf{cả} hàng 2 --- \textbf{khác} slicing của Python và NumPy
+(vốn bỏ đầu mút cuối). Lý do: đây là \textbf{index}, không phải vị trí.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{iloc} --- truy cập theo vị trí}
+\begin{lstlisting}
+print(df.iloc[0])         # the whole first row, as a Series
+print(df.iloc[0, 0])      # Nguyen Van An  -> row 0, column 0
+
+print(df.iloc[0:2])       # rows 0 and 1 -> end excluded
+print(df.iloc[-1])        # the last row
+print(df.iloc[0:3, 0:3])  # a 3x3 block, like NumPy
+\end{lstlisting}
+\begin{block}{Tóm tắt}
+\begin{itemize}
+  \item Biết \textbf{tên} $\to$ dùng \texttt{loc} \quad (thường gặp hơn, code dễ đọc hơn)
+  \item Biết \textbf{vị trí} $\to$ dùng \texttt{iloc} \quad (giống hệt thói quen NumPy)
+\end{itemize}
+\end{block}
+\end{frame}
+
+% =====================================================================
+\section{Lọc dữ liệu theo điều kiện}
+
+\begin{frame}[fragile]{Boolean masking}
+\begin{lstlisting}
+dk = df["toan"] >= 8      # a Series of True/False, one per row
+print(dk.head(3))
+# 0     True
+# 1     True
+# 2    False
+
+gioi = df[dk]             # keep only the rows where dk is True
+print(gioi.shape)         # (9, 7)
+
+# usually written in a single line:
+print(df[df["toan"] >= 8].shape)     # (9, 7)
+\end{lstlisting}
+\begin{itemize}\footnotesize
+  \item Bước 1: so sánh $\to$ được một Series toàn \texttt{True}/\texttt{False}, gọi là \textbf{boolean mask}
+  \item Bước 2: đưa mask vào \texttt{df[...]} $\to$ giữ lại đúng các hàng \texttt{True}
+  \item Cùng một ý tưởng \textbf{boolean masking} đã dùng với mảng NumPy
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Kết hợp nhiều điều kiện}
+\begin{lstlisting}
+# AND: &   OR: |   NOT: ~   -- each condition needs ()
+gioi_a1 = df[(df["toan"] >= 8) & (df["lop"] == "10A1")]
+print(gioi_a1[["hoten", "toan"]])
+#             hoten  toan
+# 0   Nguyen Van An   8.5
+# 1   Tran Thi Binh   9.0
+
+nu_hoac_cao = df[(df["gioitinh"] == "Nu")
+                 | (df["chieucao"] > 175)]
+print(nu_hoac_cao.shape)     # (12, 7)
+\end{lstlisting}
+\begin{alertblock}{Lưu ý}
+\begin{itemize}
+  \item Dùng \texttt{and} / \texttt{or} của Python $\to$ \textbf{báo lỗi}. Phải dùng \texttt{\&} và \texttt{|}
+  \item Quên dấu ngoặc quanh từng điều kiện $\to$ kết quả sai hoặc lỗi khó hiểu
+\end{itemize}
+\end{alertblock}
+\end{frame}
+
+% =====================================================================
+\section{Tạo cột dẫn xuất và sắp xếp}
+
+\begin{frame}[fragile]{Tạo cột dẫn xuất (derived column)}
+\begin{lstlisting}
+# a new column built from the existing columns
+df["diemtb"] = (df["toan"] + df["van"] + df["anh"]) / 3
+df["diemtb"] = df["diemtb"].round(2)
+
+# a column of text built from a condition
+df["xeploai"] = "Chua dat"
+df.loc[df["diemtb"] >= 6.5, "xeploai"] = "Kha"
+df.loc[df["diemtb"] >= 8.0, "xeploai"] = "Gioi"
+
+print(df[["hoten", "diemtb", "xeploai"]].head(3))
+#             hoten  diemtb xeploai
+# 0   Nguyen Van An    8.17    Gioi
+# 1   Tran Thi Binh    8.50    Gioi
+# 2  Le Hoang Cuong    6.33  Chua dat
+\end{lstlisting}
+\begin{itemize}\footnotesize
+  \item Phép tính áp dụng cho \textbf{cả cột cùng lúc} --- vector hóa, không cần vòng lặp
+  \item Gán vào tên cột \textbf{chưa tồn tại} $\to$ Pandas tạo cột mới
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Sắp xếp, loại bỏ cột và ghi ra tệp}
+\begin{lstlisting}
+top = df.sort_values("diemtb", ascending=False)
+print(top[["hoten", "diemtb"]].head(3))
+#           hoten  diemtb
+# 11   Ly Thi Nga    9.50
+# 19   Ta Thi Yen    8.83
+# 9   Ngo Thi Lan    8.50
+
+top = top.reset_index(drop=True)   # renumber 0, 1, 2, ...
+
+# sort by two keys: class first, then score inside each class
+df.sort_values(["lop", "diemtb"], ascending=[True, False])
+
+df = df.drop(columns=["xeploai"])      # remove a column
+df.to_csv("ket_qua.csv", index=False)  # do not write the index
+\end{lstlisting}
+\begin{itemize}\footnotesize
+  \item \texttt{sort\_values} trả về \textbf{bảng mới}, bảng gốc không đổi --- muốn giữ phải gán lại
+  \item Index bên trái vẫn là \texttt{11, 19, 9} --- \textbf{index đi theo hàng};
+        \texttt{reset\_index(drop=True)} đánh số lại từ \texttt{0}
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Nhóm và tổng hợp dữ liệu}
+
+\begin{frame}{\texttt{groupby} --- chia, áp dụng, gộp}
+\begin{center}
+\begin{tikzpicture}[
+    bx/.style={draw=npE, minimum width=1.35cm, minimum height=0.42cm,
+               font=\scriptsize},
+    rs/.style={draw=npE, minimum width=0.95cm, minimum height=0.42cm,
+               font=\scriptsize},
+    ar/.style={-{Stealth[length=2.5mm]}, npE, thick},
+    lb/.style={font=\scriptsize\bfseries, color=npE}
+  ]
+  % --- 1. chia: the original rows, mixed up
+  \node[lb] at (0, 1.05) {1. Chia};
+  \foreach \r/\t/\c in {0/10A1/npA, 1/10A2/npC, 2/10A1/npA,
+                        3/10A3/npD, 4/10A2/npC, 5/10A1/npA} {
+    \node[bx, fill=\c!45] at (0, 0.55-\r*0.42) {\t};
+  }
+
+  % --- 2. tinh: same rows, now sorted into three groups
+  \node[lb] at (4.05, 1.05) {2. Tính trên từng nhóm};
+  \foreach \k in {0,1,2} \node[bx, fill=npA!45] at (3.5, 0.55-\k*0.42) {10A1};
+  \foreach \k in {0,1}   \node[bx, fill=npC!45] at (3.5, -0.95-\k*0.42) {10A2};
+  \node[bx, fill=npD!45] at (3.5, -2.05) {10A3};
+  \node[font=\tiny, color=npE, anchor=west] at (4.35, 0.13) {$\to$ mean};
+  \node[font=\tiny, color=npE, anchor=west] at (4.35, -1.16) {$\to$ mean};
+  \node[font=\tiny, color=npE, anchor=west] at (4.35, -2.05) {$\to$ mean};
+
+  % --- 3. gop: one row per group
+  \node[lb] at (7.95, 1.05) {3. Gộp};
+  \foreach \g/\t/\v/\c in {0/10A1/7.08/npA, 1/10A2/7.50/npC, 2/10A3/7.50/npD} {
+    \node[rs, fill=\c!45]  at (7.5, -0.20-\g*0.42) {\t};
+    \node[rs, fill=white]  at (8.45, -0.20-\g*0.42) {\v};
+  }
+
+  \draw[ar] (0.8, -0.65) -- (2.7, -0.65);
+  \node[font=\tiny, color=npE] at (1.75, -0.42) {theo cột \texttt{lop}};
+  \draw[ar] (5.85, -0.65) -- (6.9, -0.65);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\footnotesize
+  \item Đây là mẫu \textbf{split -- apply -- combine}: chia theo nhóm, tính trên từng nhóm,
+        rồi gộp kết quả thành một bảng
+  \item Trả lời được những câu như \textit{"lớp nào học Toán tốt nhất?"} chỉ trong một dòng
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{groupby} trong Pandas}
+\begin{lstlisting}
+print(df.groupby("lop")["toan"].mean().round(2))
+# lop
+# 10A1    7.08
+# 10A2    7.50
+# 10A3    7.50
+# Name: toan, dtype: float64
+
+# several statistics at once
+print(df.groupby("lop")["toan"]
+        .agg(["count", "mean", "max"]).round(2))
+#       count  mean  max
+# lop
+# 10A1      6  7.08  9.0
+# 10A2      7  7.50  9.5
+# 10A3      7  7.50  9.5
+\end{lstlisting}
+\begin{itemize}\footnotesize
+  \item Đọc từ trái sang phải: \textit{gom theo lớp} $\to$ \textit{lấy cột toan} $\to$ \textit{tính trung bình}
+  \item Cột dùng để gom (\texttt{lop}) trở thành \textbf{index} của bảng kết quả
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{value\_counts} --- phân bố của một cột phân loại}
+\begin{lstlisting}
+print(df["lop"].value_counts())
+# lop
+# 10A2    7
+# 10A3    7
+# 10A1    6
+
+print(df["gioitinh"].value_counts())
+# gioitinh
+# Nam    10
+# Nu     10
+\end{lstlisting}
+\begin{itemize}\footnotesize
+  \item Đếm số lần mỗi giá trị xuất hiện, kết quả sắp theo thứ tự giảm dần
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Quy trình làm việc với Pandas}
+
+\begin{frame}{Quy trình làm việc cơ bản với Pandas}
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    st/.style={draw=npE, thick, rounded corners=3pt, minimum width=1.75cm,
+               minimum height=0.95cm, align=center, font=\scriptsize\bfseries},
+    ar/.style={-{Stealth[length=2.5mm]}, npE, thick}
+  ]
+  \node[st, fill=npA!30] (a) at (0.00, 0) {Đọc};
+  \node[st, fill=npA!30] (b) at (2.05, 0) {Kiểm tra};
+  \node[st, fill=npC!30] (c) at (4.10, 0) {Truy cập\\ Lọc};
+  \node[st, fill=npC!30] (d) at (6.15, 0) {Biến đổi};
+  \node[st, fill=npD!30] (e) at (8.20, 0) {Tổng hợp};
+  \node[st, fill=npE!25] (f) at (10.25, 0) {Xuất};
+  \draw[ar] (a) -- (b);  \draw[ar] (b) -- (c);  \draw[ar] (c) -- (d);
+  \draw[ar] (d) -- (e);  \draw[ar] (e) -- (f);
+\end{tikzpicture}}
+\end{center}
+\begin{itemize}\footnotesize
+  \item \textbf{Đọc} --- \texttt{read\_csv}
+  \item \textbf{Kiểm tra} --- \texttt{head}, \texttt{info}, \texttt{shape}, \texttt{describe}, \texttt{isna}
+  \item \textbf{Truy cập / Lọc} --- \texttt{loc}, \texttt{iloc}, boolean masking
+  \item \textbf{Biến đổi} --- tạo cột dẫn xuất, \texttt{sort\_values}, \texttt{drop}
+  \item \textbf{Tổng hợp} --- \texttt{groupby}, \texttt{value\_counts}
+  \item \textbf{Xuất} --- \texttt{to\_csv}, hoặc chuyển sang Matplotlib để vẽ
+\end{itemize}
+\begin{block}{Ý nghĩa}
+Các hàm đã học không rời rạc: mỗi hàm ứng với \textbf{một bước} của cùng một quy trình,
+và nhiều bài toán trên dữ liệu bảng đều đi qua sáu bước này.
+\end{block}
+\end{frame}
+
+\begin{frame}
+\vfill
+\begin{center}
+  {\Huge \textbf{Thực hành}}
+\end{center}
+\vfill
+\end{frame}
+
+% =====================================================================
+\section{Vai trò của trực quan hóa}
+
+\begin{frame}{Bảng số và biểu đồ}
+\begin{center}
+  \includegraphics[width=0.93\textwidth]{figures/bang_vs_bieudo.png}
+\end{center}
+\begin{itemize}\footnotesize
+  \item Bảng số bên trái \textbf{chính xác} nhưng phải đọc từng dòng mới thấy quy luật
+  \item Biểu đồ bên phải cho thấy \textbf{xu hướng} chỉ trong một cái liếc mắt
+  \item Mắt người rất giỏi nhận ra \textbf{hình dạng}, rất kém nhận ra quy luật trong dãy số
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Thư viện Matplotlib}
+\begin{itemize}
+  \item \textbf{Matplotlib} --- một trong những thư viện \textbf{trực quan hóa} phổ biến
+        của Python
+  \item Nhận thẳng \texttt{list}, mảng NumPy hay cột Pandas làm dữ liệu đầu vào
+  \item Dùng cho cả hai mục đích: \textbf{quan sát} dữ liệu và \textbf{trình bày} kết quả
+\end{itemize}
+\pause
+\begin{block}{Vai trò trong quy trình phát triển mô hình AI}
+\begin{itemize}
+  \item \textbf{Trước khi huấn luyện} --- xem dữ liệu có gì bất thường, có giá trị lạ không
+  \item \textbf{Trong khi huấn luyện} --- vẽ đường sai số để biết mô hình có đang học không
+  \item \textbf{Sau khi huấn luyện} --- trình bày kết quả cho người khác hiểu
+\end{itemize}
+\end{block}
+\end{frame}
+
+% =====================================================================
+\section{Cấu trúc một biểu đồ Matplotlib}
+
+\begin{frame}[fragile]{Quy trình vẽ tối thiểu với \texttt{pyplot}}
+\begin{lstlisting}
+import matplotlib.pyplot as plt   # "plt" is the alias
+
+thang = [1, 2, 3, 4, 5, 6]
+luot  = [120, 135, 128, 160, 205, 240]
+
+plt.plot(thang, luot)
+plt.show()                            # draw the figure
+\end{lstlisting}
+\begin{itemize}\footnotesize
+  \item \texttt{pyplot} là phần "vẽ nhanh" của Matplotlib; \texttt{plt} là tên gọi tắt quy ước
+  \item \texttt{plot(x, y)} nối các điểm $(x_i, y_i)$ thành một đường
+  \item \texttt{show()} là lệnh \textbf{kết thúc}: hiện hình ra màn hình.
+        Trong Jupyter Notebook có thể bỏ qua, nhưng nên giữ cho thành thói quen
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Figure và Axes}
+\begin{center}
+  \includegraphics[width=0.88\textwidth]{figures/anatomy.png}
+\end{center}
+\begin{itemize}\footnotesize
+  \item \textbf{Figure} --- cả tờ giấy. \textbf{Axes} --- một vùng vẽ có trục nằm trên tờ giấy đó
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Hai giao diện: \texttt{pyplot} và hướng đối tượng}
+\begin{lstlisting}
+# Style 1 -- plt.*  : short. Used in this deck.
+plt.plot(x, y)
+plt.title("Chart")
+plt.show()
+
+# Style 2 -- object : convenient for subplots
+fig, ax = plt.subplots()
+ax.plot(x, y)
+ax.set_title("Chart")
+plt.show()
+\end{lstlisting}
+\begin{itemize}\footnotesize
+  \item Cùng cho ra một kết quả. Lối 1 gọn hơn cho người mới bắt đầu
+  \item Chú ý quy tắc đặt tên: \texttt{plt.title} $\leftrightarrow$ \texttt{ax.set\_title},
+        \texttt{plt.xlabel} $\leftrightarrow$ \texttt{ax.set\_xlabel}
+  \item Đọc code trên mạng sẽ gặp cả hai --- biết trước để khỏi bối rối
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Các dạng biểu đồ cơ bản}
+
+\begin{frame}{Sáu dạng biểu đồ cơ bản}
+\begin{center}
+  \includegraphics[width=0.97\textwidth]{figures/chart_types.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Chọn biểu đồ theo câu hỏi}
+\begin{center}\footnotesize
+\begin{tabular}{@{}p{1.7cm}p{4.6cm}p{3.9cm}@{}}
+\textbf{Hàm} & \textbf{Câu hỏi trả lời được} & \textbf{Ví dụ} \\
+\hline\rule{0pt}{2.8ex}%
+\texttt{plot}    & Giá trị thay đổi thế nào theo thứ tự hoặc theo thời gian? & Lượt truy cập theo tháng \\[4pt]
+\texttt{bar}     & Các nhóm khác nhau ra sao khi đặt cạnh nhau?              & Điểm trung bình từng lớp \\[4pt]
+\texttt{hist}    & Dữ liệu phân bố như thế nào?                              & Phân bố điểm Toán \\[4pt]
+\texttt{scatter} & Hai đại lượng có quan hệ với nhau không?                  & Điểm Toán và điểm Văn \\[4pt]
+\texttt{boxplot} & Trung vị và độ phân tán của mỗi nhóm ra sao?              & So sánh ba môn \\[4pt]
+\texttt{pie}     & Mỗi phần chiếm bao nhiêu trong tổng thể?                  & Tỉ lệ học sinh mỗi lớp \\
+\end{tabular}
+\end{center}
+\begin{block}{Quy tắc thực hành}
+Chọn biểu đồ theo \textbf{câu hỏi cần trả lời}, không theo thói quen. Cùng một bộ dữ liệu,
+mỗi câu hỏi khác nhau đòi hỏi một dạng biểu đồ khác nhau.
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{plot} và \texttt{bar}}
+\begin{lstlisting}
+# line: a value changing along an ordered axis
+plt.plot(thang, luot, marker="o")
+plt.show()
+
+# bar: compare separate categories
+mon  = ["Toan", "Van", "Anh"]
+diem = [7.38, 7.28, 7.82]
+plt.bar(mon, diem)
+plt.show()
+\end{lstlisting}
+\begin{itemize}\footnotesize
+  \item \texttt{marker="o"} chấm rõ từng điểm dữ liệu thật, phần còn lại chỉ là đường nối
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{scatter} và \texttt{hist}}
+\begin{lstlisting}
+# scatter: one dot per row, to look for a relationship
+plt.scatter(df["toan"], df["van"])
+plt.xlabel("Diem Toan")
+plt.ylabel("Diem Van")
+plt.show()
+
+# hist: how the values spread out; "bins" = number of buckets
+plt.hist(df["toan"], bins=10)
+plt.show()
+\end{lstlisting}
+\begin{block}{Cách đọc biểu đồ phân tán}
+Trong biểu đồ \texttt{scatter}, nếu các chấm \textbf{tụ quanh một đường đi lên} thì hai đại
+lượng \textbf{tăng cùng nhau}. Đây là bước đầu của việc tìm quan hệ trong dữ liệu.
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{pie} và \texttt{boxplot}}
+\begin{lstlisting}
+so_hs = df["lop"].value_counts()
+plt.pie(so_hs, labels=so_hs.index, autopct="%1.0f%%")
+plt.show()
+
+plt.boxplot([df["toan"], df["van"], df["anh"]],
+            tick_labels=["Toan", "Van", "Anh"])
+plt.show()
+\end{lstlisting}
+\begin{itemize}\footnotesize
+  \item \texttt{autopct="\%1.0f\%\%"} in phần trăm lên từng miếng bánh
+  \item Hộp trong \texttt{boxplot} chứa \textbf{50\% dữ liệu ở giữa}, vạch trong hộp là
+        \textbf{trung vị}; giá trị nằm xa phần dữ liệu chính được vẽ riêng thành
+        \textbf{ngoại lệ} (outlier)
+  \item Hộp càng ngắn $\to$ 50\% dữ liệu ở giữa càng \textbf{tập trung}
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Chú giải và định dạng biểu đồ}
+
+\begin{frame}{Yêu cầu tối thiểu về nhãn}
+\begin{center}
+  \includegraphics[width=0.98\textwidth]{figures/trang_tri.png}
+\end{center}
+\begin{itemize}\footnotesize
+  \item Người xem \textbf{không ngồi cạnh bạn}: trục là gì, đơn vị nào, đường nào là ai ---
+        phải ghi rõ trên hình
+  \item Quy tắc: biểu đồ phải có đủ nhãn để người xem tự hiểu --- \textbf{tiêu đề},
+        \textbf{tên trục} nếu có, và \textbf{chú giải} khi cần
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Các lệnh định dạng}
+\begin{lstlisting}
+plt.figure(figsize=(8, 4))          # size in inches (w, h)
+
+plt.plot(thang, lop_a, color="blue", marker="o", label="10A1")
+plt.plot(thang, lop_b, color="orange", marker="s",
+         linestyle="--", label="10A2")
+
+plt.title("Diem trung binh theo thang")
+plt.xlabel("Thang")
+plt.ylabel("Diem trung binh")
+plt.ylim(0, 10)              # fix the y range
+plt.legend()                 # show the labels given above
+plt.grid(True, alpha=0.3)    # alpha = transparency, 0..1
+plt.show()
+\end{lstlisting}
+\begin{itemize}\footnotesize
+  \item \texttt{legend()} chỉ hiện được khi mỗi đường đã có \texttt{label=...}
+  \item \texttt{linestyle}: \texttt{"-"} liền, \texttt{"--"} đứt, \texttt{":"} chấm;
+        \texttt{marker}: \texttt{"o"} \texttt{"s"} \texttt{"\^{}"} \texttt{"*"}
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Lưới biểu đồ và xuất hình}
+
+\begin{frame}{Lưới biểu đồ (subplots)}
+\begin{center}
+  \includegraphics[width=0.82\textwidth]{figures/subplots.png}
+\end{center}
+\begin{itemize}\footnotesize
+  \item Dùng khi muốn \textbf{so sánh nhiều góc nhìn} của cùng một bộ dữ liệu cạnh nhau
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{subplots} và \texttt{savefig}}
+\begin{lstlisting}
+fig, ax = plt.subplots(2, 2, figsize=(10, 6))   # 2 x 2 Axes
+
+ax[0, 0].plot(x, y)
+ax[0, 1].bar(mon, diem)
+ax[1, 0].scatter(df["toan"], df["van"])
+ax[1, 1].hist(df["chieucao"], bins=8)
+
+ax[0, 0].set_title("Duong")      # note: set_title, not title
+plt.tight_layout()               # avoid overlapping
+plt.savefig("bieu_do.png", dpi=150, bbox_inches="tight")
+plt.show()
+\end{lstlisting}
+\begin{itemize}\footnotesize
+  \item \texttt{ax} là một \textbf{mảng Axes}: \texttt{ax[hàng, cột]} --- đánh số từ 0 như NumPy
+  \item Với subplots, nên dùng \texttt{ax[i, j].set\_title()} để chỉ rõ đang đặt tiêu đề
+        cho ô nào
+  \item Lưu hình \textbf{trước} khi hiển thị là thói quen an toàn: sau \texttt{show()},
+        trạng thái của Figure có thể thay đổi tùy môi trường chạy
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Vẽ biểu đồ trực tiếp từ Pandas}
+
+\begin{frame}{\texttt{DataFrame.plot()}}
+\begin{center}
+  \includegraphics[width=0.85\textwidth]{figures/pandas_plot.png}
+\end{center}
+\begin{itemize}\footnotesize
+  \item Pandas gọi Matplotlib giúp ta: tên cột thành \textbf{chú giải}, index thành \textbf{trục ngang}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Cú pháp \texttt{.plot(kind=...)}}
+\begin{lstlisting}
+tb = df.groupby("lop")[["toan", "van", "anh"]].mean()
+tb.plot(kind="bar")
+plt.ylabel("Diem trung binh")
+plt.show()
+
+df["toan"].plot(kind="hist", bins=10)      # one column
+df.plot(kind="scatter", x="toan", y="van")  # two columns
+plt.show()
+\end{lstlisting}
+\begin{block}{Mạch xử lý của toàn bài}
+\begin{center}\footnotesize
+\texttt{read\_csv} $\to$ \texttt{groupby} $\to$ \texttt{.plot()} $\to$ \texttt{savefig}\\[2pt]
+\textbf{Pandas} xử lý dữ liệu \quad$\cdot$\quad \textbf{Matplotlib} trực quan hóa kết quả
+\end{center}
+\end{block}
+\end{frame}
+
+% =====================================================================
+\section{Tổng kết và thực hành}
+
+\begin{frame}{Bốn công cụ, bốn vai trò}
+\begin{center}
+\begin{tikzpicture}[
+    st/.style={draw=npE, thick, rounded corners=3pt, minimum width=2.45cm,
+               minimum height=1.7cm, align=center, font=\scriptsize},
+    ar/.style={-{Stealth[length=3mm]}, npE, thick}
+  ]
+  \node[st, fill=npA!30] (a) at (0.00, 0) {\textbf{Python}\\[3pt] logic\\ chương trình};
+  \node[st, fill=npC!30] (b) at (2.80, 0) {\textbf{NumPy}\\[3pt] tính toán\\ trên mảng};
+  \node[st, fill=npD!30] (c) at (5.60, 0) {\textbf{Pandas}\\[3pt] xử lý\\ dữ liệu bảng};
+  \node[st, fill=npE!25] (d) at (8.40, 0) {\textbf{Matplotlib}\\[3pt] trực quan hóa};
+  \draw[ar] (a) -- (b);  \draw[ar] (b) -- (c);  \draw[ar] (c) -- (d);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\footnotesize
+  \item \textbf{Python} cung cấp cú pháp và luồng điều khiển cho cả chương trình
+  \item \textbf{NumPy} tính trên cả mảng số cùng lúc thay vì lặp qua từng phần tử
+  \item \textbf{Pandas} tổ chức và xử lý \textbf{dữ liệu dạng bảng}
+  \item \textbf{Matplotlib} biến dữ liệu thành \textbf{biểu đồ} để quan sát và trình bày
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Tổng kết}
+\begin{columns}[t]
+\begin{column}{0.48\textwidth}
+\textbf{Pandas}
+\begin{itemize}\footnotesize
+  \item \texttt{DataFrame} --- bảng có tên cột, mỗi cột một kiểu
+  \item Đọc bằng \texttt{read\_csv}, rồi kiểm tra nhanh bằng \texttt{head} và \texttt{info}
+  \item \texttt{loc} theo index, \texttt{iloc} theo vị trí
+  \item Lọc bằng \textbf{boolean masking}, nhớ \texttt{\&} \texttt{|} và dấu ngoặc
+  \item Cột dẫn xuất được tính \textbf{vector hóa} trên cả cột
+  \item \texttt{groupby} trả lời câu hỏi "theo từng nhóm thì sao?"
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Matplotlib}
+\begin{itemize}\footnotesize
+  \item Figure là khung hình, Axes là vùng vẽ có trục
+  \item Mỗi dạng biểu đồ ứng với một dạng câu hỏi về dữ liệu
+  \item Thiếu tiêu đề và tên trục $\to$ biểu đồ không diễn đạt được gì
+  \item \texttt{subplots} để so sánh nhiều góc nhìn
+  \item \texttt{savefig} nên đặt trước \texttt{show}
+  \item \texttt{df.plot()} nối trực tiếp Pandas với Matplotlib
+\end{itemize}
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+\begin{frame}
+\vfill
+\begin{center}
+  {\Huge \textbf{Thực hành}}
+\end{center}
+\vfill
+\end{frame}
+
+\end{document}
