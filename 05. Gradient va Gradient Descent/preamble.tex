@@ -1,0 +1,56 @@
+\documentclass[aspectratio=43,11pt]{beamer}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{vietnamese}
+\usetheme{Boadilla}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools,graphicx,hyperref,tikz,array}
+\usepackage{colortbl,multicol,listings,pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing,shapes.geometric,calc,fit,backgrounds,matrix}
+
+% Màu ngữ nghĩa (theo template ASE)
+\definecolor{positive}{HTML}{0173B2}
+\definecolor{negative}{HTML}{DE8F05}
+\definecolor{emphasis}{HTML}{029E73}
+\definecolor{neutral}{gray}{0.55}
+\definecolor{cbPurple}{HTML}{CC78BC}
+\newcommand{\pos}[1]{\textcolor{positive}{#1}}
+\newcommand{\con}[1]{\textcolor{negative}{#1}}
+\newcommand{\HL}[1]{\textcolor{emphasis}{#1}}
+
+% Tên màu dùng trong các phần slide (ánh xạ về bảng màu ASE)
+\colorlet{mainblue}{positive}
+\definecolor{darkblue}{HTML}{014F77}
+\colorlet{cbOrange}{negative}
+\colorlet{cbGreen}{emphasis}
+\definecolor{accentred}{HTML}{C0392B}
+\definecolor{softblue}{HTML}{DCEBF5}
+\definecolor{softorange}{HTML}{FBEBD0}
+\definecolor{softgreen}{HTML}{D9F0E8}
+\definecolor{softred}{HTML}{F8DCD8}
+\definecolor{softgray}{gray}{0.95}
+\newcommand{\blue}[1]{\textcolor{mainblue}{#1}}
+\newcommand{\red}[1]{\textcolor{accentred}{#1}}
+\newcommand{\orange}[1]{\textcolor{cbOrange}{#1}}
+\newcommand{\green}[1]{\textcolor{cbGreen}{#1}}
+\newcommand{\semiboldFont}{\bfseries}
+
+\lstdefinestyle{py}{basicstyle=\ttfamily\scriptsize,backgroundcolor=\color{softgray},frame=single,framerule=0pt,breaklines=true}
+
+% Style dùng chung cho sơ đồ (TikZ)
+\tikzset{
+  nrn/.style={circle,draw=darkblue,fill=softblue,minimum size=0.8cm,inner sep=0pt,font=\small},
+  nin/.style={nrn,fill=softgray},
+  nhid/.style={nrn,fill=softblue},
+  nout/.style={nrn,fill=softorange,draw=cbOrange!80!black},
+  conn/.style={-{Stealth[length=4pt]},draw=black!55,line width=0.4pt},
+  lbl/.style={font=\small,text=black!80},
+}
+
+\title[Gradient \& Gradient Descent]{How Machines Learn: Gradient, Gradient Descent và các mô hình IAIO}
+\subtitle{Ôn tập IAIO/VAIO}
+\author[Võ Luyện]{Võ Luyện}
+\institute{}
+\date{\today}

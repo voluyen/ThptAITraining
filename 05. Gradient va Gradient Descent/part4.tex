@@ -1,0 +1,136 @@
+% ---- Slide 17 ----
+\begin{frame}{Linear Regression: khớp một đường thẳng}
+\begin{columns}[T,onlytextwidth]
+\column{0.35\textwidth}
+\[
+\hat y=wx+b
+\]
+\begin{itemize}
+  \item $x$: đặc trưng; $\hat y$: giá trị dự đoán
+  \item $w$ quyết định \blue{độ dốc}; $b$ dịch đường thẳng lên/xuống
+  \item Học $w,b$ để đường gần các điểm dữ liệu
+\end{itemize}
+\blue{Ví dụ:} diện tích $\rightarrow$ giá nhà.
+\column{0.65\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/p4_regression_epochs.png}
+\end{columns}
+\end{frame}
+
+% ---- Slide 18 ----
+\begin{frame}{Residual và MSE: đo sai khác như thế nào?}
+\[
+r_i=\hat y_i-y_i
+\qquad\qquad
+L(w,b)=\frac1n\sum_{i=1}^{n}(\hat y_i-y_i)^2
+\]
+\begin{columns}[T]
+\column{0.53\textwidth}
+\begin{itemize}
+  \item $r_i$ là \blue{residual}: đoạn thẳng đứng giữa dự đoán và quan sát
+  \item Bình phương làm lỗi âm/dương không triệt tiêu nhau
+  \item Lỗi lớn bị phạt mạnh hơn: phù hợp khi muốn tránh dự đoán lệch xa
+\end{itemize}
+\column{0.47\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/p4_residuals.png}
+\end{columns}
+\end{frame}
+
+% ---- Slide 19 ----
+\begin{frame}{Loss surface của Linear Regression}
+\[
+L(w,b)=\frac1n\sum_i(wx_i+b-y_i)^2
+\]
+\centering
+\includegraphics[width=0.84\textwidth]{figures/p4_loss_landscape.png}
+\begin{center}
+\blue{Chiếc bát:} GD theo đường đi cam về vùng loss thấp.
+\end{center}
+\end{frame}
+
+% ---- Slide 20 ----
+\begin{frame}{Gradient của MSE: biết phải chỉnh gì}
+Vì $\hat y_i=wx_i+b$, đạo hàm loss là
+\[
+\frac{\partial L}{\partial w}=\frac2n\sum_{i=1}^{n}(\hat y_i-y_i)x_i,
+\qquad
+\frac{\partial L}{\partial b}=\frac2n\sum_{i=1}^{n}(\hat y_i-y_i)
+\]
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{block}{Đọc công thức}
+Sai số $\hat y_i-y_i$ nói mô hình đang đoán cao hay thấp; nhân thêm $x_i$ quyết định ảnh hưởng lên độ dốc $w$.
+\end{block}
+\column{0.48\textwidth}
+\begin{block}{Hướng cập nhật}
+Nếu $\partial L/\partial w<0$, trừ gradient làm $w$ tăng. Mô hình sẽ dự đoán cao hơn ở $x>0$.
+\end{block}
+\end{columns}
+\end{frame}
+
+% ---- Slide 21 ----
+\begin{frame}{Một bước GD bằng tay cho hồi quy}
+Cho hai điểm $(1,2),(2,4)$; ban đầu $w=1,b=0$, $\eta=0.1$.
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$x_i$ & $y_i$ & $\hat y_i=x_i$ & $e_i=\hat y_i-y_i$ & $e_ix_i$\\
+\midrule
+1 & 2 & 1 & -1 & -1\\
+\addlinespace[2pt]
+2 & 4 & 2 & -2 & -4\\
+\bottomrule
+\end{tabular}
+\end{center}
+\[
+\frac{\partial L}{\partial w}=\frac22(-1-4)=-5,\quad
+\frac{\partial L}{\partial b}=\frac22(-1-2)=-3
+\]
+\[
+\boxed{w_{new}=1-0.1(-5)=1.5}\qquad
+\boxed{b_{new}=0-0.1(-3)=0.3}
+\]
+\begin{itemize}
+  \item Dự đoán mới: $(1.8,\,3.3)$, gần $(2,\,4)$ hơn. Python xác nhận $L:2.5\to0.265$.
+\end{itemize}
+\end{frame}
+
+% ---- Slide 22 ----
+\begin{frame}{Polynomial Regression: đường cong, vẫn tuyến tính theo tham số}
+Thêm các đặc trưng bậc cao:
+\[
+\hat y=w_0+w_1x+w_2x^2+\cdots+w_dx^d
+\]
+\begin{columns}[T,onlytextwidth]
+\column{0.32\textwidth}
+\begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \item Tuyến tính theo các $w_j$ $\Rightarrow$ vẫn dùng MSE và GD
+  \item Bậc quá thấp: \orange{underfit}
+  \item Bậc quá cao: \red{overfit} nhiễu huấn luyện
+\end{itemize}
+\column{0.68\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth]{figures/p4_polynomial_fit.png}
+\end{columns}
+\end{frame}
+
+% ---- Slide 23 ----
+\begin{frame}{Ridge và Lasso: kiềm chế hệ số quá lớn}
+\begin{columns}[T,onlytextwidth]
+\column{0.50\textwidth}
+\[
+\text{Ridge: } L_{MSE}+\lambda\sum_jw_j^2
+\]
+\centering\blue{$\lambda\uparrow$: co các hệ số về gần 0}
+\column{0.50\textwidth}
+\[
+\text{Lasso: } L_{MSE}+\lambda\sum_j|w_j|
+\]
+\centering\orange{Có thể đưa một số hệ số đúng bằng 0}
+\end{columns}
+\centering
+\includegraphics[width=0.88\textwidth]{figures/p4_ridge_lasso.png}
+\end{frame}

@@ -1,0 +1,163 @@
+% ======================= PHẦN 6: CÁC MÔ HÌNH KHÁC =======================
+
+% ---- Slide 32 ----
+\begin{frame}{KNN: hỏi ý kiến các láng giềng gần nhất}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{center}
+% p6_knn_neighbors
+\begin{tikzpicture}[x=0.80cm,y=0.80cm,>=Stealth]
+  \draw[->] (0,0)--(5.5,0) node[right,lbl] {$x_1$};
+  \draw[->] (0,0)--(0,4.6) node[above,lbl] {$x_2$};
+  \foreach \x/\y in {1/1,1.7/2.7,2.2/1.5,3.7/3.5,4.4/2.4} \fill[mainblue] (\x,\y) circle (3.2pt);
+  \foreach \x/\y in {1.1/3.7,2.8/3.7,3.3/1.0,4.7/1.2} \fill[cbOrange] (\x,\y) rectangle +(0.16,0.16);
+  \fill[cbGreen] (2.65,2.35) circle (3.5pt);
+  \draw[cbGreen,dashed,line width=0.8pt] (2.65,2.35) circle (1.18);
+  \node[lbl,align=left,fill=white,inner sep=1pt] at (4.35,4.45) {\blue{$\bullet$} lớp A\quad\orange{$\blacksquare$} lớp B\\[-1pt]\green{$\bullet$} điểm mới};
+  \node[lbl,align=center] at (2.65,-0.72) {$K=3$: 2 A, 1 B $\Rightarrow$ \blue{dự đoán A}};
+\end{tikzpicture}
+\end{center}
+\column{0.43\textwidth}
+\begin{itemize}
+  \item Lưu toàn bộ dữ liệu huấn luyện; khi có điểm mới, tìm $K$ điểm gần nhất.
+  \item $d_E(\mathbf{x},\mathbf{z})=\sqrt{\sum_j(x_j-z_j)^2}$, \quad $d_M=\sum_j|x_j-z_j|$.
+  \item $K$ nhỏ: nhạy nhiễu; $K$ lớn: ranh giới mượt hơn nhưng dễ bỏ sót cấu trúc nhỏ.
+  \item Không học tham số bằng GD; cần \blue{chuẩn hoá đặc trưng} trước khi đo khoảng cách.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ---- Slide 33 ----
+\begin{frame}{Decision Tree: hỏi các câu hỏi tuần tự}
+\begin{columns}[T]
+\column{0.60\textwidth}
+\begin{center}
+% p6_decision_tree
+\begin{tikzpicture}[x=.76cm,y=.92cm,>=Stealth,q/.style={draw=darkblue,rounded corners,fill=softblue,align=center,text width=2.25cm,minimum height=.7cm,font=\small},leaf/.style={draw,rounded corners,align=center,text width=1.35cm,minimum height=.58cm,font=\small},edge/.style={font=\scriptsize,fill=white,inner sep=1.2pt}]
+  \node[q] (r) at (0,0) {Điểm toán $\geq 7$?};
+  \node[q] (l) at (-2.25,-1.45) {Chuyên cần $\geq80\%$?};
+  \node[leaf,fill=softgreen] (a) at (2.25,-1.45) {Đỗ};
+  \node[leaf,fill=softred] (b) at (-3.35,-2.95) {Chưa đỗ};
+  \node[leaf,fill=softgreen] (c) at (-1.15,-2.95) {Đỗ};
+  \draw[->] (r)-- node[edge,pos=.42,above left]{Không} (l);
+  \draw[->] (r)-- node[edge,pos=.48,above right]{Có} (a);
+  \draw[->] (l)-- node[edge,pos=.48,above left]{Không} (b);
+  \draw[->] (l)-- node[edge,pos=.48,above right]{Có} (c);
+\end{tikzpicture}
+\end{center}
+\column{0.38\textwidth}
+\begin{itemize}
+  \item \blue{Node}: một điều kiện chia dữ liệu.
+  \item \blue{Nhánh}: kết quả Có/Không (hoặc nhiều giá trị).
+  \item \blue{Leaf}: dự đoán lớp; với hồi quy là giá trị trung bình.
+  \item Đường đi từ gốc đến lá là một quy tắc dễ giải thích.
+\end{itemize}
+\end{columns}
+\vspace{.2em}\centering\fcolorbox{mainblue}{softgray}{\strut Toán $=6.5$, chuyên cần $=90\%\Rightarrow$ đi trái rồi phải $\Rightarrow$ \green{Đỗ}.}
+\end{frame}
+
+% ---- Slide 34 ----
+\begin{frame}{Chọn phép chia: làm các nhóm “thuần” hơn}
+\footnotesize
+\begin{columns}[T]
+\column{0.53\textwidth}
+Với node có tỷ lệ lớp $p_k$:
+\[H=-\sum_k p_k\log_2p_k,\qquad G=1-\sum_kp_k^2\]
+Chọn split có \blue{Information Gain} lớn nhất:
+\[IG=H(\text{cha})-\sum_v\frac{n_v}{n}H(v)\]
+\column{0.45\textwidth}
+\renewcommand{\arraystretch}{1.06}\begin{tabular}{@{}lccc@{}}\toprule Node & $(+,-)$ & $H$ & Gini \\ \midrule Cha & $(6,4)$ & $0.971$ & $0.480$ \\ Có & $(5,1)$ & $0.650$ & $0.278$ \\ Không & $(1,3)$ & $0.811$ & $0.375$ \\ \bottomrule\end{tabular}
+\end{columns}
+\vspace{.15em}\begin{block}{Tính tay cho một phép chia}
+$H_{sau}=\frac6{10}(0.650)+\frac4{10}(0.811)=0.715$, do đó $IG=0.971-0.715=\green{0.256}$. Gini giảm: $0.480-0.317=\green{0.163}$.
+\end{block}
+\vspace{-.25em}\begin{itemize}\item Cây sâu thường khớp quá sát dữ liệu train. Giới hạn `max depth`, `min samples leaf` hoặc pruning để giảm overfitting.\end{itemize}
+\end{frame}
+
+% ---- Slide 35 ----
+\begin{frame}{Random Forest: nhiều cây, một quyết định vững hơn}
+\begin{columns}[T]
+\column{0.61\textwidth}\begin{center}
+% p6_random_forest
+\begin{tikzpicture}[x=.67cm,y=.72cm,>=Stealth,box/.style={draw=darkblue,rounded corners,fill=softblue,align=center,text width=1.12cm,minimum height=.65cm,font=\scriptsize},tree/.style={draw=cbGreen!70!black,rounded corners,fill=softgreen,align=center,text width=.72cm,minimum height=.60cm,font=\scriptsize}]
+ \node[box] (d) at (0,0) {Dữ liệu};
+ \foreach \n/\y in {1/1.25,2/0,3/-1.25} {\node[box] (b\n) at (2.25,\y) {Mẫu \n}; \node[tree] (t\n) at (4.35,\y) {Cây \n}; \draw[->] (d)--(b\n); \draw[->] (b\n)--(t\n);}
+ \node[box,fill=softorange,draw=cbOrange!80!black] (v) at (6.25,0) {Bỏ phiếu\\$\Rightarrow$ A};
+ \foreach \n in {1,2,3} \draw[->] (t\n)--(v);
+\end{tikzpicture}\end{center}
+\column{0.37\textwidth}\begin{itemize}\small
+  \item Mỗi cây: mẫu \blue{bootstrap} (lấy có hoàn lại) và một tập con đặc trưng ngẫu nhiên.
+  \item Classification: đa số phiếu. Regression: trung bình dự đoán.
+  \item Cây ít tương quan $\Rightarrow$ giảm phương sai so với một cây sâu; không cần GD.
+\end{itemize}\end{columns}
+\vspace{-.1em}\centering\small\blue{Bagging} = huấn luyện song song nhiều mô hình rồi gộp kết quả.
+\end{frame}
+
+% ---- Slide 36 ----
+\begin{frame}{Naive Bayes: đảo chiều từ bằng chứng sang lớp}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\[P(C\mid X)\propto P(X\mid C)P(C)\]
+\begin{itemize}\item $P(C)$: xác suất lớp trước khi nhìn dữ liệu (prior).\item $P(x_j\mid C)$: bằng chứng đặc trưng khi biết lớp (likelihood).\item “Naive”: giả sử các $x_j$ \blue{độc lập có điều kiện} theo $C$.\end{itemize}
+\column{0.42\textwidth}\begin{center}
+% p6_bayes_graph
+\begin{tikzpicture}[>=Stealth,x=1cm,y=1cm]\node[nout] (c) at (0,1.25) {$C$}; \foreach \i/\x in {1/-1.4,2/0,3/1.4} {\node[nin] (x\i) at (\x,-.35) {$x_\i$}; \draw[conn] (c)--(x\i);} \node[lbl,align=center] at (0,-1.25) {Biết $C$, các đặc trưng\\được xem là độc lập};\end{tikzpicture}
+\end{center}\end{columns}
+\vspace{.35em}\begin{block}{Chọn biến thể theo kiểu đặc trưng}Bernoulli: có/không có từ; Multinomial: số lần xuất hiện từ; Gaussian: đặc trưng liên tục gần phân phối chuẩn.\end{block}
+\end{frame}
+
+% ---- Slide 37 ----
+\begin{frame}{Naive Bayes: ví dụ lọc spam}
+\small Cho hai đặc trưng nhị phân: $x_1=$ có “free”, $x_2=$ có “offer”.
+\begin{center}\renewcommand{\arraystretch}{1.22}\begin{tabular}{@{}lccc@{}}\toprule & $P(C)$ & $P(x_1{=}1\mid C)$ & $P(x_2{=}1\mid C)$ \\ \midrule Spam ($S$) & $0.40$ & $0.75$ & $0.50$ \\ Không spam ($N$) & $0.60$ & $0.20$ & $0.10$ \\ \bottomrule\end{tabular}\end{center}
+Với email có cả hai từ:
+\[\begin{aligned}\text{score}(S)&=0.40\cdot0.75\cdot0.50=0.150,\\ \text{score}(N)&=0.60\cdot0.20\cdot0.10=0.012.\end{aligned}\qquad P(S\mid X)=\frac{0.150}{0.150+0.012}=\green{0.926}\]
+\begin{itemize}\item Dự đoán \red{spam}. Trong thực tế dùng log-xác suất để tránh tích nhiều số rất nhỏ và smoothing để tránh xác suất bằng 0.\end{itemize}
+\end{frame}
+
+% ---- Slide 38 ----
+\begin{frame}{SVM: ranh giới có khoảng cách lớn nhất}
+\begin{columns}[T]\column{0.55\textwidth}\begin{center}
+% p6_svm_margin
+\begin{tikzpicture}[x=.78cm,y=.78cm,>=Stealth]
+ \draw[->] (0,0)--(6,0) node[right,lbl] {$x_1$}; \draw[->] (0,0)--(0,5) node[above,lbl] {$x_2$};
+ \foreach \x/\y in {1/3.8,1.7/3.1,2.1/4.25,2.8/3.45} \fill[mainblue] (\x,\y) circle (3.1pt); \foreach \x/\y in {3.4/.9,4.2/1.7,4.9/.75,5/2.25} \fill[cbOrange] (\x,\y) rectangle +(0.16,0.16);
+ \draw[darkblue,line width=.95pt] (.6,1.15)--(5.3,4.20);
+ \draw[darkblue,dashed] (.4,.55)--(5.1,3.60); \draw[darkblue,dashed] (.8,1.75)--(5.5,4.80);
+ \draw[<->,cbGreen,line width=.9pt] (2.35,2.29)--(2.95,1.37) node[midway,right,lbl,fill=white,inner sep=1pt] {margin};
+ \draw[cbGreen,line width=1pt] (1.7,3.1) circle (.17); \draw[cbGreen,line width=1pt] (4.2,1.7) circle (.20);
+ \node[lbl,fill=white,inner sep=1.5pt] at (3.7,4.72) {vòng xanh = SV};
+\end{tikzpicture}\end{center}
+\column{0.42\textwidth}\begin{itemize}\item Hyperplane: $\mathbf w^\top\mathbf x+b=0$.\item SVM chọn hyperplane làm \blue{margin} tới hai lớp lớn nhất.\item Các điểm sát margin là \blue{support vectors}; chúng quyết định ranh giới.\item Hard margin chỉ phù hợp dữ liệu tách tuyến tính hoàn hảo.\end{itemize}\end{columns}
+\[\text{margin} = \frac{2}{\lVert\mathbf w\rVert}\]
+\end{frame}
+
+% ---- Slide 39 ----
+\begin{frame}{SVM mềm và kernel: cho phép lỗi, uốn ranh giới}
+\begin{columns}[T]\column{0.55\textwidth}\begin{center}
+% p6_svm_rbf
+\begin{tikzpicture}[x=.76cm,y=.76cm]\draw[->] (0,0)--(5.8,0) node[right,lbl] {$x_1$}; \draw[->] (0,0)--(0,4.8) node[above,lbl] {$x_2$}; \foreach \x/\y in {1/1.2,1.2/3.7,2.4/.8,2.8/4,4.5/1.2,4.6/3.7} \fill[mainblue] (\x,\y) circle (3pt); \foreach \x/\y in {2.7/2.4,3.4/2.5,3.1/1.7,3.1/3.2} \fill[cbOrange] (\x,\y) rectangle +(0.17,0.17); \draw[cbGreen,line width=1.15pt] plot[smooth cycle,tension=.8] coordinates {(2.15,1.2) (2.05,3.55) (3.55,3.75) (4.05,2.45) (3.65,1.35)};\end{tikzpicture}\par\vspace{-.2em}{\scriptsize\green{RBF kernel: ranh giới cong}}\end{center}
+\column{0.42\textwidth}\begin{itemize}\item Soft margin: tối ưu margin nhưng phạt điểm vi phạm bằng $C\sum_i\xi_i$.\item $C$ lớn: ít chấp nhận lỗi, dễ overfit; $C$ nhỏ: margin rộng hơn.\item Kernel tính tương đồng trong không gian mới mà không cần biểu diễn tường minh.\end{itemize}\end{columns}
+\[\min_{\mathbf w,b,\xi}\ \frac12\lVert\mathbf w\rVert^2+C\sum_i\xi_i,\quad K_{\rm RBF}(x,z)=e^{-\gamma\lVert x-z\rVert^2}\]
+\centering SVM có nhiều bộ giải tối ưu; \red{không mặc định đồng nghĩa với gradient descent}.
+\end{frame}
+
+% ---- Slide 40 ----
+\begin{frame}{Từ Linear đến MLP: thêm xác suất, rồi thêm biểu diễn}
+\begin{center}
+% p6_architecture_progression
+\begin{tikzpicture}[x=.88cm,y=.8cm,>=Stealth,stage/.style={draw=darkblue,rounded corners,fill=softgray,text width=2.02cm,minimum height=1.9cm,align=center,font=\small}]
+ \node[stage] (a) at (0,0) {\textbf{Linear}\\[2pt]$\mathbf x\to w^\top\mathbf x+b$\\[2pt]hồi quy};
+ \node[stage] (b) at (3.05,0) {\textbf{Logistic}\\[2pt]score $\to\sigma(z)$\\[2pt]2 lớp};
+ \node[stage] (c) at (6.10,0) {\textbf{Softmax}\\[2pt]scores $\to\mathbf p$\\[2pt]nhiều lớp};
+ \node[stage,fill=softblue] (d) at (9.15,0) {\textbf{MLP}\\[2pt]$\mathbf x\to\mathbf h\to\mathbf p$\\[2pt]lớp ẩn + ReLU};
+ \draw[->,line width=.8pt] (a)--(b); \draw[->,line width=.8pt] (b)--(c); \draw[->,line width=.8pt] (c)--(d);
+\end{tikzpicture}\end{center}
+\begin{columns}[T]\column{.48\textwidth}\begin{itemize}\item Linear, Logistic, Softmax: \blue{không có lớp ẩn}; ranh giới tuyến tính theo input.\item MLP: $\mathbf h=\mathrm{ReLU}(W_1\mathbf x+\mathbf b_1)$ tạo đặc trưng mới.\end{itemize}\column{.48\textwidth}\begin{itemize}\item MLP thường học bằng GD: forward $\to$ loss $\to$ \blue{backprop} tính gradient $\to$ update.\item Nhiều lớp ẩn có thể học ranh giới phi tuyến phức tạp.\end{itemize}\end{columns}
+\end{frame}
+
+% ---- Slide 41 ----
+\begin{frame}{So sánh nhanh các mô hình có giám sát}
+\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.0}\begin{center}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{1.5cm}@{}}\toprule \textbf{Mô hình} & \textbf{Ý tưởng} & \textbf{Bài toán} & \textbf{Học / quy tắc} & \textbf{GD?}\\ \midrule KNN & Bỏ phiếu láng giềng & Phân loại, hồi quy & Khoảng cách + $K$ & Không\\ Decision Tree & Chuỗi phép chia & Cả hai & IG / Gini, pruning & Không\\ Random Forest & Nhiều cây bagging & Cả hai & Bootstrap + voting / mean & Không\\ Naive Bayes & Bayes độc lập ĐK & Chủ yếu phân loại & Đếm / ước lượng xác suất & Không\\ SVM & Margin lớn nhất & Chủ yếu phân loại & Hinge loss, tối ưu lồi & Không mặc định\\ Logistic / Softmax & Xác suất từ điểm số & Phân loại & Cross-entropy & Có\\ MLP & Nhiều tầng phi tuyến & Cả hai & Loss + backprop & Có\\ \bottomrule\end{tabular}\end{center}
+\vspace{.1em}\centering\small \blue{Không có mô hình “tốt nhất” mọi nơi: chọn theo dữ liệu và mục tiêu.}
+\end{frame}

@@ -1,0 +1,164 @@
+% ======================= PHẦN 3: GRADIENT DESCENT =======================
+
+% ---- Slide 11 ----
+\begin{frame}{Tối ưu hóa: đưa Loss xuống thấp nhất}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\vspace{0.4em}
+\[
+  \boxed{\displaystyle \min_{\boldsymbol\theta}\; L(\boldsymbol\theta)}
+\]
+\begin{itemize}
+  \item $\boldsymbol\theta$: các tham số mô hình, như $w,b$
+  \item $L$: đo mức dự đoán sai so với dữ liệu thật
+  \item Huấn luyện = tìm bộ $\boldsymbol\theta$ làm $L$ \blue{nhỏ}
+\end{itemize}
+\column{0.44\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=.84]
+  \draw[->] (-2.2,0)--(2.2,0) node[right,lbl] {$w$};
+  \draw[->] (0,-.1)--(0,3.2) node[above,lbl] {$L(w)$};
+  \draw[mainblue,very thick,domain=-2:2,samples=60] plot (\x,{0.55*(\x-0.55)^2+.35});
+  \fill[cbGreen] (.55,.35) circle (3.2pt);
+  \node[lbl,align=center] at (.55,-.55) {Loss nhỏ nhất\\$w^\star$};
+  \fill[cbOrange] (-1.15,1.99) circle (3.2pt);
+  \node[lbl,anchor=south west] at (-1.15,1.99) {đang ở đây};
+\end{tikzpicture}
+\end{center}
+\end{columns}
+\vspace{.4em}
+\begin{beamercolorbox}[rounded=true,sep=.5em,wd=\linewidth]{block body}
+Không biết sẵn $w^\star$; ta cần một cách đi xuống dựa vào \textbf{độ dốc tại vị trí hiện tại}.
+\end{beamercolorbox}
+\end{frame}
+
+% ---- Slide 12 ----
+\begin{frame}{Gradient Descent: một quy tắc cập nhật đơn giản}
+\begin{center}
+\Large
+\[
+\boxed{\boldsymbol\theta_{t+1}=\boldsymbol\theta_t-\eta\,\nabla L(\boldsymbol\theta_t)}
+\]
+\end{center}
+\begin{columns}[T]
+\column{0.53\textwidth}
+\begin{itemize}
+  \item $\nabla L(\boldsymbol\theta_t)$ chỉ hướng \red{tăng} Loss nhanh nhất
+  \item Dấu trừ: đi theo hướng \blue{giảm} Loss
+  \item $\eta>0$: \textbf{learning rate} --- độ dài mỗi bước
+\end{itemize}
+\column{0.43\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=1.14]
+  \draw[->,black!60] (-2.05,0)--(2.05,0) node[right,lbl] {$\theta$};
+  \draw[mainblue,very thick,domain=-1.8:1.8,samples=60] plot (\x,{.55*(\x)^2});
+  \fill[cbOrange] (-1.18,.77) circle (3.2pt);
+  \node[lbl,anchor=south east] at (-1.22,.84) {$\theta_t$};
+  \fill[cbGreen] (-.42,.10) circle (3.2pt);
+  \node[lbl,anchor=north west] at (-.37,.04) {$\theta_{t+1}$};
+  \draw[-{Stealth[length=5pt]},accentred,very thick] (-1.10,.70)--(-.50,.16);
+  \node[lbl,text=accentred,align=center,anchor=south] at (-.80,1.40) {$-\eta\nabla L$\\xuống dốc};
+\end{tikzpicture}
+\end{center}
+\end{columns}
+\end{frame}
+
+% ---- Slide 13 ----
+\begin{frame}{Một bước bằng tay}
+\begin{columns}[T]
+\column{0.45\textwidth}
+\textbf{Cho} $L(w)=(w-4)^2$, $w_0=0$, $\eta=0.1$.
+\[
+\boxed{\displaystyle \frac{dL}{dw}=2(w-4)}
+\]
+\begin{align*}
+\left.\frac{dL}{dw}\right|_{w=0}&=2(0-4)=-8\\
+w_1&=0-0.1(-8)=\boxed{0.8}
+\end{align*}
+\column{0.47\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=.84]
+  \draw[->] (-.45,0)--(5.25,0) node[right,lbl] {$w$};
+  \draw[->] (0,-.2)--(0,4.25) node[above,lbl] {$L(w)$};
+  \draw[mainblue,very thick,domain=0:5,samples=60] plot (\x,{.22*(\x-4)^2});
+  \fill[cbOrange] (0,3.52) circle (3.3pt);
+  \node[lbl,anchor=south west] at (.06,3.55) {$w_0=0$};
+  \fill[cbGreen] (.8,2.253) circle (3.3pt);
+  \node[lbl,anchor=north west] at (.86,2.20) {$w_1=0.8$};
+  \draw[-{Stealth[length=5pt]},accentred,very thick] (.13,3.35)--(.67,2.43);
+  \node[lbl,text=accentred,anchor=south] at (.48,2.85) {cập nhật};
+\end{tikzpicture}
+\end{center}
+\end{columns}
+\vspace{.2em}
+\begin{beamercolorbox}[rounded=true,sep=.45em,wd=\linewidth]{block body}
+Vì gradient âm, trừ một số âm làm $w$ \blue{tăng}: ta đi về phía điểm tối ưu $w=4$.
+\end{beamercolorbox}
+\end{frame}
+
+% ---- Slide 14 ----
+\begin{frame}{Lặp nhiều bước: đường đi về đáy}
+\begin{columns}[T]
+\column{0.58\textwidth}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=5.7cm,height=5.0cm,axis lines=left,xmin=-.15,xmax=4.55,ymin=-.5,ymax=17.4,
+  xlabel={$w$},ylabel={$L(w)$},xtick={0,1,2,3,4},ytick={0,4,8,12,16},
+  tick label style={font=\small},label style={font=\normalsize},grid=major,grid style={black!12}]
+  \addplot[mainblue,very thick,domain=0:4.5,samples=80]{(x-4)^2};
+  \addplot[cbOrange,very thick,mark=*,mark size=2.5pt] coordinates {(0,16) (.8,10.24) (1.44,6.5536) (1.952,4.1943) (2.3616,2.6844) (2.6893,1.703) };
+  \node[font=\small,anchor=south west,fill=white,inner sep=1pt] at (axis cs:0,16) {$t=0$};
+  \node[font=\small,anchor=south west,fill=white,inner sep=1pt] at (axis cs:.8,10.24) {$t=1$};
+  \node[font=\small,anchor=south west,fill=white,inner sep=1pt] at (axis cs:1.44,6.55) {$t=2$};
+  \node[font=\small,anchor=north west,fill=white,inner sep=1pt] at (axis cs:1.95,4.19) {$t=3$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\column{0.37\textwidth}
+\small
+\[
+w_{t+1}=w_t-0.1\,[2(w_t-4)]
+\]
+\begin{itemize}
+  \item Mỗi bước làm Loss giảm.
+  \item Càng gần đáy, bước càng nhỏ.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ---- Slide 15 ----
+\begin{frame}{Learning rate quyết định tốc độ và độ ổn định}
+\begin{center}
+\includegraphics[width=\linewidth]{figures/p3_learning_rates.png}
+\end{center}
+\vspace{-.25em}
+\begin{itemize}
+  \item $\eta$ quá nhỏ: an toàn nhưng tốn rất nhiều vòng lặp.
+  \item $\eta$ hợp lý: tiến nhanh và hội tụ; quá lớn: nhảy qua đáy rồi \red{phân kỳ}.
+\end{itemize}
+\end{frame}
+
+% ---- Slide 16 ----
+\begin{frame}{Training loop: lặp cho đến khi Loss đủ nhỏ}
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  \node[nin,rounded corners=7pt,minimum width=1.82cm,minimum height=.72cm] (data) at (1.05,0) {Batch dữ liệu};
+  \node[nhid,rounded corners=7pt,minimum width=1.72cm,minimum height=.72cm] (forward) at (3.25,0) {Forward};
+  \node[nout,rounded corners=7pt,minimum width=1.50cm,minimum height=.72cm] (loss) at (5.30,0) {Loss $L$};
+  \node[nhid,rounded corners=7pt,minimum width=1.82cm,minimum height=.72cm] (grad) at (7.45,0) {Gradient};
+  \node[nin,rounded corners=7pt,minimum width=2.08cm,minimum height=.72cm] (update) at (7.45,-1.42) {Update $\theta$};
+  \draw[conn] (data)--(forward) node[midway,above,lbl] {$\mathbf{x},y$};
+  \draw[conn] (forward)--(loss) node[midway,above,lbl] {$\hat y$};
+  \draw[conn] (loss)--(grad) node[midway,above,lbl] {$\nabla_\theta L$};
+  \draw[conn] (grad)--(update);
+  \draw[conn] (update.west) -| (3.25,-2.03) |- (forward.south);
+  \node[lbl,align=center,fill=white,inner sep=2pt] at (1.65,-1.55) {lặp lại qua nhiều epoch};
+\end{tikzpicture}
+\end{center}
+\vspace{.2em}
+\begin{columns}[T]
+\column{.32\textwidth}\centering\blue{Batch GD}\\dùng toàn bộ dữ liệu
+\column{.32\textwidth}\centering\orange{Stochastic GD}\\1 mẫu / lần
+\column{.32\textwidth}\centering\green{Mini-batch GD}\\nhóm nhỏ (phổ biến)
+\end{columns}
+\end{frame}

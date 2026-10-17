@@ -1,0 +1,97 @@
+% ======================= PHẦN 1: MỞ ĐẦU =======================
+
+% ---- Slide 1 (tiêu đề nằm ở main.tex; đây là slide câu hỏi dẫn nhập) ----
+\begin{frame}{Câu hỏi dẫn nhập}
+\centering\vfill
+{\Large\textbf{Mô hình điều chỉnh tham số thế nào để dự đoán tốt hơn?}}\\[1.2em]
+{\Large\blue{$\theta \;\longrightarrow\; \hat y \;\longrightarrow\; \text{loss} \;\longrightarrow\; \theta_{\rm mới}$}}
+\vfill
+\end{frame}
+
+\begin{frame}{Nội dung}
+\begin{center}
+\begin{minipage}{0.80\textwidth}
+\begin{enumerate}
+  \item Học có giám sát: bài toán và mô hình
+  \item Đạo hàm và gradient
+  \item Gradient Descent
+  \item Hồi quy với Gradient Descent
+  \item Phân loại với Gradient Descent
+  \item Các mô hình khác trong IAIO
+  \item Chọn mô hình, đánh giá và tổng kết
+\end{enumerate}
+\end{minipage}
+\end{center}
+\end{frame}
+
+% ---- Slide 2 ----
+\begin{frame}{Hai dạng bài toán: hồi quy và phân loại}
+\begin{columns}[T,onlytextwidth]
+\column{0.54\textwidth}
+\vspace{0pt}
+\includegraphics[width=\linewidth]{figures/p1_regression_classification.png}
+\column{0.43\textwidth}
+\vspace{0pt}
+\begin{block}{Hồi quy (regression)}
+\blue{Số liên tục}: giá nhà, nhiệt độ, doanh thu. $\hat y\in\mathbb{R}$
+\end{block}
+\begin{block}{Phân loại (classification)}
+\orange{Nhãn rời rạc}: spam/không spam, chữ số $0$--$9$. $\hat y\in\{1,\ldots,K\}$
+\end{block}
+\end{columns}
+\end{frame}
+
+% ---- Slide 3 ----
+\begin{frame}{Bản đồ mô hình học có giám sát}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small, align=center}]
+  \node[rounded corners=5pt, draw=darkblue, fill=softblue, minimum width=2.5cm,
+        minimum height=0.78cm, font=\semiboldFont] (sup) {Học có giám sát};
+  \node[rounded corners=5pt, draw=mainblue, fill=softgray, minimum width=3.2cm,
+        minimum height=0.7cm, below left=0.9cm and 0.5cm of sup] (reg) {Hồi quy\\\blue{dự đoán số}};
+  \node[rounded corners=5pt, draw=cbOrange!80!black, fill=softorange, minimum width=3.2cm,
+        minimum height=0.7cm, below right=0.9cm and 0.5cm of sup] (cls) {Phân loại\\\orange{dự đoán nhãn}};
+  \draw[conn] (sup) -- (reg);
+  \draw[conn] (sup) -- (cls);
+  \node[align=left, text width=3.35cm, anchor=north] at ($(reg.south)+(0,-0.25)$) {\footnotesize
+    Linear, Polynomial\\Ridge / Lasso\\Tree Regressor};
+  \node[align=left, text width=3.35cm, anchor=north] at ($(cls.south)+(0,-0.25)$) {\footnotesize
+    Logistic / Softmax\\KNN, Naive Bayes\\Tree, Random Forest\\SVM, MLP};
+\end{tikzpicture}
+\end{center}
+\vspace{0.25em}
+\begin{itemize}
+  \item Cùng dùng dữ liệu có nhãn $(\mathbf{x},y)$, nhưng dạng đầu ra quyết định mô hình và loss phù hợp.
+  \item Một số mô hình học bằng \blue{gradient descent}; một số dùng quy tắc khác (KNN, cây quyết định).
+\end{itemize}
+\end{frame}
+
+% ---- Slide 4 ----
+\begin{frame}{Training pipeline: mô hình học từ sai số}
+\begin{center}
+\begin{tikzpicture}[node distance=0.36cm, every node/.style={font=\normalsize, align=center}]
+  \node[rounded corners=4pt, draw=darkblue, fill=softblue, minimum width=1.55cm, minimum height=0.92cm] (data) {Dữ liệu\\$(\mathbf{x},y)$};
+  \node[rounded corners=4pt, draw=darkblue, fill=softgray, minimum width=1.48cm, minimum height=0.92cm, right=of data] (model) {Mô hình\\$f_\theta$};
+  \node[rounded corners=4pt, draw=darkblue, fill=softgray, minimum width=1.48cm, minimum height=0.92cm, right=of model] (pred) {Dự đoán\\$\hat y$};
+  \node[rounded corners=4pt, draw=cbOrange!80!black, fill=softorange, minimum width=1.38cm, minimum height=0.92cm, right=of pred] (loss) {Loss\\$L(\hat y,y)$};
+  \node[rounded corners=4pt, draw=darkblue, fill=softblue, minimum width=1.72cm, minimum height=0.92cm, right=of loss] (opt) {Tối ưu hoá\\$\theta\leftarrow\theta-\eta\nabla L$};
+  \draw[conn] (data) -- (model);
+  \draw[conn] (model) -- (pred);
+  \draw[conn] (pred) -- (loss);
+  \draw[conn] (loss) -- (opt);
+  \draw[-{Stealth[length=4pt]}, darkblue, line width=0.8pt, rounded corners]
+    (opt.south) -- ++(0,-0.82) -| node[pos=0.54, below=0.14cm, lbl] {tham số mới $\theta$} (model.south);
+\end{tikzpicture}
+\end{center}
+\vspace{0.32em}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{block}{Training (huấn luyện)}
+Có nhãn $y$ để đo sai số, rồi cập nhật tham số $\theta$ nhiều lần.
+\end{block}
+\column{0.48\textwidth}
+\begin{block}{Inference (suy luận)}
+Giữ nguyên tham số đã học; chỉ tính $\mathbf{x}\to\hat y$ cho dữ liệu mới.
+\end{block}
+\end{columns}
+\end{frame}

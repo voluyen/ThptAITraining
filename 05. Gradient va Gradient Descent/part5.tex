@@ -1,0 +1,101 @@
+% part5
+% ---- Slide 24 ----
+\begin{frame}{Vì sao Linear Regression không phù hợp cho nhãn 0/1?}
+\begin{columns}[T]\column{.42\textwidth}
+\begin{itemize}\item Phân loại nhị phân: $y\in\{0,1\}$, cần \blue{xác suất}.
+\item $\hat y=wx+b$ không bị chặn: có thể {\color{accentred}$\hat y<0$} hoặc {\color{accentred}$\hat y>1$}.
+\item Cần một hàm biến mọi số thực thành $[0,1]$.\end{itemize}
+\begin{block}{Mục tiêu}Học $p(y=1\mid\mathbf{x})$, rồi chọn lớp bằng ngưỡng.\end{block}
+\column{.57\textwidth}\includegraphics[width=\linewidth]{figures/p5_linear_fail.png}\end{columns}
+\end{frame}
+% ---- Slide 25 ----
+\begin{frame}{Logistic Regression như một nơ-ron}
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i/\yy in {1/1.3,2/0,3/-1.3} \node[nin] (x\i) at (0,\yy) {$x_\i$};
+\node[nhid,minimum size=1.15cm] (sum) at (3,0) {$\sum$}; \node[nout,minimum size=1.15cm] (sig) at (5.6,0) {$\sigma$}; \node[nout,minimum size=1cm] (out) at (8,0) {$\hat y$};
+\foreach \i in {1,2,3} \draw[conn] (x\i)--(sum);
+\draw[conn] (sum)--node[above,lbl] {$z$}(sig); \draw[conn] (sig)--node[above,lbl] {$p$}(out);
+\node[lbl] at (1.45,1.65) {trọng số $w_i$}; \node[lbl] at (3,-1.05) {$+\,b$}; \node[lbl] at (0,-2) {đặc trưng}; \node[lbl] at (5.6,-1.35) {sigmoid}; \node[lbl] at (8,-1.35) {xác suất};
+\end{tikzpicture}\end{center}
+\[z=\mathbf{w}^{\top}\mathbf{x}+b\quad\longrightarrow\quad\hat y=\sigma(z)=P(y=1\mid\mathbf{x})\]
+\begin{itemize}\item Sigmoid đổi \blue{điểm số} $z$ thành xác suất.\end{itemize}
+\end{frame}
+% ---- Slide 26 ----
+\begin{frame}{Sigmoid: xác suất và ngưỡng quyết định}
+\begin{columns}[T]\column{.39\textwidth}
+\[\sigma(z)=\frac{1}{1+e^{-z}}\]
+\begin{itemize}\item $z\to-\infty\Rightarrow\sigma(z)\to0$; $z\to+\infty\Rightarrow\sigma(z)\to1$.
+\item $z=0\Rightarrow\hat y=0.5$.
+\item $\hat y\ge0.5\Rightarrow$ dự đoán lớp 1.\end{itemize}
+\begin{alertblock}{Tương đương}Ngưỡng $\hat y=0.5$ là đường $\mathbf{w}^{\top}\mathbf{x}+b=0$.\end{alertblock}
+\column{.60\textwidth}\includegraphics[width=\linewidth]{figures/p5_sigmoid.png}\end{columns}
+\end{frame}
+% ---- Slide 27 ----
+\begin{frame}{Binary Cross-Entropy (BCE): phạt tự tin mà sai}
+\begin{columns}[T]\column{.42\textwidth}
+\[\begin{aligned}L={}&-\bigl[y\log\hat y\\[-2pt]&+(1-y)\log(1-\hat y)\bigr]\end{aligned}\]
+\textbf{Ví dụ:} $y=1$, $\hat y=0.8$: \[L=-\log(0.8)=\blue{0.223}\]
+Nếu $\hat y=0.1$: \[L=-\log(0.1)=\red{2.303}\]
+\begin{itemize}\item Đúng và tự tin $\Rightarrow$ loss nhỏ; sai và tự tin $\Rightarrow$ loss lớn.\end{itemize}
+\column{.57\textwidth}\includegraphics[width=\linewidth]{figures/p5_bce.png}\end{columns}
+\end{frame}
+% ---- Slide 28 ----
+\begin{frame}{Gradient Descent cho Logistic Regression}
+\begin{columns}[T,onlytextwidth]
+\column{.44\textwidth}
+Với một mẫu, sau forward và BCE:
+\[\begin{aligned}
+\frac{\partial L}{\partial\mathbf w}&=(\hat y-y)\mathbf x,\\[-2pt]
+\frac{\partial L}{\partial b}&=\hat y-y,\\[-2pt]
+\mathbf w&\leftarrow\mathbf w-\eta(\hat y-y)\mathbf x
+\end{aligned}\]
+\begin{itemize}\item $\hat y>y$: giảm điểm số $z$; $\hat y<y$: tăng điểm số $z$. Nhiều bước cập nhật làm ranh giới dịch đến chỗ phân tách tốt hơn.\end{itemize}
+\column{.54\textwidth}
+\includegraphics[width=\linewidth]{figures/p5_boundary_epochs.png}
+\end{columns}
+\end{frame}
+% ---- Slide 29 ----
+\begin{frame}{Từ nhị phân sang nhiều lớp}
+\hspace{.7em}Với $K$ lớp, lớp tuyến tính tạo \blue{điểm số}:
+\[\mathbf z=W\mathbf x+\mathbf b=(z_1,\ldots,z_K)\]
+\begin{columns}[T]\column{.48\textwidth}
+\begin{itemize}\item Các $z_k$ chưa là xác suất: âm được, tổng không nhất thiết là 1.
+\item Cần $p_1,\ldots,p_K$ sao cho $\sum_kp_k=1$.\item Ví dụ: chữ số có $K=10$ lớp.\end{itemize}
+\column{.50\textwidth}\begin{center}\resizebox{\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=.86cm]
+\node[nin,minimum size=.8cm] (x) at (0,0) {$\mathbf{x}$}; \node[nhid,minimum width=2.05cm,minimum height=1cm,rounded corners=3pt] (lin) at (2.6,0) {$W\mathbf{x}+\mathbf b$};
+\foreach \k/\yy in {1/1.05,2/0,3/-1.05} \node[nout,minimum size=.75cm] (z\k) at (5.5,\yy) {$z_\k$};
+\draw[conn] (x)--(lin); \foreach \k in {1,2,3} \draw[conn] (lin)--(z\k); \node[lbl] at (5.5,-1.75) {$K$ điểm số};
+\end{tikzpicture}}\end{center}\end{columns}
+\end{frame}
+% ---- Slide 30 ----
+\begin{frame}{Softmax Regression: cạnh tranh để thành xác suất}
+\[p_k=\frac{e^{z_k}}{\sum_{j=1}^{K}e^{z_j}}\]
+\begin{columns}[T]\column{.47\textwidth}
+\textbf{Ví dụ:} $\mathbf z=(2,1,0)$
+{\small \[e^{\mathbf z}\approx(7.389,2.718,1),\quad S\approx11.107\]}
+\[\mathbf p\approx(\blue{0.665},\orange{0.245},\green{0.090})\]
+Xác suất lớn nhất $\Rightarrow$ dự đoán lớp 1.
+\end{columns}
+\begin{center}\resizebox{.59\textwidth}{!}{\begin{tikzpicture}[x=1cm,y=.88cm]
+\foreach \i/\yy in {1/.9,2/0,3/-.9} \node[nin] (x\i) at (0,\yy) {$x_\i$};
+\node[nhid,minimum width=1.8cm,minimum height=1cm,rounded corners=3pt] (lin) at (2.4,0) {linear}; \node[nhid,minimum width=1.65cm,minimum height=1cm,rounded corners=3pt] (sm) at (5.15,0) {softmax};
+\foreach \k/\yy in {1/.9,2/0,3/-.9} \node[nout] (p\k) at (7.85,\yy) {$p_\k$};
+\foreach \i in {1,2,3} \draw[conn] (x\i)--(lin); \draw[conn] (lin)--node[above,lbl] {$\mathbf z$}(sm); \foreach \k in {1,2,3} \draw[conn] (sm)--(p\k);
+\end{tikzpicture}}\end{center}
+\end{frame}
+% ---- Slide 31 ----
+\begin{frame}{Multiclass Cross-Entropy: chỉ thưởng xác suất đúng lớp}
+\begin{columns}[T]\column{.50\textwidth}
+Nhãn one-hot cho lớp 2: $\mathbf y=(0,1,0)$.
+\[L=-\sum_{k=1}^{K}y_k\log p_k\]
+Với $\mathbf p=(0.665,0.245,0.090)$: \[L\approx-\log(0.245)=\red{1.406}\]
+\begin{itemize}\item Vì chỉ $y_2=1$, loss chỉ lấy $-\log p_2$.
+\item GD tăng điểm số lớp đúng, giảm tương đối các lớp khác.\end{itemize}
+\column{.48\textwidth}\begin{center}\renewcommand{\arraystretch}{1.35}\begin{tabular}{c|ccc}
+ & lớp 1 & lớp 2 & lớp 3\\ \hline
+$y_k$ & 0 & \blue{1} & 0\\
+$p_k$ & 0.665 & \orange{0.245} & 0.090
+\end{tabular}\end{center}
+\begin{alertblock}{Quy tắc chung}Binary: sigmoid + BCE.\\Nhiều lớp độc quyền: softmax + CE.\end{alertblock}
+\end{columns}
+\end{frame}
