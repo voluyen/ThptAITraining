@@ -133,7 +133,7 @@ $t$ & trái $(Đ,T)$ & phải $(Đ,T)$ & $IG$ & giảm Gini \\ \midrule
 \begin{columns}[T]
 \column{.52\textwidth}
 \begin{enumerate}\item Dữ liệu: $N$ mẫu.
-\item Rút $B$ mẫu bootstrap: $N$ hàng \blue{có hoàn lại}; khoảng $36\%$ hàng không được rút cho mỗi mẫu.
+\item Tạo $B$ \blue{tập bootstrap}: mỗi tập gồm $N$ hàng bốc ngẫu nhiên \blue{có hoàn lại} từ dữ liệu gốc (bốc xong, trả hàng về; hàng có thể xuất hiện nhiều lần, có hàng không xuất hiện).
 \item Mọc một cây/mẫu; ở \emph{mỗi} split chỉ xét $m$ đặc trưng ngẫu nhiên, ví dụ $m=\sqrt d$.
 \item Cây mọc sâu, không pruning; mỗi cây dự đoán.
 \item Phân loại: majority vote. Hồi quy: lấy trung bình.
@@ -146,6 +146,7 @@ $t$ & trái $(Đ,T)$ & phải $(Đ,T)$ & $IG$ & giảm Gini \\ \midrule
 \foreach \n in {1,2,3} \draw[->] (t\n)--(v);
 \node[lbl] at (2.3,1.85) {bước 2};\node[lbl] at (4.5,1.85) {bước 3–4};\node[lbl] at (6.6,1.85) {bước 5};
 \end{tikzpicture}}\end{center}
+\scriptsize \textbf{Ví dụ bootstrap} ($N=5$): gốc $\{1,2,3,4,5\}$; bốc 5 lần $\to 2,2,5,1,5$; tập bootstrap $=\{1,2,2,5,5\}$, các hàng 3, 4 bị bỏ.\\[3pt]
 \scriptsize \blue{Phân loại:} A, A, B $\Rightarrow$ A (2/3).\\
 \scriptsize \blue{Hồi quy:} 2.0, 3.0, 2.5 $\Rightarrow \mathbf{2.5}$.
 \end{columns}
