@@ -58,17 +58,16 @@ Với một mẫu, sau forward và BCE:
 \begin{frame}{Từ nhị phân sang nhiều lớp}
 \hspace{.7em}Với $K$ lớp: mỗi lớp $k$ có \blue{bộ tham số riêng} $(\mathbf w_k,b_k)$ và cho một điểm số:
 \[z_k=\mathbf w_k^{\top}\mathbf x+b_k,\quad k=1,\ldots,K\qquad\Longleftrightarrow\qquad \mathbf z=W\mathbf x+\mathbf b\]
-\begin{columns}[T]\column{.40\textwidth}
+\begin{columns}[T]\column{.36\textwidth}
 \begin{itemize}\item $W$ có $K$ hàng: hàng $k$ chính là $\mathbf w_k^{\top}$.
 \item $z_k$ chưa là xác suất: âm được, tổng không nhất thiết là 1.
 \item Cần $p_1,\ldots,p_K$ sao cho $\sum_kp_k=1$.\item Ví dụ: chữ số có $K=10$ lớp.\end{itemize}
-\column{.58\textwidth}\begin{center}\resizebox{\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm]
-\foreach \i/\yy in {1/1.8,2/0,3/-1.8} \node[nin,minimum size=.8cm] (x\i) at (0,\yy) {$x_\i$};
-\foreach \k/\yy in {1/2.4,2/0,3/-2.4} \node[nout,minimum size=1.05cm] (z\k) at (5.2,\yy) {$z_\k$};
-\foreach \i in {1,2,3}{\foreach \k in {1,2,3}{\draw[conn,black!35] (x\i)--(z\k);}}
-\foreach \k/\yy in {1/2.4,2/0,3/-2.4}{\node[lbl,anchor=west,align=left] at (5.85,\yy) {$\mathbf w_\k^{\top}\mathbf x+b_\k$};}
-\node[lbl,align=center] at (0,-3.1) {đầu vào\\(dùng chung)};
-\node[lbl,align=center] at (5.2,-3.55) {$K$ nơ-ron, mỗi nơ-ron\\có $\mathbf w_k,b_k$ riêng};
+\column{.62\textwidth}\begin{center}\resizebox{\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i/\yy in {1/1.5,2/0,3/-1.5} \node[nin,minimum size=.8cm] (x\i) at (0,\yy) {$x_\i$};
+\foreach \k/\yy in {1/1.9,2/0,3/-1.9} {\node[nhid,minimum size=1.0cm] (s\k) at (4.2,\yy) {$\Sigma$}; \node[lbl] at (4.2,\yy-.8) {$+\,b_\k$}; \node[nout,minimum size=.85cm] (z\k) at (6.4,\yy) {$z_\k$}; \draw[conn] (s\k)--(z\k);}
+\foreach \i in {1,2,3}{\foreach \k in {1,2,3}{\draw[conn,black!35] (x\i)--(s\k);}}
+\node[lbl,align=center] at (0,-2.45) {đặc trưng\\(dùng chung)};
+\node[lbl,align=center] at (3.2,-3.1) {mỗi mũi tên là một trọng số $w_{ki}$; nơ-ron $k$ có $w_{k\cdot},b_k$ riêng};
 \end{tikzpicture}}\end{center}\end{columns}
 \end{frame}
 % ---- Slide 30 ----

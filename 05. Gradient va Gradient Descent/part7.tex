@@ -76,30 +76,6 @@ Recall & $TP/(TP+FN)$ & $F_1$ & $2PR/(P+R)$ \\
 \end{frame}
 
 % ---- Slide 43 (ví dụ) ----
-\begin{frame}{Ví dụ metric: bộ lọc spam 100 email}
-\begin{center}
-\renewcommand{\arraystretch}{1.28}
-\begin{tabular}{c|cc}
-\toprule
- & \multicolumn{2}{c}{\textbf{Thực tế}} \\
-\textbf{Dự đoán} & spam & không spam \\
-\midrule
-spam & \cellcolor{softgreen}$TP=18$ & \cellcolor{softorange}$FP=2$ \\
-không spam & \cellcolor{softorange}$FN=3$ & \cellcolor{softgreen}$TN=77$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-\begin{center}
-\small
-$\mathrm{Accuracy}=\dfrac{18+77}{100}=0.950$ \qquad
-$\mathrm{Precision}=\dfrac{18}{18+2}=0.900$\\[.25em]
-$\mathrm{Recall}=\dfrac{18}{18+3}\approx0.857$ \qquad
-$F_1=\dfrac{2(0.9)(0.857)}{0.9+0.857}\approx\blue{0.878}$
-\end{center}
-\begin{itemize}
-  \item Ba spam bị lọt ($FN$): chọn metric theo \blue{chi phí sai lầm}, không theo một con số duy nhất.
-\end{itemize}
-\end{frame}
 
 % ---- Slide 45 ----
 \begin{frame}{Quiz IAIO (1/2): chọn một đáp án}
@@ -149,7 +125,7 @@ $F_1=\dfrac{2(0.9)(0.857)}{0.9+0.857}\approx\blue{0.878}$
 
 % ---- Slide 48 ----
 \begin{frame}{The Big Picture: máy học bằng vòng lặp phản hồi}
-\begin{center}
+\vfill\begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm,
   stage/.style={rounded corners=3pt,draw=darkblue,fill=softblue,minimum width=2.1cm,minimum height=.8cm,align=center,font=\small},
   loss/.style={stage,fill=softorange,draw=cbOrange!80!black},
@@ -170,10 +146,5 @@ $F_1=\dfrac{2(0.9)(0.857)}{0.9+0.857}\approx\blue{0.878}$
   \node[tag,anchor=north] at (6,-2.65) {3. Tính gradient};
   \node[tag,anchor=north] at (3,-2.65) {4. Cập nhật $\theta$};
 \end{tikzpicture}
-\end{center}
-\begin{itemize}
-  \item Với Linear/Logistic/MLP: loss thường dẫn đến gradient và Gradient Descent.
-  \item Với KNN/Tree: \red{không} có gradient, nhưng vẫn đánh giá bằng metric trên dữ liệu chưa thấy.
-  \item \blue{Tiếp theo:} Backpropagation giúp tính gradient hiệu quả cho nhiều lớp của ANN.
-\end{itemize}
+\end{center}\vfill
 \end{frame}

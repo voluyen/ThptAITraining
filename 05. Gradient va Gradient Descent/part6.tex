@@ -1,4 +1,5 @@
 % ======================= PHẦN 6: CÁC MÔ HÌNH KHÁC =======================
+\vfuzz=7pt
 
 % ---- Slide 32 ----
 \begin{frame}{KNN: hỏi ý kiến các láng giềng gần nhất}
@@ -61,40 +62,93 @@
 \end{frame}
 
 % ---- Slide 34 ----
-\begin{frame}{Chọn phép chia: làm các nhóm “thuần” hơn}
-\footnotesize
-\begin{columns}[T]
-\column{0.53\textwidth}
-Với node có tỷ lệ lớp $p_k$:
-\[H=-\sum_k p_k\log_2p_k,\qquad G=1-\sum_kp_k^2\]
-Chọn split có \blue{Information Gain} lớn nhất:
-\[IG=H(\text{cha})-\sum_v\frac{n_v}{n}H(v)\]
-\column{0.45\textwidth}
-\renewcommand{\arraystretch}{1.06}\begin{tabular}{@{}lccc@{}}\toprule Node & $(+,-)$ & $H$ & Gini \\ \midrule Cha & $(6,4)$ & $0.971$ & $0.480$ \\ Có & $(5,1)$ & $0.650$ & $0.278$ \\ Không & $(1,3)$ & $0.811$ & $0.375$ \\ \bottomrule\end{tabular}
-\end{columns}
-\vspace{.15em}\begin{block}{Tính tay cho một phép chia}
-$H_{sau}=\frac6{10}(0.650)+\frac4{10}(0.811)=0.715$, do đó $IG=0.971-0.715=\green{0.256}$. Gini giảm: $0.480-0.317=\green{0.163}$.
-\end{block}
-\vspace{-.25em}\begin{itemize}\item Cây sâu thường khớp quá sát dữ liệu train. Giới hạn `max depth`, `min samples leaf` hoặc pruning để giảm overfitting.\end{itemize}
+\begin{frame}{Decision Tree: chia dữ liệu theo điều kiện nào?}
+\textbf{Dữ liệu đồ chơi} ($10$ học sinh, sắp theo điểm toán; \blue{Đ}=Đỗ, \orange{T}=Trượt):
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}l|cccccccccc@{}}
+Điểm toán & 4.5 & 5.5 & 6.0 & 6.6 & 7.4 & 7.5 & 8.0 & 8.5 & 9.0 & 9.5\\ \hline
+Kết quả & \orange{T} & \blue{Đ} & \orange{T} & \orange{T} & \blue{Đ} & \blue{Đ} & \blue{Đ} & \blue{Đ} & \orange{T} & \blue{Đ}
+\end{tabular}\end{center}
+\begin{center}\begin{tikzpicture}[x=1.7cm,y=1cm]
+ \draw[->] (-.3,0)--(5.5,0) node[right,lbl] {toán};
+ \foreach \x/\c in {0/cbOrange,1/mainblue,1.5/cbOrange,2.1/cbOrange,2.9/mainblue,3/mainblue,3.5/mainblue,4/mainblue,4.5/cbOrange,5/mainblue} {\fill[\c] (\x*1.0,0) circle (3.4pt);}
+ \draw[red!75!black,line width=1.1pt,dashed] (2.5,-.55)--(2.5,.8);
+ \node[lbl,red!75!black,above] at (2.5,.8) {$t=7.0$: toán $\geq 7$?};
+ \node[lbl,align=center,anchor=north] at (1.05,-.65) {\textbf{Không} (toán $<7$): 4 mẫu\\1 Đ, 3 T};
+ \node[lbl,align=center,anchor=north] at (3.95,-.65) {\textbf{Có} (toán $\geq7$): 6 mẫu\\5 Đ, 1 T};
+\end{tikzpicture}\end{center}
+\vspace{-2pt}
+\begin{itemize}\small\item Một split = câu hỏi Có/Không \blue{toán $\geq t$?}: mỗi mẫu đi trái hoặc phải.
+\item $9$ ngưỡng ứng viên: trung điểm giữa hai điểm liên tiếp. Mục tiêu: hai nhóm càng \blue{thuần} càng tốt.
+\end{itemize}
 \end{frame}
 
 % ---- Slide 35 ----
+\begin{frame}{Chọn ngưỡng bằng Information Gain / Gini}
+\scriptsize
+\[H=-\sum_kp_k\log_2p_k,\qquad G=1-\sum_kp_k^2,\qquad IG=H(\text{cha})-\sum_v\frac{n_v}{n}H(v)\]
+\centering $H(\text{cha})=0.971,\quad G(\text{cha})=0.480$\par\vspace{2pt}
+\renewcommand{\arraystretch}{1.04}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ccccc@{}}\toprule
+$t$ & trái $(Đ,T)$ & phải $(Đ,T)$ & $IG$ & giảm Gini \\ \midrule
+5.00 & (0,1) & (6,3) & .1445 & .0800 \\
+5.75 & (1,1) & (5,3) & .0074 & .0050 \\
+6.30 & (1,2) & (5,2) & .0913 & .0610 \\
+\rowcolor{softgreen} \textbf{7.00} & \textbf{(1,3)} & \textbf{(5,1)} & \textbf{.2564} & \textbf{.1633} \\
+7.45 & (2,3) & (4,1) & .1245 & .0800 \\
+7.75 & (3,3) & (3,1) & .0464 & .0300 \\
+8.25 & (4,3) & (2,1) & .0058 & .0038 \\
+8.75 & (5,3) & (1,1) & .0074 & .0050 \\
+9.25 & (5,4) & (1,0) & .0790 & .0356 \\ \bottomrule
+\end{tabular}\par\vspace{3pt}
+\small Thử mọi ngưỡng của mọi đặc trưng, chọn ngưỡng có $IG$ lớn nhất; lặp lại ở nút con; dừng khi đủ thuần hoặc đạt \texttt{max depth}.\par
+\small Cây quá sâu dễ \red{overfit}: cần giới hạn độ sâu hoặc pruning.
+\end{frame}
+
+% ---- Slide 36 ----
 \begin{frame}{Random Forest: nhiều cây, một quyết định vững hơn}
 \begin{columns}[T]
-\column{0.63\textwidth}\begin{center}
-% p6_random_forest
-\begin{tikzpicture}[x=.72cm,y=.86cm,>=Stealth,box/.style={draw=darkblue,rounded corners,fill=softblue,align=center,text width=1.30cm,minimum height=.76cm,font=\scriptsize},tree/.style={draw=cbGreen!70!black,rounded corners,fill=softgreen,align=center,text width=.92cm,minimum height=.70cm,font=\scriptsize}]
- \node[box] (d) at (0,0) {Dữ liệu};
- \foreach \n/\y in {1/1.50,2/0,3/-1.50} {\node[box] (b\n) at (2.75,\y) {Mẫu \n}; \node[tree] (t\n) at (5.20,\y) {Cây \n}; \draw[->] (d)--(b\n); \draw[->] (b\n)--(t\n);}
- \node[box,fill=softorange,draw=cbOrange!80!black] (v) at (7.75,0) {Bỏ phiếu\\$\Rightarrow$ A};
- \foreach \n in {1,2,3} \draw[->] (t\n)--(v);
+\column{.54\textwidth}
+\begin{center}\begin{tikzpicture}[x=.72cm,y=.78cm,>=Stealth,box/.style={draw=darkblue,rounded corners,fill=softblue,align=center,text width=1.35cm,minimum height=.7cm,font=\scriptsize},tree/.style={draw=cbGreen!70!black,rounded corners,fill=softgreen,align=center,text width=.85cm,minimum height=.65cm,font=\scriptsize}]
+\node[tree] (one) at (0,0) {một cây\\sâu};
+\node[box,fill=softred] (o) at (2.5,0) {dễ khớp\\nhiễu}; \draw[->] (one)--(o);
+\foreach \n/\y in {1/.85,2/0,3/-.85} {\node[tree] (t\n) at (4.9,\y) {cây \n};}
+\node[box,fill=softorange] (v) at (7.1,0) {bỏ phiếu\\vững hơn};
+\foreach \n in {1,2,3} \draw[->] (t\n)--(v);
 \end{tikzpicture}\end{center}
-\column{0.35\textwidth}\begin{itemize}\small
-  \item Mỗi cây dùng mẫu \blue{bootstrap} và một tập con đặc trưng ngẫu nhiên.
-  \item Phân loại: đa số phiếu. Hồi quy: trung bình dự đoán.
-  \item Giảm phương sai so với một cây sâu; không cần GD.
-\end{itemize}\end{columns}
-\vspace{.45em}\begin{center}\small\blue{Bagging} = huấn luyện song song nhiều mô hình rồi gộp kết quả.\end{center}
+\column{.43\textwidth}
+\begin{itemize}\small
+\item Một cây sâu: phương sai cao, dễ overfit.
+\item Nhiều cây khác nhau + vote: \blue{giảm phương sai}.
+\item Ngẫu nhiên từ hai nguồn:\\[-2pt]
+\quad 1. bootstrap các hàng;\\[-2pt]
+\quad 2. tập con đặc trưng ở mỗi split.
+\end{itemize}
+\end{columns}
+\vspace{.35em}\centering\small Phân loại: đa số phiếu. Hồi quy: trung bình dự đoán.
+\end{frame}
+
+% ---- Slide 37 ----
+\begin{frame}{Random Forest: từng bước}
+\small
+\begin{columns}[T]
+\column{.52\textwidth}
+\begin{enumerate}\item Dữ liệu: $N$ mẫu.
+\item Rút $B$ mẫu bootstrap: $N$ hàng \blue{có hoàn lại}; khoảng $36\%$ hàng không được rút cho mỗi mẫu.
+\item Mọc một cây/mẫu; ở \emph{mỗi} split chỉ xét $m$ đặc trưng ngẫu nhiên, ví dụ $m=\sqrt d$.
+\item Cây mọc sâu, không pruning; mỗi cây dự đoán.
+\item Phân loại: majority vote. Hồi quy: lấy trung bình.
+\end{enumerate}
+\column{.45\textwidth}
+\begin{center}\resizebox{\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,box/.style={draw=darkblue,rounded corners,fill=softblue,align=center,text width=1.35cm,minimum height=.75cm,font=\small},tree/.style={draw=cbGreen!70!black,rounded corners,fill=softgreen,align=center,text width=.9cm,minimum height=.75cm,font=\small}]
+\node[box] (d) at (0,0) {$N$ mẫu};
+\foreach \n/\y in {1/1.1,2/0,3/-1.1} {\node[box] (b\n) at (2.3,\y) {lần rút \n}; \node[tree] (t\n) at (4.5,\y) {cây \n}; \draw[->] (d)--(b\n); \draw[->] (b\n)--(t\n);}
+\node[box,fill=softorange] (v) at (6.6,0) {vote / trung bình};
+\foreach \n in {1,2,3} \draw[->] (t\n)--(v);
+\node[lbl] at (2.3,1.85) {bước 2};\node[lbl] at (4.5,1.85) {bước 3–4};\node[lbl] at (6.6,1.85) {bước 5};
+\end{tikzpicture}}\end{center}
+\scriptsize \blue{Phân loại:} A, A, B $\Rightarrow$ A (2/3).\\
+\scriptsize \blue{Hồi quy:} 2.0, 3.0, 2.5 $\Rightarrow \mathbf{2.5}$.
+\end{columns}
 \end{frame}
 
 % ---- Slide 36 ----
@@ -102,48 +156,102 @@ $H_{sau}=\frac6{10}(0.650)+\frac4{10}(0.811)=0.715$, do đó $IG=0.971-0.715=\gr
 \begin{columns}[T]
 \column{0.55\textwidth}
 \[P(C\mid X)\propto P(X\mid C)P(C)\]
-\begin{itemize}\item $P(C)$: xác suất lớp trước khi nhìn dữ liệu (prior).\item $P(x_j\mid C)$: bằng chứng đặc trưng khi biết lớp (likelihood).\item “Naive”: giả sử các $x_j$ \blue{độc lập có điều kiện} theo $C$.\end{itemize}
+\small $P(C)$: prior; $P(x_j\mid C)$: likelihood.\\
+“Naive”: các $x_j$ \blue{độc lập có điều kiện} theo $C$.
 \column{0.42\textwidth}\begin{center}
 % p6_bayes_graph
-\begin{tikzpicture}[>=Stealth,x=1cm,y=1cm]\node[nout] (c) at (0,1.25) {$C$}; \foreach \i/\x in {1/-1.4,2/0,3/1.4} {\node[nin] (x\i) at (\x,-.35) {$x_\i$}; \draw[conn] (c)--(x\i);} \node[lbl,align=center] at (0,-1.25) {Biết $C$, các đặc trưng\\được xem là độc lập};\end{tikzpicture}
+\begin{tikzpicture}[>=Stealth,x=.8cm,y=.8cm]\node[nout] (c) at (0,1.0) {$C$}; \foreach \i/\x in {1/-1.4,2/0,3/1.4} {\node[nin] (x\i) at (\x,-.25) {$x_\i$}; \draw[conn] (c)--(x\i);} \node[lbl,align=center] at (0,-1.35) {Biết $C$, các đặc trưng\\được xem là độc lập};\end{tikzpicture}
 \end{center}\end{columns}
-\vspace{.35em}\begin{block}{Chọn biến thể theo kiểu đặc trưng}Bernoulli: có/không có từ; Multinomial: số lần xuất hiện từ; Gaussian: đặc trưng liên tục gần phân phối chuẩn.\end{block}
+\vspace{-.15em}\scriptsize Ví dụ email: từ vựng \texttt{free, offer, meeting}; email ``free free offer''.
+\begin{center}\renewcommand{\arraystretch}{1.02}\begin{tabular}{@{}p{1.8cm}p{7.2cm}@{}}\toprule
+\textbf{Biến thể} & \textbf{Biểu diễn và khi dùng} \\ \midrule
+Bernoulli & $x=(1,1,0)$; $x_j=1$ nếu từ $j$ xuất hiện ít nhất một lần. Dùng cho có/không có. \\
+Multinomial & $x=(2,1,0)$; $x_j=$ số lần từ $j$ xuất hiện. Dùng cho đếm từ. \\
+Gaussian & $x_j$ là số thực (độ dài email, giá); theo lớp: $\mathcal N(\mu_{jc},\sigma_{jc})$. Dùng cho liên tục. \\ \bottomrule
+\end{tabular}\end{center}
 \end{frame}
 
-% ---- Slide 37 ----
+% ---- Slide 39 ----
 \begin{frame}{Naive Bayes: ví dụ lọc spam}
-\small Cho hai đặc trưng nhị phân: $x_1=$ có “free”, $x_2=$ có “offer”.
-\begin{center}\renewcommand{\arraystretch}{1.22}\begin{tabular}{@{}lccc@{}}\toprule & $P(C)$ & $P(x_1{=}1\mid C)$ & $P(x_2{=}1\mid C)$ \\ \midrule Spam ($S$) & $0.40$ & $0.75$ & $0.50$ \\ Không spam ($N$) & $0.60$ & $0.20$ & $0.10$ \\ \bottomrule\end{tabular}\end{center}
-Với email có cả hai từ:
-\[\begin{aligned}\text{score}(S)&=0.40\cdot0.75\cdot0.50=0.150,\\ \text{score}(N)&=0.60\cdot0.20\cdot0.10=0.012.\end{aligned}\qquad P(S\mid X)=\frac{0.150}{0.150+0.012}=\green{0.926}\]
-\begin{itemize}\item Dự đoán \red{spam}. Trong thực tế dùng log-xác suất để tránh tích nhiều số rất nhỏ và smoothing để tránh xác suất bằng 0.\end{itemize}
+\scriptsize $x_1=$ có \texttt{free}, $x_2=$ có \texttt{offer}. Tập huấn luyện 10 email:
+\begin{center}\renewcommand{\arraystretch}{1.00}\setlength{\tabcolsep}{5pt}\begin{tabular}{@{}c|cccccccccc@{}}\toprule
+\# & 1&2&3&4&5&6&7&8&9&10 \\ \midrule
+$x_1$ &1&1&1&0&1&0&0&0&0&0 \\
+$x_2$ &1&1&0&0&0&0&0&0&0&0 \\
+nhãn &$S$&$S$&$S$&$S$&$N$&$N$&$N$&$N$&$N$&$N$ \\ \bottomrule
+\end{tabular}\end{center}
+\small
+$P(S)=4/10$, $P(N)=6/10$. Laplace: $\displaystyle P(x_j=1\mid C)=\frac{\text{count}+1}{n_C+2}$.
+\begin{align*}
+P(x_1{=}1\mid S)&=\frac{3+1}{4+2}=\frac23, & P(x_2{=}1\mid S)&=\frac{2+1}{6}=\frac12,\\
+P(x_1{=}1\mid N)&=\frac{1+1}{6+2}=\frac14, & P(x_2{=}1\mid N)&=\frac{0+1}{8}=\frac18.
+\end{align*}
+\scriptsize Smoothing cần thiết: \texttt{offer} chưa từng có ở không-spam; không smoothing thì xác suất 0 làm cả tích bằng 0.
+\end{frame}
+
+% ---- Slide 40 ----
+\begin{frame}{Naive Bayes: ví dụ lọc spam (phân loại)}
+\large Email mới có cả hai từ: $x=(1,1)$.
+\begin{align*}
+\text{score}(S)&=0.4\cdot\frac23\cdot\frac12=0.1333,\\
+\text{score}(N)&=0.6\cdot\frac14\cdot\frac18=0.01875.
+\end{align*}
+\[P(S\mid X)=\frac{0.1333}{0.1333+0.01875}\approx\green{0.877}\]
+\begin{center}\fcolorbox{cbOrange!80!black}{softorange}{\large Dự đoán: \textbf{spam}.}\end{center}
+\vspace{.4em}\normalsize Trong thực tế tính \blue{log-xác suất} để tránh tích nhiều số rất nhỏ.
 \end{frame}
 
 % ---- Slide 38 ----
 \begin{frame}{SVM: ranh giới có khoảng cách lớn nhất}
-\begin{columns}[T]\column{0.55\textwidth}\begin{center}
-% p6_svm_margin
-\begin{tikzpicture}[x=.78cm,y=.78cm,>=Stealth]
- \draw[->] (0,0)--(6,0) node[right,lbl] {$x_1$}; \draw[->] (0,0)--(0,5) node[above,lbl] {$x_2$};
- \foreach \x/\y in {1/3.8,1.7/3.1,2.1/4.25,2.8/3.45} \fill[mainblue] (\x,\y) circle (3.1pt); \foreach \x/\y in {3.4/.9,4.2/1.7,4.9/.75,5/2.25} \fill[cbOrange] (\x,\y) rectangle +(0.16,0.16);
- \draw[darkblue,line width=.95pt] (.6,1.15)--(5.3,4.20);
- \draw[darkblue,dashed] (.4,.55)--(5.1,3.60); \draw[darkblue,dashed] (.8,1.75)--(5.5,4.80);
- \draw[<->,cbGreen,line width=.9pt] (2.35,2.29)--(2.95,1.37) node[midway,right,lbl,fill=white,inner sep=1pt] {margin};
- \draw[cbGreen,line width=1pt] (1.7,3.1) circle (.17); \draw[cbGreen,line width=1pt] (4.2,1.7) circle (.20);
- \node[lbl,fill=white,inner sep=1.5pt] at (3.7,4.72) {vòng xanh = SV};
+\begin{columns}[T]\column{0.57\textwidth}\begin{center}
+% p6_svm_margin: ranh giới x1+x2=5 (w=(1,1), b=-5); hai lề x1+x2=4 và x1+x2=6
+\begin{tikzpicture}[x=.74cm,y=.74cm,>=Stealth]
+ \draw[->] (0,0)--(6.6,0) node[right,lbl] {$x_1$}; \draw[->] (0,0)--(0,6.4) node[above,lbl] {$x_2$};
+ \draw[darkblue,line width=1pt] (0,5)--(5,0);
+ \draw[darkblue,dashed] (0,4)--(4,0); \draw[darkblue,dashed] (0,6)--(6,0);
+ \node[lbl,anchor=east,inner sep=1pt] at (3.55,-.5) {\scriptsize $\mathbf w^\top\mathbf x+b=$};
+ \node[lbl,inner sep=1pt] at (4,-.5) {\scriptsize $-1$}; \node[lbl,inner sep=1pt] at (5,-.5) {\scriptsize $0$}; \node[lbl,inner sep=1pt] at (6,-.5) {\scriptsize $+1$};
+ \foreach \x/\y in {1.2/2.8,2.8/1.2} {\fill[mainblue] (\x,\y) circle (3.2pt); \draw[cbGreen,line width=1pt] (\x,\y) circle (.2);}
+ \foreach \x/\y in {.8/1.2,1.6/.6,.6/2.2} \fill[mainblue] (\x,\y) circle (3.2pt);
+ \foreach \x/\y in {3.2/2.8,4.5/1.5} {\fill[cbOrange] (\x-.08,\y-.08) rectangle +(.16,.16); \draw[cbGreen,line width=1pt] (\x,\y) circle (.2);}
+ \foreach \x/\y in {4/3.5,3/4.5,5/3} \fill[cbOrange] (\x-.08,\y-.08) rectangle +(.16,.16);
+ \draw[<->,cbGreen,line width=.9pt] (2,2)--(3,3);
+ \node[lbl,fill=white,inner sep=1pt,anchor=north east,font=\scriptsize] at (1.95,1.85) {$\frac{2}{\lVert\mathbf w\rVert}$};
+ \node[lbl,anchor=west] at (0.15,5.9) {\blue{$\bullet$} lớp $-1$\quad\orange{$\blacksquare$} lớp $+1$};
 \end{tikzpicture}\end{center}
-\column{0.42\textwidth}\begin{itemize}\item Hyperplane: $\mathbf w^\top\mathbf x+b=0$.\item SVM chọn hyperplane làm \blue{margin} tới hai lớp lớn nhất.\item Các điểm sát margin là \blue{support vectors}; chúng quyết định ranh giới.\item Hard margin chỉ phù hợp dữ liệu tách tuyến tính hoàn hảo.\end{itemize}\end{columns}
-\[\text{margin} = \frac{2}{\lVert\mathbf w\rVert}\]
+\column{0.40\textwidth}\begin{itemize}
+ \item Ranh giới: $\mathbf w^\top\mathbf x+b=0$.
+ \item Chọn $\mathbf w,b$ để \blue{margin} $=\frac{2}{\lVert\mathbf w\rVert}$ (khoảng cách giữa hai lề) lớn nhất.
+ \item Điểm nằm \emph{trên lề} là \blue{support vectors} (vòng xanh): chỉ chúng quyết định ranh giới.
+ \item Hard margin: chỉ dùng khi dữ liệu tách được hoàn toàn.
+\end{itemize}\end{columns}
 \end{frame}
 
 % ---- Slide 39 ----
 \begin{frame}{SVM mềm và kernel: cho phép lỗi, uốn ranh giới}
-\begin{columns}[T]\column{0.55\textwidth}\begin{center}
-% p6_svm_rbf
-\begin{tikzpicture}[x=.76cm,y=.76cm]\draw[->] (0,0)--(5.8,0) node[right,lbl] {$x_1$}; \draw[->] (0,0)--(0,4.8) node[above,lbl] {$x_2$}; \foreach \x/\y in {1/1.2,1.2/3.7,2.4/.8,2.8/4,4.5/1.2,4.6/3.7} \fill[mainblue] (\x,\y) circle (3pt); \foreach \x/\y in {2.7/2.4,3.4/2.5,3.1/1.7,3.1/3.2} \fill[cbOrange] (\x,\y) rectangle +(0.17,0.17); \draw[cbGreen,line width=1.15pt] plot[smooth cycle,tension=.8] coordinates {(2.15,1.2) (2.05,3.55) (3.55,3.75) (4.05,2.45) (3.65,1.35)};\end{tikzpicture}\par\vspace{-.2em}{\scriptsize\green{RBF kernel: ranh giới cong}}\end{center}
-\column{0.42\textwidth}\begin{itemize}\item Soft margin: tối ưu margin nhưng phạt điểm vi phạm bằng $C\sum_i\xi_i$.\item $C$ lớn: ít chấp nhận lỗi, dễ overfit; $C$ nhỏ: margin rộng hơn.\item Kernel tính tương đồng trong không gian mới mà không cần biểu diễn tường minh.\end{itemize}\end{columns}
-\[\min_{\mathbf w,b,\xi}\ \frac12\lVert\mathbf w\rVert^2+C\sum_i\xi_i,\quad K_{\rm RBF}(x,z)=e^{-\gamma\lVert x-z\rVert^2}\]
-\centering SVM có nhiều bộ giải tối ưu; \red{không mặc định đồng nghĩa với gradient descent}.
+\begin{columns}[T]\column{0.49\textwidth}\begin{center}
+{\small \textbf{Soft margin} (ranh giới tuyến tính)}\\[2pt]
+\begin{tikzpicture}[x=.52cm,y=.52cm,>=Stealth]
+ \draw[->] (0,0)--(6.4,0) node[right,lbl] {$x_1$}; \draw[->] (0,0)--(0,6.2) node[above,lbl] {$x_2$};
+ \draw[darkblue,line width=1pt] (0,5)--(5,0); \draw[darkblue,dashed] (0,4)--(4,0); \draw[darkblue,dashed] (0,6)--(6,0);
+ \foreach \x/\y in {1.2/2.8,2.8/1.2,.8/1.2,1.6/.6,.6/2.2} \fill[mainblue] (\x,\y) circle (3pt);
+ \foreach \x/\y in {3.2/2.8,4.5/1.5,4/3.5,3/4.5,5/3} \fill[cbOrange] (\x-.08,\y-.08) rectangle +(.16,.16);
+ \fill[cbOrange] (2.62,2.42) rectangle +(.16,.16);
+ \draw[red!70!black,-{Stealth[length=4pt]},line width=.8pt] (2.7,2.5)--(3.05,2.85);
+ \end{tikzpicture}\\[-2pt]{\scriptsize mũi tên đỏ: điểm lấn vào lề ($\xi>0$)}\end{center}
+\column{0.49\textwidth}\begin{center}
+{\small \textbf{Kernel RBF} (ranh giới cong)}\\[2pt]
+\begin{tikzpicture}[x=.52cm,y=.52cm]\draw[->] (0,0)--(6.4,0) node[right,lbl] {$x_1$}; \draw[->] (0,0)--(0,6.2) node[above,lbl] {$x_2$};
+ \foreach \x/\y in {1/1.2,1.2/4.9,2.4/.8,2.8/5.4,5/1.2,5.2/4.9} \fill[mainblue] (\x,\y) circle (3pt);
+ \foreach \x/\y in {2.9/2.6,3.6/2.9,3.2/3.6,3.7/2.0} \fill[cbOrange] (\x-.08,\y-.08) rectangle +(.16,.16);
+ \draw[cbGreen,line width=1.1pt,smooth cycle] plot coordinates {(2.2,3.0) (2.6,4.2) (3.6,4.5) (4.4,3.6) (4.3,2.3) (3.6,1.4) (2.6,1.7)};
+\end{tikzpicture}\end{center}
+\end{columns}
+\begin{itemize}
+ \item \textbf{Soft margin}: cho phép điểm lấn vào lề, phạt $C\sum_i\xi_i$. $C$ lớn: ít chấp nhận lỗi, dễ overfit; $C$ nhỏ: margin rộng hơn.
+ \item \textbf{Kernel}: $K_{\rm RBF}(x,z)=e^{-\gamma\lVert x-z\rVert^2}$ đo độ tương đồng để uốn ranh giới.\item SVM không mặc định đồng nghĩa với gradient descent.
+\end{itemize}
+
 \end{frame}
 
 % ---- Slide 40 ----
