@@ -10,9 +10,9 @@
   \draw[->] (0,0)--(5.5,0) node[right,lbl] {$x_1$};
   \draw[->] (0,0)--(0,4.6) node[above,lbl] {$x_2$};
   \foreach \x/\y in {1/1,1.7/2.7,2.2/1.5,3.7/3.5,4.4/2.4} \fill[mainblue] (\x,\y) circle (3.2pt);
-  \foreach \x/\y in {1.1/3.7,2.8/3.7,3.3/1.0,4.7/1.2} \fill[cbOrange] (\x,\y) rectangle +(0.16,0.16);
+  \foreach \x/\y in {1.1/3.7,2.8/3.7,3.27/2.87,4.7/1.2} \fill[cbOrange] (\x,\y) rectangle +(0.16,0.16);
   \fill[cbGreen] (2.65,2.35) circle (3.5pt);
-  \draw[cbGreen,dashed,line width=0.8pt] (2.65,2.35) circle (1.18);
+  \draw[cbGreen,dashed,line width=0.8pt] (2.65,2.35) circle (0.96cm);
   \node[lbl,align=left,fill=white,inner sep=1pt] at (4.35,4.45) {\blue{$\bullet$} lớp A\quad\orange{$\blacksquare$} lớp B\\[-1pt]\green{$\bullet$} điểm mới};
   \node[lbl,align=center] at (2.65,-0.72) {$K=3$: 2 A, 1 B $\Rightarrow$ \blue{dự đoán A}};
 \end{tikzpicture}
@@ -39,10 +39,14 @@
   \node[leaf,fill=softgreen] (a) at (2.65,-1.70) {Đỗ};
   \node[leaf,fill=softred] (b) at (-4.15,-3.40) {Chưa đỗ};
   \node[leaf,fill=softgreen] (c) at (-1.15,-3.40) {Đỗ};
-  \draw[->] (r) edge node[edge,pos=.5,above left]{Không} (l);
-  \draw[->] (r) edge node[edge,pos=.5,above right]{Có} (a);
-  \draw[->] (l) edge node[edge,pos=.5,above left]{Không} (b);
-  \draw[->] (l) edge node[edge,pos=.5,above right]{Có} (c);
+  \draw[->] (r.south west)++(.35,0) -- (l.north) coordinate[pos=.5] (m1);
+  \draw[->] (r.south east)++(-.35,0) -- (a.north) coordinate[pos=.5] (m2);
+  \draw[->] (l.south west)++(.35,0) -- (b.north) coordinate[pos=.5] (m3);
+  \draw[->] (l.south east)++(-.35,0) -- (c.north) coordinate[pos=.5] (m4);
+  \node[edge,left=3pt of m1] {Không};
+  \node[edge,right=3pt of m2] {Có};
+  \node[edge,left=3pt of m3] {Không};
+  \node[edge,right=3pt of m4] {Có};
 \end{tikzpicture}
 \end{center}
 \column{0.36\textwidth}

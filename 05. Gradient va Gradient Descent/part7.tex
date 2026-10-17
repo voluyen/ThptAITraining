@@ -151,19 +151,24 @@ $F_1=\dfrac{2(0.9)(0.857)}{0.9+0.857}\approx\blue{0.878}$
 \begin{frame}{The Big Picture: máy học bằng vòng lặp phản hồi}
 \begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm,
-  stage/.style={rounded corners=3pt,draw=darkblue,fill=softblue,minimum width=2.0cm,minimum height=.76cm,align=center,font=\small},
+  stage/.style={rounded corners=3pt,draw=darkblue,fill=softblue,minimum width=2.1cm,minimum height=.8cm,align=center,font=\small},
   loss/.style={stage,fill=softorange,draw=cbOrange!80!black},
-  loop/.style={-{Stealth[length=4pt]},draw=black!65,line width=.7pt}]
-  \node[stage] (data) at (0,.25) {Dữ liệu\\$(\mathbf{x},y)$};
-  \node[stage] (model) at (2.65,.25) {Mô hình\\$f_\theta$};
-  \node[stage] (pred) at (5.3,.25) {Dự đoán\\$\hat y$};
-  \node[loss] (loss) at (7.95,.25) {Loss\\$L(\hat y,y)$};
-  \node[stage] (grad) at (7.95,-1.35) {Gradient\\$\nabla_\theta L$};
-  \node[stage] (update) at (4.65,-1.35) {Cập nhật\\$\theta\leftarrow\theta-\eta\nabla L$};
+  loop/.style={-{Stealth[length=4pt]},draw=black!65,line width=.8pt},
+  tag/.style={font=\scriptsize\bfseries,text=darkblue}]
+  \node[stage] (data) at (0,0) {Dữ liệu\\$(\mathbf{x},y)$};
+  \node[stage] (model) at (3,0) {Mô hình\\$f_\theta$};
+  \node[stage] (pred) at (6,0) {Dự đoán\\$\hat y$};
+  \node[loss] (loss) at (9,0) {Loss\\$L(\hat y,y)$};
+  \node[stage] (grad) at (6,-2.1) {Gradient\\$\nabla_\theta L$};
+  \node[stage] (update) at (3,-2.1) {Cập nhật\\$\theta\leftarrow\theta-\eta\nabla_\theta L$};
   \draw[loop] (data) -- (model); \draw[loop] (model) -- (pred); \draw[loop] (pred) -- (loss);
-  \draw[loop] (loss.south) -- (grad.north); \draw[loop] (grad.west) -- (update.east);
-  \draw[loop] (update.west) -- (-.8,-1.35) -- (-.8,-2.35) -- (2.65,-2.35) -- (model.south);
-  \node[font=\scriptsize,fill=white,inner sep=1pt,anchor=west] at (-.68,-1.92) {lặp lại trên mini-batch};
+  \draw[loop] (loss.south) |- (grad.east);
+  \draw[loop] (grad) -- (update);
+  \draw[loop] (update.north) -- node[right,font=\scriptsize,inner sep=3pt,align=left] {$\theta$ mới,\\quay lại\\bước 1} (model.south);
+  \node[tag,anchor=south west] at (-1.0,.55) {1. Dự đoán (forward)};
+  \node[tag,anchor=west] at (9.0,-1.05) {2. Đo sai số};
+  \node[tag,anchor=north] at (6,-2.65) {3. Tính gradient};
+  \node[tag,anchor=north] at (3,-2.65) {4. Cập nhật $\theta$};
 \end{tikzpicture}
 \end{center}
 \begin{itemize}

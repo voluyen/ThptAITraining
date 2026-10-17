@@ -56,32 +56,39 @@ Với một mẫu, sau forward và BCE:
 \end{frame}
 % ---- Slide 29 ----
 \begin{frame}{Từ nhị phân sang nhiều lớp}
-\hspace{.7em}Với $K$ lớp, lớp tuyến tính tạo \blue{điểm số}:
-\[\mathbf z=W\mathbf x+\mathbf b=(z_1,\ldots,z_K)\]
-\begin{columns}[T]\column{.48\textwidth}
-\begin{itemize}\item Các $z_k$ chưa là xác suất: âm được, tổng không nhất thiết là 1.
+\hspace{.7em}Với $K$ lớp: mỗi lớp $k$ có \blue{bộ tham số riêng} $(\mathbf w_k,b_k)$ và cho một điểm số:
+\[z_k=\mathbf w_k^{\top}\mathbf x+b_k,\quad k=1,\ldots,K\qquad\Longleftrightarrow\qquad \mathbf z=W\mathbf x+\mathbf b\]
+\begin{columns}[T]\column{.40\textwidth}
+\begin{itemize}\item $W$ có $K$ hàng: hàng $k$ chính là $\mathbf w_k^{\top}$.
+\item $z_k$ chưa là xác suất: âm được, tổng không nhất thiết là 1.
 \item Cần $p_1,\ldots,p_K$ sao cho $\sum_kp_k=1$.\item Ví dụ: chữ số có $K=10$ lớp.\end{itemize}
-\column{.50\textwidth}\begin{center}\resizebox{\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=.86cm]
-\node[nin,minimum size=.8cm] (x) at (0,0) {$\mathbf{x}$}; \node[nhid,minimum width=2.05cm,minimum height=1cm,rounded corners=3pt] (lin) at (2.6,0) {$W\mathbf{x}+\mathbf b$};
-\foreach \k/\yy in {1/1.05,2/0,3/-1.05} \node[nout,minimum size=.75cm] (z\k) at (5.5,\yy) {$z_\k$};
-\draw[conn] (x)--(lin); \foreach \k in {1,2,3} \draw[conn] (lin)--(z\k); \node[lbl] at (5.5,-1.75) {$K$ điểm số};
+\column{.58\textwidth}\begin{center}\resizebox{\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i/\yy in {1/1.8,2/0,3/-1.8} \node[nin,minimum size=.8cm] (x\i) at (0,\yy) {$x_\i$};
+\foreach \k/\yy in {1/2.4,2/0,3/-2.4} \node[nout,minimum size=1.05cm] (z\k) at (5.2,\yy) {$z_\k$};
+\foreach \i in {1,2,3}{\foreach \k in {1,2,3}{\draw[conn,black!35] (x\i)--(z\k);}}
+\foreach \k/\yy in {1/2.4,2/0,3/-2.4}{\node[lbl,anchor=west,align=left] at (5.85,\yy) {$\mathbf w_\k^{\top}\mathbf x+b_\k$};}
+\node[lbl,align=center] at (0,-3.1) {đầu vào\\(dùng chung)};
+\node[lbl,align=center] at (5.2,-3.55) {$K$ nơ-ron, mỗi nơ-ron\\có $\mathbf w_k,b_k$ riêng};
 \end{tikzpicture}}\end{center}\end{columns}
 \end{frame}
 % ---- Slide 30 ----
 \begin{frame}{Softmax Regression: cạnh tranh để thành xác suất}
-\[p_k=\frac{e^{z_k}}{\sum_{j=1}^{K}e^{z_j}}\]
-\begin{columns}[T]\column{.47\textwidth}
+\[p_k=\frac{e^{z_k}}{\sum_{j=1}^{K}e^{z_j}},\qquad z_k=\mathbf w_k^{\top}\mathbf x+b_k\]
+\begin{columns}[T]\column{.40\textwidth}
 \textbf{Ví dụ:} $\mathbf z=(2,1,0)$
-{\small \[e^{\mathbf z}\approx(7.389,2.718,1),\quad S\approx11.107\]}
+{\small \[e^{\mathbf z}\approx(7.389,2.718,1)\]\[S\approx11.107\]}
 \[\mathbf p\approx(\blue{0.665},\orange{0.245},\green{0.090})\]
 Xác suất lớn nhất $\Rightarrow$ dự đoán lớp 1.
-\end{columns}
-\begin{center}\resizebox{.59\textwidth}{!}{\begin{tikzpicture}[x=1cm,y=.88cm]
-\foreach \i/\yy in {1/.9,2/0,3/-.9} \node[nin] (x\i) at (0,\yy) {$x_\i$};
-\node[nhid,minimum width=1.8cm,minimum height=1cm,rounded corners=3pt] (lin) at (2.4,0) {linear}; \node[nhid,minimum width=1.65cm,minimum height=1cm,rounded corners=3pt] (sm) at (5.15,0) {softmax};
-\foreach \k/\yy in {1/.9,2/0,3/-.9} \node[nout] (p\k) at (7.85,\yy) {$p_\k$};
-\foreach \i in {1,2,3} \draw[conn] (x\i)--(lin); \draw[conn] (lin)--node[above,lbl] {$\mathbf z$}(sm); \foreach \k in {1,2,3} \draw[conn] (sm)--(p\k);
-\end{tikzpicture}}\end{center}
+\column{.58\textwidth}\begin{center}\resizebox{\linewidth}{!}{\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i/\yy in {1/1.6,2/0,3/-1.6} \node[nin,minimum size=.8cm] (x\i) at (0,\yy) {$x_\i$};
+\foreach \k/\yy in {1/1.6,2/0,3/-1.6} \node[nhid,minimum size=.95cm] (z\k) at (3.1,\yy) {$z_\k$};
+\node[nhid,shape=rectangle,rounded corners=3pt,minimum width=1.9cm,minimum height=3.9cm,anchor=center] (sm) at (5.9,0) {softmax};
+\foreach \k/\yy in {1/1.6,2/0,3/-1.6} \node[nout,minimum size=.95cm] (p\k) at (8.7,\yy) {$p_\k$};
+\foreach \i in {1,2,3}{\foreach \k in {1,2,3}{\draw[conn,black!35] (x\i)--(z\k);}}
+\foreach \k in {1,2,3} {\draw[conn] (z\k)--(sm.west|-z\k); \draw[conn] (sm.east|-p\k)--(p\k);}
+\node[lbl,align=center] at (3.1,-2.7) {điểm số $z_k$\\(mỗi lớp một $\mathbf w_k,b_k$)};
+\node[lbl,align=center] at (8.7,-2.7) {xác suất\\$\sum p_k=1$};
+\end{tikzpicture}}\end{center}\end{columns}
 \end{frame}
 % ---- Slide 31 ----
 \begin{frame}{Multiclass Cross-Entropy: chỉ thưởng xác suất đúng lớp}
