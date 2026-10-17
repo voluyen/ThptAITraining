@@ -4,27 +4,27 @@
 \begin{frame}{Chọn mô hình: bắt đầu từ câu hỏi, không từ tên thuật toán}
 \begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm,
-  decision/.style={rounded corners,draw=darkblue,fill=softblue,align=center,text width=2.15cm,minimum height=.78cm,inner sep=2pt,font=\small},
-  choice/.style={rounded corners,draw=darkblue,fill=softgray,align=center,text width=2.65cm,minimum height=.82cm,font=\small},
-  pick/.style={rounded corners,draw=cbOrange!80!black,fill=softorange,align=center,text width=2.65cm,minimum height=.72cm,font=\small},
+  decision/.style={rounded corners,draw=darkblue,fill=softblue,align=center,text width=3.3cm,minimum height=.82cm,inner sep=3pt,font=\small},
+  choice/.style={rounded corners,draw=darkblue,fill=softgray,align=center,text width=2.7cm,minimum height=.82cm,inner sep=3pt,font=\small},
+  pick/.style={rounded corners,draw=cbOrange!80!black,fill=softorange,align=center,text width=2.7cm,minimum height=.72cm,inner sep=3pt,font=\small},
   flow/.style={-{Stealth[length=4pt]},draw=black!65,line width=.6pt},
-  edge/.style={font=\scriptsize,fill=white,inner sep=1.2pt}]
-  \node[decision] (target) at (-2.2,1.55) {Dự đoán \textbf{đại lượng liên tục}?};
-  \node[choice] (reg) at (-4.65,.2) {Có: \textbf{Hồi quy}\\Linear / Tree / Forest};
-  \node[decision] (data) at (.55,.2) {Dữ liệu ít, cần\textbf{giải thích}?};
-  \node[pick] (simple) at (-1.05,-1.15) {Có: Logistic / Tree};
-  \node[decision] (shape) at (3.0,-1.15) {Ranh giới\textbf{phi tuyến}?};
-  \node[pick] (linear) at (1.1,-2.5) {Không: Logistic / SVM};
-  \node[pick] (nonlinear) at (4.45,-2.5) {Có: KNN / Forest};
-  \draw[flow] (target) -- node[edge,pos=.58,left] {có} (reg);
-  \draw[flow] (target) -- node[edge,pos=.55,right] {không} (data);
-  \draw[flow] (data) -- node[edge,pos=.56,left] {có} (simple);
-  \draw[flow] (data) -- node[edge,pos=.55,right] {không} (shape);
-  \draw[flow] (shape) -- node[edge,pos=.56,left] {không} (linear);
-  \draw[flow] (shape) -- node[edge,pos=.56,right] {có} (nonlinear);
+  edge/.style={font=\scriptsize,midway,fill=white,inner sep=1pt}]
+  \node[decision] (target) at (0,2.15) {Dự đoán \textbf{đại lượng liên tục}?};
+  \node[choice] (reg) at (-3.7,.65) {Hồi quy\\Linear / Tree / Forest};
+  \node[decision] (data) at (1.25,.65) {Dữ liệu ít, cần \textbf{giải thích}?};
+  \node[pick] (simple) at (-.55,-.95) {Logistic / Tree};
+  \node[decision] (shape) at (3.45,-.95) {Ranh giới \textbf{phi tuyến}?};
+  \node[pick] (linear) at (1.55,-2.5) {Logistic / SVM};
+  \node[pick] (nonlinear) at (5.35,-2.5) {KNN / Forest};
+  \draw[flow] (target) -- node[edge,left=2pt] {có} (reg);
+  \draw[flow] (target) -- node[edge,right=2pt] {không} (data);
+  \draw[flow] (data) -- node[edge,left=2pt] {có} (simple);
+  \draw[flow] (data) -- node[edge,right=2pt] {không} (shape);
+  \draw[flow] (shape) -- node[edge,left=2pt] {không} (linear);
+  \draw[flow] (shape) -- node[edge,right=2pt] {có} (nonlinear);
 \end{tikzpicture}
 \end{center}
-\vspace{-1em}
+\vspace{-.55em}
 \begin{columns}[T,onlytextwidth]
 \column{.48\textwidth}
 \begin{itemize}
@@ -151,19 +151,19 @@ $F_1=\dfrac{2(0.9)(0.857)}{0.9+0.857}\approx\blue{0.878}$
 \begin{frame}{The Big Picture: máy học bằng vòng lặp phản hồi}
 \begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm,
-  stage/.style={rounded corners=3pt,draw=darkblue,fill=softblue,minimum width=2.05cm,minimum height=.78cm,align=center,font=\small},
+  stage/.style={rounded corners=3pt,draw=darkblue,fill=softblue,minimum width=2.0cm,minimum height=.76cm,align=center,font=\small},
   loss/.style={stage,fill=softorange,draw=cbOrange!80!black},
   loop/.style={-{Stealth[length=4pt]},draw=black!65,line width=.7pt}]
-  \node[stage] (data) at (0,0) {Dữ liệu\\$(\mathbf{x},y)$};
-  \node[stage] (model) at (2.7,0) {Mô hình\\$f_\theta$};
-  \node[stage] (pred) at (5.4,0) {Dự đoán\\$\hat y$};
-  \node[loss] (loss) at (8.1,0) {Loss\\$L(\hat y,y)$};
-  \node[stage] (grad) at (6.75,-2.05) {Gradient\\$\nabla_\theta L$};
-  \node[stage] (update) at (3.65,-2.05) {Cập nhật\\$\theta\leftarrow\theta-\eta\nabla L$};
+  \node[stage] (data) at (0,.25) {Dữ liệu\\$(\mathbf{x},y)$};
+  \node[stage] (model) at (2.65,.25) {Mô hình\\$f_\theta$};
+  \node[stage] (pred) at (5.3,.25) {Dự đoán\\$\hat y$};
+  \node[loss] (loss) at (7.95,.25) {Loss\\$L(\hat y,y)$};
+  \node[stage] (grad) at (7.95,-1.35) {Gradient\\$\nabla_\theta L$};
+  \node[stage] (update) at (4.65,-1.35) {Cập nhật\\$\theta\leftarrow\theta-\eta\nabla L$};
   \draw[loop] (data) -- (model); \draw[loop] (model) -- (pred); \draw[loop] (pred) -- (loss);
-  \draw[loop] (loss) -- (grad); \draw[loop] (grad) -- (update);
-  \draw[loop] (update.west) -| (-.75,-2.55) |- (model.south);
-  \node[font=\small,fill=white,inner sep=2pt,align=center] at (1.25,-2.55) {lặp lại trên mini-batch};
+  \draw[loop] (loss.south) -- (grad.north); \draw[loop] (grad.west) -- (update.east);
+  \draw[loop] (update.west) -- (-.8,-1.35) -- (-.8,-2.35) -- (2.65,-2.35) -- (model.south);
+  \node[font=\scriptsize,fill=white,inner sep=1pt,anchor=west] at (-.68,-1.92) {lặp lại trên mini-batch};
 \end{tikzpicture}
 \end{center}
 \begin{itemize}
@@ -171,20 +171,4 @@ $F_1=\dfrac{2(0.9)(0.857)}{0.9+0.857}\approx\blue{0.878}$
   \item Với KNN/Tree: \red{không} có gradient, nhưng vẫn đánh giá bằng metric trên dữ liệu chưa thấy.
   \item \blue{Tiếp theo:} Backpropagation giúp tính gradient hiệu quả cho nhiều lớp của ANN.
 \end{itemize}
-\end{frame}
-
-% ---- Slide 49: Tài liệu tham khảo ----
-\begin{frame}{Tài liệu tham khảo}
-\footnotesize
-\begin{beamercolorbox}[rounded=true,sep=8pt,wd=\linewidth]{block body}
-\textbf{[1]} I. Goodfellow, Y. Bengio, A. Courville. \textit{Deep Learning}, Ch. 4--6. MIT Press, 2016.\par\smallskip
-\textbf{[2]} C. M. Bishop. \textit{Pattern Recognition and Machine Learning}, Ch. 1--4. Springer, 2006.\par\smallskip
-\textbf{[3]} scikit-learn. \textit{User Guide: Supervised learning and model evaluation}.\\
-\texttt{scikit-learn.org/stable/user\_guide.html}
-\end{beamercolorbox}
-\vspace{1.1em}
-\begin{beamercolorbox}[rounded=true,sep=10pt,wd=.92\linewidth,center]{block body}
-\blue{\textbf{Thông điệp cuối}}\par\smallskip
-\normalsize Mô hình tốt là mô hình phù hợp bài toán, được kiểm tra bằng metric đúng và tổng quát hóa trên dữ liệu mới.
-\end{beamercolorbox}
 \end{frame}

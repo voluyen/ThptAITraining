@@ -30,22 +30,22 @@
 % ---- Slide 33 ----
 \begin{frame}{Decision Tree: hỏi các câu hỏi tuần tự}
 \begin{columns}[T]
-\column{0.60\textwidth}
+\column{0.62\textwidth}
 \begin{center}
 % p6_decision_tree
-\begin{tikzpicture}[x=.76cm,y=.92cm,>=Stealth,q/.style={draw=darkblue,rounded corners,fill=softblue,align=center,text width=2.25cm,minimum height=.7cm,font=\small},leaf/.style={draw,rounded corners,align=center,text width=1.35cm,minimum height=.58cm,font=\small},edge/.style={font=\scriptsize,fill=white,inner sep=1.2pt}]
+\begin{tikzpicture}[x=.72cm,y=.84cm,>=Stealth,q/.style={draw=darkblue,rounded corners,fill=softblue,align=center,text width=2.45cm,minimum height=.82cm,font=\small},leaf/.style={draw,rounded corners,align=center,text width=1.55cm,minimum height=.68cm,font=\small},edge/.style={font=\scriptsize,fill=white,inner sep=1pt}]
   \node[q] (r) at (0,0) {Điểm toán $\geq 7$?};
-  \node[q] (l) at (-2.25,-1.45) {Chuyên cần $\geq80\%$?};
-  \node[leaf,fill=softgreen] (a) at (2.25,-1.45) {Đỗ};
-  \node[leaf,fill=softred] (b) at (-3.35,-2.95) {Chưa đỗ};
-  \node[leaf,fill=softgreen] (c) at (-1.15,-2.95) {Đỗ};
-  \draw[->] (r)-- node[edge,pos=.42,above left]{Không} (l);
-  \draw[->] (r)-- node[edge,pos=.48,above right]{Có} (a);
-  \draw[->] (l)-- node[edge,pos=.48,above left]{Không} (b);
-  \draw[->] (l)-- node[edge,pos=.48,above right]{Có} (c);
+  \node[q] (l) at (-2.65,-1.70) {Chuyên cần $\geq80\%$?};
+  \node[leaf,fill=softgreen] (a) at (2.65,-1.70) {Đỗ};
+  \node[leaf,fill=softred] (b) at (-4.15,-3.40) {Chưa đỗ};
+  \node[leaf,fill=softgreen] (c) at (-1.15,-3.40) {Đỗ};
+  \draw[->] (r) edge node[edge,pos=.5,above left]{Không} (l);
+  \draw[->] (r) edge node[edge,pos=.5,above right]{Có} (a);
+  \draw[->] (l) edge node[edge,pos=.5,above left]{Không} (b);
+  \draw[->] (l) edge node[edge,pos=.5,above right]{Có} (c);
 \end{tikzpicture}
 \end{center}
-\column{0.38\textwidth}
+\column{0.36\textwidth}
 \begin{itemize}
   \item \blue{Node}: một điều kiện chia dữ liệu.
   \item \blue{Nhánh}: kết quả Có/Không (hoặc nhiều giá trị).
@@ -77,20 +77,20 @@ $H_{sau}=\frac6{10}(0.650)+\frac4{10}(0.811)=0.715$, do đó $IG=0.971-0.715=\gr
 % ---- Slide 35 ----
 \begin{frame}{Random Forest: nhiều cây, một quyết định vững hơn}
 \begin{columns}[T]
-\column{0.61\textwidth}\begin{center}
+\column{0.63\textwidth}\begin{center}
 % p6_random_forest
-\begin{tikzpicture}[x=.67cm,y=.72cm,>=Stealth,box/.style={draw=darkblue,rounded corners,fill=softblue,align=center,text width=1.12cm,minimum height=.65cm,font=\scriptsize},tree/.style={draw=cbGreen!70!black,rounded corners,fill=softgreen,align=center,text width=.72cm,minimum height=.60cm,font=\scriptsize}]
+\begin{tikzpicture}[x=.72cm,y=.86cm,>=Stealth,box/.style={draw=darkblue,rounded corners,fill=softblue,align=center,text width=1.30cm,minimum height=.76cm,font=\scriptsize},tree/.style={draw=cbGreen!70!black,rounded corners,fill=softgreen,align=center,text width=.92cm,minimum height=.70cm,font=\scriptsize}]
  \node[box] (d) at (0,0) {Dữ liệu};
- \foreach \n/\y in {1/1.25,2/0,3/-1.25} {\node[box] (b\n) at (2.25,\y) {Mẫu \n}; \node[tree] (t\n) at (4.35,\y) {Cây \n}; \draw[->] (d)--(b\n); \draw[->] (b\n)--(t\n);}
- \node[box,fill=softorange,draw=cbOrange!80!black] (v) at (6.25,0) {Bỏ phiếu\\$\Rightarrow$ A};
+ \foreach \n/\y in {1/1.50,2/0,3/-1.50} {\node[box] (b\n) at (2.75,\y) {Mẫu \n}; \node[tree] (t\n) at (5.20,\y) {Cây \n}; \draw[->] (d)--(b\n); \draw[->] (b\n)--(t\n);}
+ \node[box,fill=softorange,draw=cbOrange!80!black] (v) at (7.75,0) {Bỏ phiếu\\$\Rightarrow$ A};
  \foreach \n in {1,2,3} \draw[->] (t\n)--(v);
 \end{tikzpicture}\end{center}
-\column{0.37\textwidth}\begin{itemize}\small
-  \item Mỗi cây: mẫu \blue{bootstrap} (lấy có hoàn lại) và một tập con đặc trưng ngẫu nhiên.
-  \item Classification: đa số phiếu. Regression: trung bình dự đoán.
-  \item Cây ít tương quan $\Rightarrow$ giảm phương sai so với một cây sâu; không cần GD.
+\column{0.35\textwidth}\begin{itemize}\small
+  \item Mỗi cây dùng mẫu \blue{bootstrap} và một tập con đặc trưng ngẫu nhiên.
+  \item Phân loại: đa số phiếu. Hồi quy: trung bình dự đoán.
+  \item Giảm phương sai so với một cây sâu; không cần GD.
 \end{itemize}\end{columns}
-\vspace{-.1em}\centering\small\blue{Bagging} = huấn luyện song song nhiều mô hình rồi gộp kết quả.
+\vspace{.45em}\begin{center}\small\blue{Bagging} = huấn luyện song song nhiều mô hình rồi gộp kết quả.\end{center}
 \end{frame}
 
 % ---- Slide 36 ----

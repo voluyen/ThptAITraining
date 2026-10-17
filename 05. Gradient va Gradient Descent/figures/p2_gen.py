@@ -27,34 +27,29 @@ def f(x):
 
 def tangent_plot():
     x = np.linspace(-0.2, 6.2, 500)
-    fig, ax = plt.subplots(figsize=(7.8, 4.6), constrained_layout=True)
-    ax.plot(x, f(x), color=BLUE, lw=2.8, label=r"$f(x)=(x-3)^2$")
+    fig, ax = plt.subplots(figsize=(8.4, 5.0), constrained_layout=True)
+    ax.plot(x, f(x), color=BLUE, lw=3.0, label=r"$f(x)=(x-3)^2$")
     samples = [
-        (0, ORANGE, r"$x=0$: $f'(x)=-6<0$"),
-        (3, GREEN, r"$x=3$: $f'(x)=0$"),
-        (5, ORANGE, r"$x=5$: $f'(x)=4>0$"),
+        (0, ORANGE, r"tiếp tuyến tại $x=0$:  $f'(0)=-6$"),
+        (3, GREEN, r"tiếp tuyến tại $x=3$:  $f'(3)=0$"),
+        (5, ORANGE, r"tiếp tuyến tại $x=5$:  $f'(5)=4$"),
     ]
     for x0, color, label in samples:
         y0 = f(x0)
         slope = 2 * (x0 - 3)
         xt = np.linspace(max(-0.2, x0 - 0.78), min(6.2, x0 + 0.78), 2)
-        ax.plot(xt, y0 + slope * (xt - x0), color=color, lw=2, ls="--")
-        ax.scatter([x0], [y0], color=color, s=50, zorder=3)
-        if x0 == 0:
-            ax.annotate(label, (x0, y0), xytext=(0.28, 7.2), color=ORANGE,
-                        arrowprops={"arrowstyle": "-", "color": ORANGE}, fontsize=11)
-        elif x0 == 3:
-            ax.annotate(label, (x0, y0), xytext=(2.15, 3.0), color=GREEN,
-                        arrowprops={"arrowstyle": "-", "color": GREEN}, fontsize=11)
-        else:
-            ax.annotate(label, (x0, y0), xytext=(4.0, 7.2), color=ORANGE,
-                        arrowprops={"arrowstyle": "-", "color": ORANGE}, fontsize=11)
+        ax.plot(xt, y0 + slope * (xt - x0), color=color, lw=2.5, ls="--", label=label)
+        ax.scatter([x0], [y0], color=color, s=72, zorder=3)
     ax.axhline(0, color="#999999", lw=0.8)
     ax.set(xlim=(-0.2, 6.2), ylim=(-1, 12), xlabel=r"$x$", ylabel=r"$f(x)$")
     ax.set_xticks([0, 1, 2, 3, 4, 5, 6])
-    ax.legend(loc="upper center", frameon=False)
+    ax.tick_params(labelsize=15)
+    ax.xaxis.label.set_size(18)
+    ax.yaxis.label.set_size(18)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.0), frameon=False,
+              fontsize=16, ncol=1, handlelength=2.2, labelspacing=0.45)
     ax.grid(alpha=0.2)
-    fig.savefig(OUT / "p2_tangent.png", dpi=200, bbox_inches="tight")
+    fig.savefig(OUT / "p2_tangent.png", dpi=200, bbox_inches="tight", pad_inches=0.06)
     plt.close(fig)
 
 
