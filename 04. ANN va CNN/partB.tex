@@ -1,0 +1,497 @@
+% Phần B: CNN. Không dùng overlay.
+% Các macro B chỉ phục vụ hình vẽ trong phần này.
+\newcommand{\Bgrid}[2]{%
+\begin{tikzpicture}[x=.8cm,y=.65cm,baseline=(current bounding box.center)]
+\foreach \v [count=\i from 0] in {#2} {
+\pgfmathtruncatemacro{\c}{mod(\i,#1)}
+\pgfmathtruncatemacro{\r}{floor(\i/#1)}
+\draw[draw=mainblue!50,fill=mainblue!8] (\c,-\r) rectangle ++(1,-1);
+\node[font=\small] at (\c+.5,-\r-.5) {\v};}
+\end{tikzpicture}}
+\newcommand{\Bwindow}[2]{%
+\begin{tikzpicture}[x=.58cm,y=.58cm]
+\foreach \v [count=\i from 0] in {0,0,1,1,1,0,0,1,1,1,0,0,1,1,1,0,0,1,1,1,0,0,1,1,1} {
+\pgfmathtruncatemacro{\c}{mod(\i,5)}
+\pgfmathtruncatemacro{\r}{floor(\i/5)}
+\draw[draw=mainblue!45] (\c,-\r) rectangle ++(1,-1);
+\node at (\c+.5,-\r-.5) {\v};}
+\draw[accentred,line width=1.8pt] (#1,-#2) rectangle ++(3,-3);
+\end{tikzpicture}}
+\section{B. Mạng nơ-ron tích chập (CNN)}
+\begin{frame}{Từ ảnh đến dự đoán}
+\begin{itemize}
+\item Vì sao cần CNN? Mẫu thị giác thường nằm trong vùng nhỏ của ảnh.
+\item Ta muốn nhận ra cùng một nét dù nét dịch sang vị trí khác.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={draw=mainblue,rounded corners,align=center,minimum height=.9cm,font=\small}]
+\node (a) at (0,0) {\includegraphics[width=1cm]{figures/digit7.png}\\$H\times W\times C$};
+\node (b) at (3.6,0) {CNN\\Trích đặc trưng};
+\node (c) at (7.2,0) {Xác suất\\các lớp};
+\draw[->] (a)--(b); \draw[->] (b)--(c);
+\end{tikzpicture}\end{center}
+\end{frame}
+
+\begin{frame}{Tổng quan kiến trúc CNN: từ input đến output}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,
+ slab/.style={draw=darkblue,fill=softblue},
+ cin/.style={draw=black!60,fill=softgray},
+ lbl/.style={font=\small,align=center,text=black!80}]
+% input
+\node[inner sep=0] at (0.7,0) {\includegraphics[width=1.4cm]{figures/digit7.png}};
+\node[lbl] at (0.7,-1.5) {Input\\ $28{\times}28{\times}1$};
+% conv + relu: 8 kênh
+\foreach \k in {3,2,1,0}{\filldraw[slab] (2.3+0.09*\k,-0.7+0.09*\k) rectangle ++(1.4,1.4);}
+\node[lbl] at (3.0,-1.5) {Conv + ReLU\\ $28{\times}28{\times}8$};
+% pool
+\foreach \k in {3,2,1,0}{\filldraw[slab,fill=softorange,draw=cbOrange!80!black] (4.8+0.09*\k,-0.35+0.09*\k) rectangle ++(0.7,0.7);}
+\node[lbl] at (5.1,-1.5) {Pool\\ $14{\times}14{\times}8$};
+% flatten
+\foreach \y [count=\n] in {1.0,0.5,0,-0.5,-1.0}{\node[nrn,minimum size=0.3cm,fill=softgray] (f\n) at (6.6,\y) {};}
+\node[lbl] at (6.6,-1.5) {Flatten\\ $1568$};
+% output
+\foreach \y/\t in {0.9/1,0/2,-0.9/10}{\node[nout,minimum size=0.55cm,font=\footnotesize] (o\t) at (8.8,\y) {$p_{\t}$};}
+\node[lbl] at (8.8,0.45) {$\vdots$};
+\foreach \n in {1,...,5}{\foreach \t in {1,2,10}{\draw[conn,black!35,line width=0.3pt] (f\n) -- (o\t);}}
+\node[lbl] at (8.8,-1.5) {Dense\\ Softmax};
+% arrows
+\draw[->,thick] (1.5,0) -- (2.2,0);
+\draw[->,thick] (4.0,0) -- (4.7,0);
+\draw[->,thick] (5.9,0) -- (6.3,0);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+\item \blue{Trích đặc trưng}: Conv + ReLU + Pool (có thể lặp lại nhiều lần)
+\item \blue{Phân loại}: Flatten + Dense $=$ MLP đã học ở phần ANN
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Ảnh xám: một ma trận số}
+\begin{columns}[c]
+\column{.43\textwidth}\centering
+\textbf{Mắt thấy}\\[.3em]
+\includegraphics[width=3.2cm]{figures/digit7_box.png}\\
+\small Ảnh chữ số $28\times28$\\Khung đỏ: patch $8\times8$
+\column{.57\textwidth}\centering
+\textbf{Máy thấy}\\[.3em]
+% Đảo palette cục bộ để 0 là đen, 255 là trắng; giữ nguyên tệp hình.
+\begingroup
+\colorlet{BpatchBlack}{black}\colorlet{black}{white}\colorlet{white}{BpatchBlack}
+\resizebox{3.8cm}{!}{\input{figures/digit7_patch}}
+\endgroup\\
+\small Giá trị pixel của patch $8\times8$
+\end{columns}
+\begin{center}$\text{Ảnh}\ \longrightarrow\ \text{ma trận số (matrix)}$\end{center}
+\small 0 = đen, 255 = trắng; chuẩn hóa $x'=x/255$.\\
+Ảnh xám có một kênh (channel): tensor $28\times28\times1$.
+\end{frame}
+
+\begin{frame}{Ảnh màu: ba kênh RGB}
+\begin{itemize}
+\item Vì sao một số chưa đủ? Màu cần ba thành phần đỏ, lục, lam.
+\item Tensor là mảng nhiều chiều: cao $H$, rộng $W$, số kênh $C$.
+\end{itemize}
+\begin{center}\begin{tikzpicture}
+\foreach \x/\col/\lab in {0/accentred/R,2.5/cbGreen/G,5/mainblue/B} {
+\draw[fill=\col!15,draw=\col] (\x,0) rectangle ++(1.8,1.8);
+\foreach \i in {1,2} {\draw[\col!60] (\x+.6*\i,0)--++(0,1.8);\draw[\col!60] (\x,.6*\i)--++(1.8,0);}
+\node at (\x+.9,-.4) {\lab};}
+\end{tikzpicture}\end{center}
+\[224\times224\times3=150\,528\ \text{giá trị}\]
+\end{frame}
+
+\begin{frame}{Một ảnh và một batch: phân biệt kênh với số ảnh}
+\begin{itemize}
+\item Một ảnh là tensor $H\times W\times C$: chiều cao, chiều rộng, số kênh (channels).
+\item Một lô ảnh (batch) là tensor bốn chiều. Trong bài này dùng quy ước \textbf{NHWC}: $N\times H\times W\times C$.
+\item $N$ là số ảnh trong batch; $C$ là số kênh của \textbf{mỗi ảnh}.
+\end{itemize}
+\[32\text{ ảnh màu }28\times28\quad\Rightarrow\quad(32,28,28,3)\]
+\begin{itemize}
+\item Mỗi ảnh có 3 kênh RGB; batch có 32 ảnh, không phải 32 kênh.
+\item Batch lớn hơn không làm tăng số trọng số của tầng Conv.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Vì sao MLP trên ảnh tốn tham số?}
+\small
+\begin{itemize}
+\item Flatten trải ảnh thành vector; mỗi nơ-ron Dense nối với mọi giá trị.
+\item Mỗi kết nối có một trọng số, mỗi nơ-ron có một bias.
+\end{itemize}
+\[\#\text{tham số Dense}=(D+1)M\]
+\begin{center}\begin{tabular}{lrr}\toprule
+Ảnh & Dense 128 & Tham số\\\midrule
+$28\times28\times1$ & $(784+1)128$ & $100\,480$\\
+$224\times224\times3$ & $(150\,528+1)128$ & $19\,267\,712$\\\bottomrule
+\end{tabular}\end{center}
+\textbf{Ảnh HD $1920\times1080$:}
+\[1920\cdot1080=2\,073\,600\text{ pixel (hơn 2 triệu)}\]
+\[2\,073\,600\cdot3\text{ kênh RGB}=6\,220\,800\text{ giá trị}\]
+\[\text{Dense 128: }(6\,220\,800+1)\cdot128=796\,262\,528\]
+Một tầng đã rất lớn; cấu trúc lân cận không được tận dụng trực tiếp.
+\end{frame}
+
+\begin{frame}{Hai ý tưởng giúp CNN gọn hơn}
+\begin{itemize}
+\item Vì sao chỉ nhìn vùng nhỏ? Cạnh và góc được tạo bởi pixel lân cận.
+\item Liên kết cục bộ: một đầu ra chỉ nhìn một cửa sổ.
+\item Vì sao dùng lại trọng số? Cùng một nét có thể xuất hiện ở nhiều vị trí.
+\item Chia sẻ trọng số: một kernel trượt khắp ảnh.
+\end{itemize}
+\[\underbrace{3\times3}_{\text{vùng nhìn}}\quad\longrightarrow\quad
+\underbrace{9\ \text{trọng số}+1\ \text{bias}}_{\text{dùng lại ở mọi vị trí, ảnh xám}}\]
+\end{frame}
+
+\begin{frame}{Chia sẻ trọng số (weight sharing)}
+\begin{itemize}
+\item \textbf{Cùng một bộ trọng số của một filter} được dùng tại các vị trí không gian khác nhau; bias của filter cũng được dùng lại.
+\item Các filter khác nhau có các bộ trọng số riêng.
+\item Ý nghĩa: nhận ra cùng một nét ở mọi vị trí trên ảnh.
+\end{itemize}
+\begin{center}\begin{tabular}{lr}\toprule
+Đầu vào $28\times28\times1$ & Tham số học\\\midrule
+Flatten, Dense $784\to128$ & $(784+1)128=100\,480$\\
+Conv $3\times3$, 8 filter & $(9+1)8=80$\\\bottomrule
+\end{tabular}\end{center}
+\small Conv tiết kiệm nhờ kết nối cục bộ và dùng lại trọng số; hai tầng có đầu ra khác nhau. Chia sẻ trọng số không bảo đảm toàn mạng bất biến với mọi dịch chuyển.
+\end{frame}
+
+\begin{frame}{Kernel và feature map}
+\begin{itemize}
+\item Vì sao nhân rồi cộng? Ta đo mức khớp giữa vùng ảnh và một mẫu.
+\item Kernel (filter): bộ trọng số của mẫu; feature map: các điểm khớp.
+\item Ví dụ bộ lọc cạnh dọc: phải sáng hơn trái cho kết quả dương.
+\end{itemize}
+\[
+W=\begin{bmatrix}-1&0&1\\-1&0&1\\-1&0&1\end{bmatrix},\qquad
+Y_{i,j}=b+\sum_{u=0}^{2}\sum_{v=0}^{2}W_{u,v}X_{i+u,j+v}
+\]
+\begin{itemize}\item Ví dụ tay dùng $b=0$; khi học, trọng số và bias được cập nhật.\item Quy ước CNN: trượt trực tiếp, không lật kernel.\end{itemize}
+\end{frame}
+
+\begin{frame}{Quy ước phép tích chập (convolution)}
+\begin{itemize}
+\item Trong deep learning, phép gọi là convolution thường thực hiện \textbf{tương quan chéo (cross-correlation)}: không lật kernel.
+\item Tích chập theo định nghĩa toán học lật kernel theo cả hai chiều.
+\item Đề thi nêu quy ước: luôn đọc kỹ trước khi tính tay.
+\end{itemize}
+\[X=\begin{bmatrix}1&2\\3&4\end{bmatrix},\quad
+W=\begin{bmatrix}1&0\\0&-1\end{bmatrix},\quad b=0\]
+\[\text{Không lật: }1\cdot1+2\cdot0+3\cdot0+4(-1)=-3.\]
+\small Nếu lật kernel, kết quả là $3$. Các ví dụ CNN ở đây trượt cửa sổ, nhân từng phần tử rồi cộng, \textbf{không lật}.
+\end{frame}
+
+\begin{frame}{Ví dụ tay: ảnh 5 × 5, kernel 3 × 3}
+\begin{columns}[c]
+\column{.48\textwidth}\centering\Bwindow{0}{0}
+\column{.52\textwidth}
+\[W=\begin{bmatrix}-1&0&1\\-1&0&1\\-1&0&1\end{bmatrix}\]
+\begin{itemize}\item Bước trượt 1; không thêm padding.\item Mỗi hàng ảnh là $(0,0,1,1,1)$.\item Cửa sổ đầu ở góc trên trái.\end{itemize}
+\end{columns}
+\[Y\text{ có kích thước }(5-3+1)\times(5-3+1)=3\times3.\]
+\end{frame}
+
+\begin{frame}{Trượt kernel: bước 1}
+\begin{columns}[c]\column{.43\textwidth}\centering\Bwindow{0}{0}\column{.57\textwidth}\begin{itemize}
+\item Cửa sổ: hàng 1–3, cột 1–3.
+\item Ba hàng trong cửa sổ giống nhau.
+\end{itemize}
+\[\begin{aligned}Y_{1,1}&=((-1)0+0\cdot0+1\cdot1)\\&\quad+((-1)0+0\cdot0+1\cdot1)\\&\quad+((-1)0+0\cdot0+1\cdot1)\\&=3.\end{aligned}\]\end{columns}
+\end{frame}
+
+\begin{frame}{Trượt kernel: bước 2}
+\begin{columns}[c]\column{.43\textwidth}\centering\Bwindow{1}{0}\column{.57\textwidth}\begin{itemize}
+\item Cửa sổ: hàng 1–3, cột 2–4.
+\item Ba hàng trong cửa sổ giống nhau.
+\end{itemize}
+\[\begin{aligned}Y_{1,2}&=((-1)0+0\cdot1+1\cdot1)\\&\quad+((-1)0+0\cdot1+1\cdot1)\\&\quad+((-1)0+0\cdot1+1\cdot1)\\&=3.\end{aligned}\]\end{columns}
+\end{frame}
+
+\begin{frame}{Trượt kernel: bước 3}
+\begin{columns}[c]\column{.43\textwidth}\centering\Bwindow{2}{0}\column{.57\textwidth}\begin{itemize}
+\item Cửa sổ: hàng 1–3, cột 3–5.
+\item Ba hàng trong cửa sổ giống nhau.
+\end{itemize}
+\[\begin{aligned}Y_{1,3}&=((-1)1+0\cdot1+1\cdot1)\\&\quad+((-1)1+0\cdot1+1\cdot1)\\&\quad+((-1)1+0\cdot1+1\cdot1)\\&=0.\end{aligned}\]\end{columns}
+\end{frame}
+
+\begin{frame}{Trượt kernel: bước 4}
+\begin{columns}[c]\column{.43\textwidth}\centering\Bwindow{0}{1}\column{.57\textwidth}\begin{itemize}
+\item Cửa sổ: hàng 2–4, cột 1–3.
+\item Ba hàng trong cửa sổ giống nhau.
+\end{itemize}
+\[\begin{aligned}Y_{2,1}&=((-1)0+0\cdot0+1\cdot1)\\&\quad+((-1)0+0\cdot0+1\cdot1)\\&\quad+((-1)0+0\cdot0+1\cdot1)\\&=3.\end{aligned}\]\end{columns}
+\end{frame}
+
+\begin{frame}{Feature map hoàn chỉnh}
+\begin{itemize}
+\item Vì sao kết quả lặp theo hàng? Ảnh ví dụ có năm hàng giống nhau.
+\item Mỗi hàng đầu ra là $(3,3,0)$; tổng cộng chín vị trí.
+\end{itemize}
+\[X*W=\begin{bmatrix}3&3&0\\3&3&0\\3&3&0\end{bmatrix}\]
+\begin{itemize}\item Hai cửa sổ đầu chứa chuyển mức sáng từ 0 sang 1.\item Cửa sổ cuối toàn 1: không có cạnh, đáp ứng bằng 0.\item Đây là đáp ứng của một mẫu cạnh, chưa phải nhãn đối tượng.\end{itemize}
+\end{frame}
+
+\begin{frame}{Stride: trượt nhanh hay chậm?}
+\begin{itemize}
+\item Vì sao tăng bước trượt? Giảm số vị trí cần tính và kích thước đầu ra.
+\item Stride $S$: số pixel dịch cửa sổ sau mỗi bước.
+\item Ví dụ $N=5,F=3,P=0$: bước 1 cho 3 vị trí; bước 2 cho 2 vị trí.
+\end{itemize}
+\begin{center}\begin{tikzpicture}[x=.9cm,y=.65cm]
+\foreach \i in {0,...,4} {\draw (\i,0) rectangle ++(1,1);\node at (\i+.5,.5) {\i};}
+\draw[mainblue,line width=2pt] (0,1.25)--(3,1.25);
+\draw[accentred,line width=2pt] (2,-.25)--(5,-.25);
+\node[anchor=west,font=\small] at (5.3,.5) {$S=2$: bắt đầu 0, 2};
+\end{tikzpicture}\end{center}
+\end{frame}
+
+\begin{frame}{Padding: giữ thông tin ở margin ảnh}
+\begin{itemize}
+\item Vì sao thêm padding? Không padding làm ảnh nhỏ dần, pixel ở margin được dùng ít.
+\item Zero padding $P$: thêm $P$ hàng/cột số 0 ở mỗi phía.
+\item Ví dụ ảnh $3\times3$, $P=1$: tensor sau padding thành $5\times5$.
+\end{itemize}
+\begin{center}\Bgrid{5}{0,0,0,0,0,0,1,2,3,0,0,4,5,6,0,0,7,8,9,0,0,0,0,0,0}
+\qquad $F=3,S=1\Rightarrow O=3$\end{center}
+\end{frame}
+
+\begin{frame}{Tính kích thước đầu ra}
+\begin{itemize}
+\item Vì sao có công thức? Đếm những vị trí cửa sổ còn nằm trọn trong ảnh đã padding.
+\end{itemize}
+\[\boxed{O=\left\lfloor\frac{N+2P-F}{S}\right\rfloor+1}\]
+\begin{itemize}\item $N$: kích thước đầu vào; $F$: kích thước kernel.\item $P$: padding mỗi phía; $S$: bước trượt; $\lfloor\cdot\rfloor$: lấy phần nguyên dưới.\item Áp dụng riêng cho chiều cao và chiều rộng.\end{itemize}
+\[N=6,F=3,P=0,S=2:\quad O=\lfloor3/2\rfloor+1=2.\]
+\begin{itemize}\item Bắt đầu tại 0, 2; vị trí 4 vượt margin nên bỏ.\end{itemize}
+\end{frame}
+
+\begin{frame}{Luyện nhanh: có padding và stride}
+\begin{center}\begin{tabular}{ccccc}\toprule
+$N$ & $F$ & $P$ & $S$ & $O$\\\midrule
+32&3&0&1&30\\
+32&3&1&1&32\\
+32&3&1&2&16\\\bottomrule
+\end{tabular}\end{center}
+\[\left\lfloor\frac{32+2-3}{2}\right\rfloor+1
+=\lfloor15.5\rfloor+1=16\]
+\begin{itemize}\item Vì sao $P=1$ giữ kích thước với $F=3,S=1$? Padding bù đúng hai pixel bị mất.\item $S=2$ làm kích thước nhỏ đi dù vẫn có padding.\end{itemize}
+\end{frame}
+
+\begin{frame}{Nhiều kênh vào, nhiều filter}
+\begin{itemize}
+\item Vì sao kernel phải đi qua mọi kênh? Một nét màu phụ thuộc cả R, G, B.
+\item Một filter có kích thước $F\times F\times C_{\rm in}$, tạo một kênh đầu ra.
+\item Dùng $K$ filter khác nhau để tìm $K$ kiểu mẫu.
+\end{itemize}
+\[Y_{i,j,k}=b_k+\sum_{u,v,c}W_{u,v,c,k}X_{iS+u-P,jS+v-P,c}\]
+\[32\times32\times\underbrace{3}_{C_{\rm in}}
+\xrightarrow[\ P=1,S=1\ ]{16\text{ filter }3\times3\times3}
+32\times32\times\underbrace{16}_{C_{\rm out}=K}\]
+\begin{itemize}\item Không tạo $3\times16$ kênh: mỗi filter cộng kết quả trên cả ba kênh.\end{itemize}
+\end{frame}
+
+\begin{frame}{Đếm tham số convolution}
+\begin{itemize}
+\item Vì sao không phụ thuộc $H,W$? Cùng bộ trọng số được dùng ở mọi vị trí.
+\item Conv chuẩn: kernel $k_h\times k_w$, $C_{\rm out}=K$ filter.\item Mỗi filter có $k_h k_w C_{\rm in}$ trọng số và một bias.
+\end{itemize}
+\[\boxed{\#\text{tham số Conv}=(k_h k_w C_{\rm in}+1)C_{\rm out}}\]
+\[F=3,\ C_{\rm in}=3,\ K=16:\quad (27+1)16=448.\]
+\begin{itemize}\item 432 trọng số và 16 bias.\item Đầu ra có $32\cdot32\cdot16=16\,384$ số, nhưng chỉ 448 tham số học.\end{itemize}
+\end{frame}
+
+\begin{frame}{Conv và Dense: cùng đầu vào, khác kết nối}
+\begin{center}\small\begin{tabular}{lrr}\toprule
+Đầu vào $32\times32\times3$ & Đầu ra & Tham số\\\midrule
+Conv: 16 filter $3\times3$ & $32\times32\times16$ & 448\\
+Flatten rồi Dense 16 & 16 & $49\,168$\\\bottomrule
+\end{tabular}\end{center}
+\[(32\cdot32\cdot3+1)16=(3072+1)16=49\,168\]
+\begin{itemize}\item Vì sao Conv gọn? Chỉ nối cục bộ và chia sẻ trọng số.\item Hai tầng có đầu ra khác nhau: Conv giữ bản đồ vị trí.\item Dense trộn mọi vị trí để tạo vector toàn cục.\end{itemize}
+\end{frame}
+
+\begin{frame}{Pooling: giữ tín hiệu mạnh, giảm kích thước}
+\begin{itemize}
+\item Vì sao giảm kích thước? Bớt tính toán và bớt nhạy với dịch chuyển nhỏ.
+\item Max pooling: lấy giá trị lớn nhất trong mỗi cửa sổ.
+\item Ví dụ $2\times2$, stride 2, không padding: mỗi nhóm bốn số thành một số.
+\end{itemize}
+\[\begin{bmatrix}1&4\\2&3\end{bmatrix}\xrightarrow{\max}4\]
+\begin{itemize}\item Không có trọng số hay bias để học.\item Pooling xử lý riêng từng kênh; số kênh không đổi.\item Đổi lại: mất một phần vị trí và chi tiết.\end{itemize}
+\end{frame}
+
+\begin{frame}{Max pooling: tính tay trên ma trận 4 × 4}
+\begin{center}\begin{tikzpicture}[x=.65cm,y=.65cm]
+\foreach \v [count=\i from 0] in {1,3,2,0,4,2,1,5,0,1,6,2,3,2,4,1} {
+\pgfmathtruncatemacro{\c}{mod(\i,4)}\pgfmathtruncatemacro{\r}{floor(\i/4)}
+\draw (\c,-\r) rectangle ++(1,-1);\node at (\c+.5,-\r-.5) {\v};}
+\foreach \x/\y/\col in {0/0/mainblue,2/0/accentred,0/2/cbGreen,2/2/cbOrange} {
+\draw[\col,line width=2pt] (\x,-\y) rectangle ++(2,-2);}
+\node at (5,-2) {$\longrightarrow$};
+\node at (7,-2) {$\begin{bmatrix}4&5\\3&6\end{bmatrix}$};
+\end{tikzpicture}\end{center}
+\[\max(1,3,4,2)=4,\quad\max(2,0,1,5)=5\]
+\[\max(0,1,3,2)=3,\quad\max(6,2,4,1)=6\]
+\begin{itemize}\item $4\times4\times C\to2\times2\times C$; tham số học: 0.\end{itemize}
+\end{frame}
+
+\begin{frame}{Average pooling: trung bình từng cửa sổ}
+\[\begin{bmatrix}1&3&2&0\\4&2&1&5\\0&1&6&2\\3&2&4&1\end{bmatrix}
+\xrightarrow[\ S=2,P=0\ ]{2\times2\text{ average pooling}}
+\begin{bmatrix}2.5&2\\1.5&3.25\end{bmatrix}\]
+\small
+\[(1+3+4+2)/4=2.5,\quad(2+0+1+5)/4=2\]
+\[(0+1+3+2)/4=1.5,\quad(6+2+4+1)/4=3.25\]
+\begin{itemize}
+\item Max giữ tín hiệu mạnh nhất, bớt nhạy với dịch chuyển nhỏ; average làm mượt, giữ thông tin tổng thể của cửa sổ.
+\item Cả hai có 0 tham số học, giữ số kênh. Công thức kích thước như Conv: $O=\lfloor(N+2P-F)/S\rfloor+1$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Luyện nhanh: max hay average pooling?}
+Cửa sổ $\begin{bmatrix}0&0\\0&8\end{bmatrix}$ có một tín hiệu nổi bật.\\[1em]
+Chọn \textbf{một} cặp (max pooling; average pooling) đúng:
+\begin{itemize}
+\item[A.] $(8;8)$
+\item[B.] $(8;2)$
+\item[C.] $(2;8)$
+\item[D.] $(8;0)$
+\end{itemize}
+\textbf{Đáp án B}: max $=8$, average $=(0+0+0+8)/4=2$.\\
+\small Max giữ đỉnh; average phản ánh mức trung bình, nên một đỉnh đơn lẻ bị giảm.
+\end{frame}
+
+\begin{frame}{ReLU: thêm khả năng biểu diễn phi tuyến}
+\begin{itemize}
+\item Vì sao cần phi tuyến? Chỉ ghép các phép tuyến tính vẫn cho một phép tuyến tính.
+\item ReLU giữ tín hiệu dương và đưa tín hiệu âm về 0.
+\end{itemize}
+\[\operatorname{ReLU}(z)=\max(0,z)\]
+\[\begin{bmatrix}-2&3\\0&-1\end{bmatrix}\longrightarrow
+\begin{bmatrix}0&3\\0&0\end{bmatrix}\]
+\begin{itemize}\item Kích thước và số kênh không đổi; không có tham số học.\item Conv học mẫu; ReLU tạo tính phi tuyến; Pool giảm kích thước.\end{itemize}
+\end{frame}
+
+\begin{frame}{Một CNN cho chữ số}
+\begin{itemize}
+\item Vì sao ghép nhiều bước? Trích nét, giảm kích thước, rồi phân loại 10 chữ số.
+\end{itemize}
+\begin{center}\begin{tikzpicture}[>=Stealth,
+ every node/.style={draw=mainblue,fill=mainblue!7,rounded corners,align=center,font=\small,minimum height=1cm,minimum width=2.4cm}]
+\node (a) at (0,0) {\includegraphics[width=.8cm]{figures/digit7.png}\\$28\times28\times1$};
+\node (b) at (3.5,0) {Conv $3\times3$, $K=8$\\$28\times28\times8$};
+\node (c) at (7,0) {ReLU\\$28\times28\times8$};
+\node (d) at (7,-1.8) {Pool $2\times2$, $S=2$\\$14\times14\times8$};
+\node (e) at (3.5,-1.8) {Flatten\\$1568$};
+\node (f) at (0,-1.8) {Dense 10\\$10$ logits};
+\node (g) at (0,-3.4) {Softmax\\$10$ xác suất};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);
+\draw[->] (d)--(e);\draw[->] (e)--(f);\draw[->] (f)--(g);
+\end{tikzpicture}\end{center}
+\small Conv dùng $P=1,S=1$; Pool không padding. Logit: điểm số trước Softmax.
+\end{frame}
+
+\begin{frame}{Flatten, Dense, Softmax: nối lại với MLP}
+\begin{itemize}
+\item Vì sao Flatten? Dense nhận vector; Flatten đổi cách xếp số, không học.
+\item Dense kết hợp đặc trưng để chấm điểm từng lớp; có thể thêm tầng ẩn MLP.
+\item Vì sao Softmax? Chuyển điểm số thành phân bố xác suất.
+\end{itemize}
+\[14\cdot14\cdot8=1568,\qquad \#\text{Dense 10}=(1568+1)10=15\,690\]
+\[p_k=\frac{e^{z_k}}{\sum_j e^{z_j}},\qquad \sum_k p_k=1\]
+\[z=(0,0)\Rightarrow p=(0.5,0.5)\]
+\begin{itemize}\item CNN = trích đặc trưng bằng Conv + phần phân loại kiểu MLP.\end{itemize}
+\end{frame}
+
+\begin{frame}{LeNet-5: từ ảnh đến đặc trưng}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,
+ lbl/.style={font=\small,align=center}]
+\foreach \x/\size/\name/\shape in {0/1.6/Input/$32\times32\times1$,2.3/1.4/C1: Conv/$6@28\times28$,4.5/.7/S2: Pool/$6@14\times14$,6.6/.5/C3: Conv/$16@10\times10$,8.6/.25/S4: Pool/$16@5\times5$} {
+\foreach \k in {2,1,0} {\draw[draw=mainblue,fill=softblue] (\x+.07*\k,-\size/2+.07*\k) rectangle ++(\size,\size);}
+\node[lbl] at (\x+\size/2,-1.45) {\name\\\shape};}
+\foreach \a/\b in {1.8/2.2,3.9/4.4,5.4/6.5,7.3/8.5} {\draw[->,thick] (\a,0)--(\b,0);}
+\end{tikzpicture}
+\end{center}
+\small Conv: kernel $5\times5$, $S=1,P=0$. Pool: $2\times2$, $S=2,P=0$.\\[.7em]
+\[16\times5\times5\xrightarrow{\text{Flatten}}400
+\xrightarrow{\text{C5 Dense}}120
+\xrightarrow{\text{F6 Dense}}84
+\xrightarrow{\text{Output}}10\]
+\small $6@28\times28$: 6 feature map, mỗi map $28\times28$.\\
+LeCun et al., 1998 (hình vẽ lại). Sơ đồ dùng pooling cố định và C3 nối đầy đủ để đếm tham số ở trang sau.
+\end{frame}
+
+\begin{frame}{LeNet-5: đếm tham số theo mô hình đơn giản hóa}
+\small Giả sử C3 nối đầy đủ mọi kênh; pooling cố định, không học. C5 trên $16\times5\times5$ tương đương Dense $400\to120$.
+\begin{center}\small\begin{tabular}{llr}\toprule
+Tầng & Công thức (có bias) & Tham số\\\midrule
+C1 & $(5\cdot5\cdot1+1)6$ & 156\\
+S2 & Pooling & 0\\
+C3 & $(5\cdot5\cdot6+1)16$ & 2\,416\\
+S4 & Pooling & 0\\
+C5 & $(400+1)120$ & 48\,120\\
+F6 & $(120+1)84$ & 10\,164\\
+Output & $(84+1)10$ & 850\\\midrule
+Tổng & & \textbf{61\,706}\\\bottomrule
+\end{tabular}\end{center}
+\small Phần lớn tham số nằm ở Dense: $59\,134$ so với $2\,572$ ở C1 và C3.\\
+LeCun et al., 1998: bản gốc dùng C3 nối một phần và subsampling có tham số; bảng này theo giả thiết trên.
+\end{frame}
+
+\begin{frame}{Receptive field: một điểm nhìn được bao xa?}
+\begin{itemize}
+\item Vì sao cần tầng sâu? Một vùng nhỏ khó mô tả cả hình dạng.
+\item Receptive field: vùng đầu vào có thể ảnh hưởng đến một điểm ở tầng đang xét.
+\end{itemize}
+\[r_0=1,\ j_0=1;\qquad
+r_\ell=r_{\ell-1}+(F_\ell-1)j_{\ell-1},\quad
+j_\ell=j_{\ell-1}S_\ell\]
+\small $j$: khoảng cách giữa hai điểm kề nhau quy về ảnh đầu vào; không dùng dilation.
+\normalsize
+\[\text{Conv }3\times3,S=1:\quad r_1=3,\ j_1=1\]
+\[\text{Conv }3\times3,S=1:\quad r_2=3+2\cdot1=5\]
+\begin{itemize}\item Hai Conv $3\times3$ liên tiếp nhìn vùng $5\times5$ (ở trong ảnh).\end{itemize}
+\end{frame}
+
+\begin{frame}{Pooling làm vùng tiếp nhận tăng nhanh hơn}
+\small Vùng tiếp nhận (receptive field) $r$ và khoảng cách quy về ảnh $j$:
+\begin{center}\begin{tabular}{lcc}\toprule
+Tầng & $r$ & $j$\\\midrule
+Input & 1 & 1\\
+Conv $3\times3,S=1$ & $1+2\cdot1=3$ & 1\\
+Conv $3\times3,S=1$ & $3+2\cdot1=5$ & 1\\
+Pool $2\times2,S=2$ & $5+1\cdot1=6$ & 2\\
+Conv $3\times3,S=1$ & $6+2\cdot2=10$ & 2\\\bottomrule
+\end{tabular}\end{center}
+\begin{itemize}
+\item Sau pooling, hai điểm kề nhau cách nhau 2 pixel trên ảnh gốc: Conv tiếp theo mở rộng vùng nhìn thêm 4.
+\item Nếu bỏ pooling, ba Conv trên chỉ nhìn $7\times7$.
+\item Đây là vùng \textbf{có thể} ảnh hưởng, không phải mọi pixel đều đóng góp như nhau.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Đặc trưng từ nét nhỏ đến đối tượng}
+\small
+CNN học đặc trưng theo tầng từ cạnh/góc đến họa tiết và cấu trúc phức tạp.
+\begin{center}
+\begin{tikzpicture}[>=Stealth,
+ stage/.style={align=center,text width=2.6cm,font=\small}]
+\node[stage] (early) at (0,0) {\textbf{Tầng đầu}\\(early layers)\\[.5em]Cạnh, kết cấu\\(edges, textures)};
+\node[stage] (middle) at (3.5,0) {\textbf{Tầng giữa}\\(middle layers)\\[.5em]Hình dạng, bộ phận\\(shapes, parts)};
+\node[stage] (late) at (7,0) {\textbf{Tầng cuối}\\(late layers)\\[.5em]Đối tượng, khái niệm\\cấp cao (objects,\\high-level concepts)};
+\draw[->,thick,mainblue] (early)--(middle);
+\draw[->,thick,mainblue] (middle)--(late);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+\item Tầng sau kết hợp đặc trưng của nhiều vùng trước; vùng tiếp nhận (receptive field) thường lớn hơn.
+\item Đây là diễn giải thường gặp; đặc trưng cụ thể được học từ dữ liệu.
+\end{itemize}
+\medskip
+\textbf{0 = đen, 255 = trắng; ảnh màu: 3 số RGB mỗi pixel.}
+\end{frame}
+

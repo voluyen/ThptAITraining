@@ -1,0 +1,101 @@
+\documentclass[aspectratio=43,11pt,t]{beamer}
+
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage{listings}
+\usetikzlibrary{matrix}
+
+\setmainfont{Be Vietnam Pro}
+\setsansfont{Be Vietnam Pro}[BoldFont={Be Vietnam Pro Bold},ItalicFont={Be Vietnam Pro Italic},BoldItalicFont={Be Vietnam Pro Bold Italic}]
+\setmonofont{DejaVu Sans Mono}
+\newfontfamily\semiboldFont{Be Vietnam Pro SemiBold}
+
+\definecolor{mainblue}{RGB}{54,124,210}
+\definecolor{darkblue}{RGB}{28,72,140}
+\definecolor{accentred}{RGB}{210,35,35}
+\definecolor{softgreen}{RGB}{220,245,220}
+\definecolor{softred}{RGB}{250,220,220}
+\definecolor{softgray}{RGB}{245,245,245}
+
+\usetheme{Boadilla}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{structure}{fg=mainblue}
+\setbeamercolor{palette primary}{bg=mainblue,fg=white}
+\setbeamercolor{palette secondary}{bg=darkblue,fg=white}
+\setbeamercolor{palette tertiary}{bg=darkblue!85!black,fg=white}
+\setbeamercolor{title}{fg=mainblue}
+\setbeamerfont{title}{series=\bfseries,size=\Huge}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamercolor{item}{fg=black}
+\setbeamertemplate{itemize item}{\large\textbullet}
+\setbeamertemplate{itemize subitem}{\small$\circ$}
+\setlength{\parskip}{0.25em}
+
+\lstdefinestyle{py}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{softgray},
+  frame=single,
+  framerule=0pt,
+  breaklines=true
+}
+
+\newcommand{\blue}[1]{\textcolor{mainblue}{#1}}
+\newcommand{\red}[1]{\textcolor{accentred}{#1}}
+\newcommand{\In}[1]{%
+\noindent{\color{blue}\textbf{[IN]:}}\ \texttt{#1}\par}
+
+\newcommand{\Out}[1]{%
+\noindent{\color{red}\textbf{[OUT]:}}\ \texttt{#1}\par}
+
+\newsavebox{\jupbox}
+\newlength{\juplblwidth}
+\newenvironment{jupyterin}[1][1]{%
+\def\jupcellnum{#1}%
+\par\addvspace{0.4em}\noindent
+\begin{lrbox}{\jupbox}
+\begin{minipage}{0.78\linewidth}\ttfamily\scriptsize
+}{%
+\end{minipage}
+\end{lrbox}%
+\settowidth{\juplblwidth}{\ttfamily\bfseries\scriptsize In\,[\jupcellnum]:}%
+\noindent\begin{tikzpicture}[baseline=0pt]
+\node[anchor=north west, inner sep=0pt, yshift=-6.5pt] at (0,0) {\color{mainblue}\ttfamily\bfseries\scriptsize In\,[\jupcellnum]:};
+\node[anchor=north west, xshift=\dimexpr\juplblwidth+6pt\relax, rounded corners=2pt, fill=softgray, draw=mainblue, line width=0.5pt, inner sep=6pt] at (0,0) {\usebox{\jupbox}};
+\end{tikzpicture}\par%
+}
+
+\newcommand{\jupyterout}[2][1]{%
+\par\vspace{2pt}\noindent
+{\color{accentred}\ttfamily\bfseries\scriptsize Out[#1]:}\ \texttt{\scriptsize#2}\par\addvspace{0.4em}}
+
+
+% ---- Bổ sung cho bài ANN & CNN ----
+\definecolor{cbOrange}{HTML}{DE8F05}
+\definecolor{cbGreen}{HTML}{029E73}
+\definecolor{softorange}{RGB}{253,236,208}
+\definecolor{softblue}{RGB}{222,236,250}
+\newcommand{\orange}[1]{\textcolor{cbOrange}{#1}}
+\newcommand{\green}[1]{\textcolor{cbGreen}{#1}}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{decorations.pathreplacing,fit,backgrounds}
+\usepackage{multicol}
+
+% Style dùng chung cho sơ đồ mạng nơ-ron (TikZ)
+\tikzset{
+  nrn/.style={circle,draw=darkblue,fill=softblue,minimum size=0.8cm,inner sep=0pt,font=\small},
+  nin/.style={nrn,fill=softgray},
+  nhid/.style={nrn,fill=softblue},
+  nout/.style={nrn,fill=softorange,draw=cbOrange!80!black},
+  conn/.style={-{Stealth[length=4pt]},draw=black!55,line width=0.4pt},
+  lbl/.style={font=\small,text=black!80},
+}

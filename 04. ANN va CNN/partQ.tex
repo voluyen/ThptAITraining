@@ -1,0 +1,32 @@
+% ======================= Trắc nghiệm ANN (Câu 1–4) =======================
+\newcommand{\qopt}[4]{\begin{itemize}\setlength\itemsep{0.4em}\item[A.] #1 \item[B.] #2 \item[C.] #3 \item[D.] #4\end{itemize}}
+
+\begin{frame}{Câu 1 --- Đếm tham số (một đáp án)}
+Mạng fully connected $4\to5\to3$, mỗi nơ-ron có một bias. Tổng số tham số học được là:
+\qopt{$35$}{$43$}{$38$}{$60$}
+\end{frame}
+
+\begin{frame}{Câu 2 --- Tầng ra và loss (chọn tất cả đáp án đúng)}
+Chọn \textbf{tất cả} phát biểu đúng:
+\qopt{Phân loại 5 lớp, mỗi ảnh đúng một lớp: softmax $+$ categorical cross-entropy}{Gán nhiều nhãn cùng lúc cho một ảnh: mỗi nhãn một sigmoid, tổng các đầu ra luôn bằng 1}{Hồi quy giá trị thực không giới hạn miền: đầu ra tuyến tính $+$ MSE}{Phân loại nhị phân: một sigmoid cho $P(y{=}1)$}
+\end{frame}
+
+\begin{frame}{Câu 3 --- Số bước cập nhật (một đáp án)}
+Tập huấn luyện $2050$ mẫu, batch size $100$, huấn luyện $10$ epoch, giữ batch cuối thiếu mẫu. Số lần cập nhật tham số là:
+\qopt{$200$}{$205$}{$210$}{$2050$}
+\end{frame}
+
+\begin{frame}{Câu 4 --- Đọc đồ thị loss (chọn tất cả đáp án đúng)}
+Từ epoch 12, train loss tiếp tục giảm nhưng validation loss tăng dần. Chọn \textbf{tất cả} phát biểu đúng:
+\qopt{Dấu hiệu overfitting; có thể dùng early stopping theo validation}{Nên chọn checkpoint theo test loss thấp nhất}{Dropout có thể giúp giảm overfitting; lúc inference không tắt nơ-ron ngẫu nhiên}{Tăng learning rate luôn làm validation loss giảm}
+\end{frame}
+
+\begin{frame}{Đáp án ANN (Câu 1--4)}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}cp{8.4cm}@{}}
+\textbf{1. B} & $4\cdot5+5=25$, $5\cdot3+3=18$, tổng $43$. \red{Nhầm:} quên bias $\Rightarrow35$. \\
+\textbf{2. A, C, D} & B sai: nhãn độc lập nên tổng sigmoid \textbf{không} bắt buộc bằng 1 (đó là tính chất softmax). \\
+\textbf{3. C} & $\lceil2050/100\rceil=\lceil20.5\rceil=21$; $21\times10=210$. \red{Nhầm:} bỏ batch cuối $\Rightarrow200$. \\
+\textbf{4. A, C} & B sai: không dùng test set để chọn checkpoint. D sai: phản ví dụ, $\eta$ quá lớn làm loss dao động. \\
+\end{tabular}
+\end{frame}

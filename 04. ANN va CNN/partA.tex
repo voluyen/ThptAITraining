@@ -1,0 +1,630 @@
+% ======================= PHẦN A: ANN =======================
+
+% ---------- 0–5: Giới thiệu bài toán ----------
+\begin{frame}{Bài toán phân loại: đầu vào, đầu ra}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Ví dụ:} nhận dạng chữ số viết tay
+\begin{itemize}
+  \item \blue{Đầu vào} $\mathbf{x}$: ảnh $28\times28$ $\Rightarrow$ 784 số
+  \item \blue{Đầu ra} $y$: nhãn $0,1,\dots,9$
+  \item \blue{Mô hình}: hàm $f_\theta(\mathbf{x})\approx y$
+\end{itemize}
+\vspace{0.3em}
+Mục tiêu buổi học:
+\begin{itemize}
+  \item Hiểu cách một mạng nơ-ron tính và học
+  \item Hiểu vì sao ảnh cần CNN
+\end{itemize}
+\column{0.48\textwidth}
+\begin{center}
+\includegraphics[width=0.55\linewidth]{figures/digit7.png}
+
+\vspace{0.2em}
+$\Downarrow$\; mô hình \;$\Downarrow$
+
+\textbf{\Large 7}
+\end{center}
+\end{columns}
+\end{frame}
+
+% ---------- 5–10: Dẫn dắt kiến trúc ----------
+\begin{frame}{Hình 1: Logistic regression nhị phân}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \i/\y in {1/1.5,2/0.5,3/-0.5,4/-1.5} {
+    \node[nin] (i\i) at (0,\y) {$x_\i$};
+  }
+  \node[nout,minimum size=1.1cm] (o) at (5,0) {$\sigma$};
+  \foreach \i in {1,2,3,4} \draw[conn] (i\i) -- (o);
+  \node[lbl] at (0,-2.4) {đầu vào (đặc trưng)};
+  \node[lbl,align=center] at (5,-1.4) {1 đầu ra\\ $p=P(y{=}1\mid\mathbf{x})$};
+  \node[lbl] at (2.5,1.3) {$z=\mathbf{w}^\top\mathbf{x}+b$};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item Đặc trưng nối \blue{trực tiếp} đến một đầu ra sigmoid: $p=\sigma(z)=\dfrac{1}{1+e^{-z}}$
+  \item \red{Chưa có lớp ẩn}; ranh giới quyết định là đường thẳng
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Hình 2: Logistic regression đa lớp (softmax)}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \i/\y in {1/1.5,2/0.5,3/-0.5,4/-1.5} {
+    \node[nin] (i\i) at (0,\y) {$x_\i$};
+  }
+  \foreach \k/\y in {1/1,2/0,3/-1} {
+    \node[nout] (o\k) at (5,\y) {$p_\k$};
+  }
+  \foreach \i in {1,2,3,4} \foreach \k in {1,2,3} \draw[conn] (i\i) -- (o\k);
+  \node[lbl] at (0,-2.4) {đầu vào};
+  \node[lbl,align=center] at (5,-2.2) {$C$ đầu ra (ở đây $C=3$)\\ softmax};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item Giữ cấu trúc nối trực tiếp, \blue{mỗi lớp một đầu ra}: $p_k=\dfrac{e^{z_k}}{\sum_j e^{z_j}}$
+  \item Vẫn \red{chưa có lớp ẩn}; tổng $p_1+\dots+p_C=1$
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Hình 3: MLP — thêm lớp ẩn phi tuyến}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \i/\y in {1/1.5,2/0.5,3/-0.5,4/-1.5} {
+    \node[nin] (i\i) at (0,\y) {$x_\i$};
+  }
+  \foreach \j/\y in {1/1.5,2/0.5,3/-0.5,4/-1.5} {
+    \node[nhid] (h\j) at (3.5,\y) {$h_\j$};
+  }
+  \foreach \k/\y in {1/1,2/0,3/-1} {
+    \node[nout] (o\k) at (7,\y) {$p_\k$};
+  }
+  \foreach \i in {1,2,3,4} \foreach \j in {1,2,3,4} \draw[conn] (i\i) -- (h\j);
+  \foreach \j in {1,2,3,4} \foreach \k in {1,2,3} \draw[conn] (h\j) -- (o\k);
+  \node[lbl] at (0,-2.4) {đầu vào};
+  \node[lbl,align=center] at (3.5,-2.4) {lớp ẩn\\ (ReLU)};
+  \node[lbl] at (7,-2.4) {đầu ra};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item Thêm \blue{tầng xử lý trung gian}: học biểu diễn mới từ dữ liệu
+  \item Đây là bước chuyển sang \textbf{MLP} (Multilayer Perceptron)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{So sánh ba kiến trúc}
+\vspace{0.4em}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.2cm}p{2.1cm}p{2.9cm}p{2.0cm}@{}}
+\toprule
+ & \textbf{Lớp ẩn} & \textbf{Tầng ra} & \textbf{Ranh giới} \\
+\midrule
+LR nhị phân & không & 1 sigmoid & tuyến tính \\
+LR đa lớp & không & $C$ softmax & tuyến tính \\
+\textbf{MLP} & \textbf{có} & tùy bài toán & \blue{phi tuyến} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{0.3em}
+\begin{itemize}
+  \item MLP = LR đa lớp đặt \blue{sau} các lớp ẩn: lớp ẩn tạo đặc trưng mới
+  \item Tiếp theo: một nơ-ron tính gì? activation là gì? học tham số thế nào?
+\end{itemize}
+\end{frame}
+
+% ---------- 10–20: Nơ-ron & fully connected ----------
+\begin{frame}{Nơ-ron nhân tạo}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \i/\y in {1/1,2/0,3/-1} {
+    \node[nin] (i\i) at (0,\y) {$x_\i$};
+    \draw[conn] (i\i) -- node[above,lbl,pos=0.45] {$w_\i$} (3,0);
+  }
+  \node[nhid,minimum size=1.2cm] (s) at (3,0) {$\sum$};
+  \node[lbl] at (3,-1.1) {$+\,b$};
+  \node[nhid,minimum size=1.2cm] (a) at (5.2,0) {$\varphi$};
+  \draw[conn] (s) -- node[above,lbl] {$z$} (a);
+  \draw[conn] (a) -- node[above,lbl] {$a$} (6.7,0);
+\end{tikzpicture}
+\end{center}
+\[
+z=\sum_i w_i x_i + b=\mathbf{w}^\top\mathbf{x}+b,\qquad a=\varphi(z)
+\]
+\begin{itemize}
+  \item $w_i$: \blue{trọng số} (weight); $b$: \blue{độ lệch} (bias); $\varphi$: \blue{activation}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Ví dụ: tính đầu ra một nơ-ron}
+Cho $\mathbf{x}=(2,\,-1,\,3)$, $\mathbf{w}=(0.5,\,1,\,-0.2)$, $b=0.3$:
+\[
+z=0.5\cdot2+1\cdot(-1)+(-0.2)\cdot3+0.3=1-1-0.6+0.3=-0.3
+\]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Activation & Công thức & Kết quả với $z=-0.3$ \\
+\midrule
+ReLU & $\max(0,z)$ & $0$ \\
+Sigmoid & $1/(1+e^{-z})$ & $1/(1+e^{0.3})\approx0.426$ \\
+Tanh & $\tanh z$ & $\approx-0.291$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Cùng $z$, activation khác $\Rightarrow$ đầu ra khác
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Mạng fully connected: các tầng}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \i/\y in {1/1,2/0,3/-1} \node[nin] (i\i) at (0,\y) {$x_\i$};
+  \foreach \j/\y in {1/1.5,2/0.5,3/-0.5,4/-1.5} \node[nhid] (h\j) at (3,\y) {};
+  \foreach \k/\y in {1/0.5,2/-0.5} \node[nout] (o\k) at (6,\y) {$\hat y_\k$};
+  \foreach \i in {1,2,3} \foreach \j in {1,2,3,4} \draw[conn] (i\i) -- (h\j);
+  \foreach \j in {1,2,3,4} \foreach \k in {1,2} \draw[conn] (h\j) -- (o\k);
+  \node[lbl,align=center] at (0,-2.2) {input\\ layer};
+  \node[lbl,align=center] at (3,-2.5) {hidden\\ layer};
+  \node[lbl,align=center] at (6,-1.8) {output\\ layer};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item \textbf{Fully connected (Dense)}: mỗi nơ-ron nối với \blue{mọi} nơ-ron tầng trước
+  \item Tầng $\ell$: $\mathbf{a}^{(\ell)}=\varphi\!\left(W^{(\ell)}\mathbf{a}^{(\ell-1)}+\mathbf{b}^{(\ell)}\right)$
+  \item $W^{(\ell)}$ có kích thước (số nơ-ron tầng $\ell$) $\times$ (số nơ-ron tầng $\ell-1$)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Một lượt forward qua mạng nhỏ}
+Mạng $2\to2\to1$: ReLU ở lớp ẩn, sigmoid ở đầu ra. $\mathbf{x}=(1,2)$.
+\[
+W^{(1)}=\begin{pmatrix}1&1\\-1&0.5\end{pmatrix},\;
+\mathbf{b}^{(1)}=\begin{pmatrix}0\\0.5\end{pmatrix},\;
+W^{(2)}=\begin{pmatrix}1&-2\end{pmatrix},\;
+b^{(2)}=0.5
+\]
+\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+$\mathbf{z}^{(1)}=W^{(1)}\mathbf{x}+\mathbf{b}^{(1)}$ & $(1+2,\;-1+1+0.5)=(3,\,0.5)$ \\
+$\mathbf{h}=\mathrm{ReLU}(\mathbf{z}^{(1)})$ & $(3,\,0.5)$ \\
+$z^{(2)}=W^{(2)}\mathbf{h}+b^{(2)}$ & $3-1+0.5=2.5$ \\
+$\hat y=\sigma(2.5)$ & $1/(1+e^{-2.5})\approx0.924$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Kích thước: $W^{(1)}$ là $2\times2$, $W^{(2)}$ là $1\times2$; tham số $(2{+}1)\cdot2+(2{+}1)\cdot1=9$
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Đếm tham số của mạng}
+Tầng Dense: \quad \#tham số $=n_{\text{vào}}\cdot n_{\text{ra}}+n_{\text{ra}}$ \quad (trọng số + bias)
+
+\vspace{0.5em}
+\textbf{Mạng nhỏ} $3\to4\to2$ (hình trước):
+\[
+\underbrace{3\cdot4+4}_{16}\;+\;\underbrace{4\cdot2+2}_{10}\;=\;26
+\]
+\textbf{Mạng cho chữ số} $784\to128\to10$:
+\[
+\underbrace{784\cdot128+128}_{100\,480}\;+\;\underbrace{128\cdot10+10}_{1\,290}\;=\;101\,770
+\]
+\begin{itemize}
+  \item Tham số tăng rất nhanh khi đầu vào lớn (ảnh!) $\Rightarrow$ động cơ cho CNN
+\end{itemize}
+\end{frame}
+
+% ---------- 20–35: Activation, tầng ra, loss ----------
+\begin{frame}{Vì sao cần activation phi tuyến?}
+Nếu bỏ activation, hai tầng liên tiếp:
+\[
+\mathbf{y}=W_2(W_1\mathbf{x}+\mathbf{b}_1)+\mathbf{b}_2=(W_2W_1)\mathbf{x}+(W_2\mathbf{b}_1+\mathbf{b}_2)
+\]
+\begin{itemize}
+  \item Vẫn là \red{một} hàm tuyến tính $\Rightarrow$ nhiều tầng $=$ một tầng
+  \item Không học được bài toán không tách tuyến tính, ví dụ \textbf{XOR}
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[x=1.1cm,y=1.1cm]
+  \draw[->] (-0.4,0) -- (2.2,0) node[right,lbl] {$x_1$};
+  \draw[->] (0,-0.4) -- (0,2.2) node[above,lbl] {$x_2$};
+  \fill[mainblue] (0,0) circle (3pt); \fill[mainblue] (1.7,1.7) circle (3pt);
+  \fill[cbOrange] (1.7,0) circle (3pt); \fill[cbOrange] (0,1.7) circle (3pt);
+  \node[lbl,anchor=west] at (2.6,1.7) {\blue{lớp 0}: $(0,0),(1,1)$};
+  \node[lbl,anchor=west] at (2.6,0.9) {\orange{lớp 1}: $(1,0),(0,1)$};
+  \node[lbl,anchor=west] at (2.6,0.1) {\red{không tách được}};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Các activation thường gặp}
+\begin{center}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=0.9cm},
+  width=3.9cm,height=3.6cm,tick label style={font=\footnotesize},
+  title style={font=\small},axis lines=middle,xmin=-4,xmax=4,xtick={-4,0,4},samples=60,every axis plot/.append style={thick}]
+  \nextgroupplot[title={ReLU},ymin=-1.2,ymax=4.2,ytick={0,2,4}]
+    \addplot[mainblue,domain=-4:4] {max(0,x)};
+  \nextgroupplot[title={Sigmoid},ymin=-0.2,ymax=1.2,ytick={0,0.5,1}]
+    \addplot[cbOrange,domain=-4:4] {1/(1+exp(-x))};
+  \nextgroupplot[title={Tanh},ymin=-1.3,ymax=1.3,ytick={-1,0,1}]
+    \addplot[cbGreen,domain=-4:4] {tanh(x)};
+\end{groupplot}
+\end{tikzpicture}
+\end{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lll@{}}
+\textbf{ReLU} & $[0,\infty)$ & tầng ẩn mặc định, tính nhanh \\
+\textbf{Sigmoid} & $(0,1)$ & xác suất nhị phân / nhãn độc lập \\
+\textbf{Tanh} & $(-1,1)$ & đối xứng quanh 0, tầng ẩn cũ \\
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Bão hòa và gradient nhỏ}
+\begin{center}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=0.9cm},
+  width=3.9cm,height=3.4cm,tick label style={font=\footnotesize},
+  title style={font=\small},axis lines=middle,xmin=-6,xmax=6,xtick={-6,0,6},samples=80,every axis plot/.append style={thick}]
+  \nextgroupplot[title={ReLU$'$},ymin=-0.2,ymax=1.3,ytick={0,1}]
+    \addplot[mainblue,domain=-6:0]{0}; \addplot[mainblue,domain=0.01:6]{1};
+  \nextgroupplot[title={Sigmoid$'$},ymin=-0.05,ymax=0.35,ytick={0,0.25}]
+    \addplot[cbOrange,domain=-6:6]{exp(-x)/(1+exp(-x))^2};
+  \nextgroupplot[title={Tanh$'$},ymin=-0.1,ymax=1.3,ytick={0,1}]
+    \addplot[cbGreen,domain=-6:6]{1-tanh(x)^2};
+\end{groupplot}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item $\sigma'(z)=\sigma(z)(1-\sigma(z))\le0.25$; $\tanh'(z)=1-\tanh^2z\le1$
+  \item $|z|$ lớn $\Rightarrow$ \red{bão hòa}: $\sigma'(5)\approx0.0066$, $\tanh'(3)\approx0.0099$
+  \item Gradient nhỏ $\Rightarrow$ cập nhật chậm; ReLU có gradient $1$ khi $z>0$
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Softmax: biến điểm số thành xác suất}
+Cho $\mathbf{z}=(z_1,\dots,z_C)$:
+\[
+\operatorname{softmax}(\mathbf{z})_k=\frac{e^{z_k}}{\sum_{j=1}^{C}e^{z_j}}\qquad\Rightarrow\; p_k>0,\;\sum_k p_k=1
+\]
+\textbf{Ví dụ:} $\mathbf{z}=(2,\,1,\,0)$
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & lớp 1 & lớp 2 & lớp 3 \\
+\midrule
+$z_k$ & 2 & 1 & 0 \\
+$e^{z_k}$ & 7.389 & 2.718 & 1.000 \\
+$p_k=e^{z_k}/11.107$ & \textbf{0.665} & 0.245 & 0.090 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Dự đoán $=\arg\max_k p_k$ (lớp 1); điểm số lớn nhất $\Rightarrow$ xác suất lớn nhất
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Ghép tầng đầu ra và hàm mất mát}
+\vspace{0.3em}
+\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+\textbf{Bài toán} & \textbf{Tầng ra} & \textbf{Loss} \\
+\midrule
+Hồi quy & 1 nơ-ron, tuyến tính & MSE \\
+Nhị phân & 1 nơ-ron, sigmoid & Binary cross-entropy \\
+Đa lớp, một nhãn & $C$ nơ-ron, softmax & Categorical cross-entropy \\
+Đa nhãn & $C$ nơ-ron, sigmoid & Binary cross-entropy (mỗi nhãn) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \textbf{Đa lớp}: đúng \blue{một} lớp, $\sum p_k=1$ (ảnh chữ số)
+  \item \textbf{Đa nhãn}: \blue{nhiều} nhãn cùng lúc, mỗi nhãn độc lập (ảnh có \{chó, mèo\})
+  \item Cross-entropy còn gọi \textbf{log loss}; \textbf{hinge loss} dành cho SVM
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Ví dụ tính loss}
+\textbf{Binary cross-entropy} (nhãn $y\in\{0,1\}$, dự đoán $p$):
+\[
+L=-\big[y\ln p+(1-y)\ln(1-p)\big]
+\]
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+$y$ & $p$ & $L$ \\
+\midrule
+1 & 0.9 & $-\ln0.9\approx0.105$ \quad (tốt) \\
+1 & 0.1 & $-\ln0.1\approx2.303$ \quad (sai nhiều) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Categorical cross-entropy:} $L=-\ln p_{\text{đúng}}$
+
+Từ ví dụ softmax $(0.665,0.245,0.090)$, nhãn đúng là lớp 1: $L=-\ln0.665\approx0.408$; nếu nhãn là lớp 3: $L=-\ln0.090\approx2.408$.
+\begin{itemize}
+  \item Dự đoán sai và tự tin $\Rightarrow$ phạt rất nặng
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Loss và metric}
+\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}p{2.2cm}p{3.4cm}p{3.4cm}@{}}
+\toprule
+ & \textbf{Loss function} & \textbf{Metric} \\
+\midrule
+Dùng để & \blue{tối ưu} tham số & \blue{đánh giá} theo mục tiêu \\
+Tính chất & khả vi, có gradient & dễ hiểu với người dùng \\
+Ví dụ & MSE, cross-entropy & accuracy, F1, MAE \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Ví dụ:} nhãn $y=1$, dự đoán $p$ đổi từ $0.6$ sang $0.9$
+\begin{itemize}
+  \item Loss: $-\ln0.6=0.511\;\to\;-\ln0.9=0.105$ (giảm)
+  \item Accuracy (ngưỡng 0.5): vẫn \textbf{đúng} $\Rightarrow$ metric không đổi
+\end{itemize}
+\end{frame}
+
+
+% ---------- 35–55: Huấn luyện ----------
+\begin{frame}{Vòng lặp huấn luyện}
+\begin{center}
+\begin{tikzpicture}[node distance=0.7cm,
+  st/.style={draw=darkblue,fill=softblue,rounded corners,minimum width=2.1cm,minimum height=0.9cm,align=center,font=\small},
+  ar/.style={-{Stealth},thick}]
+  \node[st] (f) {1. Forward\\ $\hat y=f_\theta(x)$};
+  \node[st,right=0.8cm of f] (l) {2. Loss\\ $L(\hat y,y)$};
+  \node[st,right=0.8cm of l,fill=softorange] (g) {3. Gradient\\ $\nabla_\theta L$};
+  \node[st,below=1cm of l,fill=softgreen] (u) {4. Cập nhật\\ $\theta\leftarrow\theta-\eta\nabla L$};
+  \draw[ar] (f) -- (l); \draw[ar] (l) -- (g);
+  \draw[ar] (g) |- (u); \draw[ar] (u) -| (f);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item Lặp qua nhiều lần cho đến khi loss đủ nhỏ
+  \item Bước 3 do \blue{backpropagation} thực hiện; bước 4 do \blue{optimizer}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Gradient descent và learning rate}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\[
+\theta\leftarrow\theta-\eta\,\frac{\partial L}{\partial\theta}
+\]
+\begin{itemize}
+  \item Gradient chỉ hướng loss \red{tăng} nhanh nhất $\Rightarrow$ đi ngược lại
+  \item $\eta$: \blue{learning rate} (bước nhảy); sách luyện thi IAIO ký hiệu $\alpha$
+\end{itemize}
+\column{0.48\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=5.4cm,height=4.6cm,xlabel={$\theta$},ylabel={$L$},
+  tick label style={font=\footnotesize},xmin=-0.2,xmax=4.2,ymin=-0.3,ymax=4.5,
+  xtick=\empty,ytick=\empty,axis lines=left]
+  \addplot[thick,mainblue,domain=0:4,samples=50]{(x-2)^2};
+  \addplot[only marks,mark=*,cbOrange,mark size=2.5pt] coordinates {(0.4,2.56) (1.0,1) (1.45,0.3025) (1.75,0.0625)};
+  \draw[->,cbOrange,thick] (axis cs:0.4,2.56) -- (axis cs:1.0,1);
+  \draw[->,cbOrange,thick] (axis cs:1.0,1) -- (axis cs:1.45,0.3025);
+  \draw[->,cbOrange,thick] (axis cs:1.45,0.3025) -- (axis cs:1.75,0.0625);
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ảnh hưởng của learning rate}
+\begin{center}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=0.8cm},
+  width=3.9cm,height=3.6cm,tick label style={font=\footnotesize},
+  title style={font=\small},xlabel={vòng lặp},xtick=\empty,ytick=\empty,
+  ymin=0,ymax=5,xmin=0,xmax=10,axis lines=left,every axis plot/.append style={thick}]
+  \nextgroupplot[title={$\eta$ quá nhỏ},ylabel={loss}]
+    \addplot[cbOrange,domain=0:10]{4.5-0.15*x};
+  \nextgroupplot[title={$\eta$ phù hợp}]
+    \addplot[cbGreen,domain=0:10,samples=40]{0.3+4.2*exp(-0.5*x)};
+  \nextgroupplot[title={$\eta$ quá lớn}]
+    \addplot[accentred,domain=0:10,samples=11]{1.5+ 0.35*x + 1.2*cos(deg(x*pi))};
+\end{groupplot}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item \orange{Quá nhỏ}: học chậm, tốn thời gian
+  \item \green{Phù hợp}: loss giảm đều rồi ổn định
+  \item \red{Quá lớn}: nhảy qua điểm cực tiểu, loss dao động hoặc tăng
+  \item Tăng $\eta$ \textbf{không} luôn giúp học tốt hơn
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Ví dụ: một bước cập nhật tham số}
+Mô hình $\hat y=wx+b$, một mẫu $(x,y)=(2,5)$, $L=(\hat y-y)^2$, khởi tạo $w=1,\;b=0$, $\eta=0.05$.
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Bước & Phép tính & Kết quả \\
+\midrule
+Forward & $\hat y=1\cdot2+0$ & $2$ \\
+Loss & $(2-5)^2$ & $9$ \\
+Gradient & $\partial L/\partial w=2(\hat y-y)x=2(-3)(2)$ & $-12$ \\
+ & $\partial L/\partial b=2(\hat y-y)=2(-3)$ & $-6$ \\
+Cập nhật & $w=1-0.05(-12)$, \; $b=0-0.05(-6)$ & $1.6,\;0.3$ \\
+Forward mới & $\hat y=1.6\cdot2+0.3=3.5$, \; $L=2.25$ & $9\to2.25$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Một bước đã làm loss giảm từ 9 xuống 2.25
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backpropagation và optimizer}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Backpropagation}
+\begin{itemize}
+  \item Tính \blue{gradient} $\partial L/\partial\theta$ cho mọi tham số
+  \item Dùng quy tắc chuỗi, đi từ đầu ra về đầu vào
+\end{itemize}
+\[
+\frac{\partial L}{\partial w}=\frac{\partial L}{\partial\hat y}\cdot\frac{\partial\hat y}{\partial z}\cdot\frac{\partial z}{\partial w}
+\]
+\column{0.48\textwidth}
+\textbf{Optimizer}
+\begin{itemize}
+  \item Dùng gradient để \blue{cập nhật} tham số
+  \item SGD: $\theta\leftarrow\theta-\eta g$
+  \item Momentum, Adam: điều chỉnh bước theo lịch sử gradient
+\end{itemize}
+\end{columns}
+\vspace{0.6em}
+\begin{center}
+\colorbox{softorange}{\parbox{0.9\textwidth}{\centering Backprop \textbf{không} cập nhật tham số --- nó chỉ \textbf{tính gradient}.}}
+\end{center}
+\end{frame}
+
+\begin{frame}{Quy tắc chuỗi trên một nơ-ron sigmoid}
+$z=wx+b,\;\hat y=\sigma(z),\;L=-\ln\hat y$ (nhãn $y=1$). Cho $x=2,\,w=0.5,\,b=0$.
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Forward & $z=1,\;\hat y=\sigma(1)\approx0.731,\;L\approx0.313$ \\
+$\partial L/\partial\hat y$ & $-1/\hat y\approx-1.368$ \\
+$\partial\hat y/\partial z$ & $\hat y(1-\hat y)\approx0.197$ \\
+$\partial L/\partial z$ & $-1.368\cdot0.197\approx-0.269=\hat y-1$ \\
+$\partial L/\partial w$ & $\partial L/\partial z\cdot x=-0.269\cdot2\approx-0.538$ \\
+$\partial L/\partial b$ & $\partial L/\partial z\cdot1\approx-0.269$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Với $\eta=0.5$: $w\leftarrow0.5+0.269=0.769$, $b\leftarrow0+0.134=0.134$
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Epoch, batch, iteration}
+\begin{itemize}
+  \item \textbf{Epoch}: một lượt đi qua toàn bộ tập huấn luyện
+  \item \textbf{Iteration}: một bước cập nhật, thường từ một batch
+\end{itemize}
+\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Cách} & \textbf{Mẫu mỗi bước} & \textbf{Số bước/epoch} \\
+\midrule
+Batch GD & toàn bộ $N$ & $1$ \\
+SGD (từng mẫu) & $1$ & $N$ \\
+Mini-batch & $B$ & $\lceil N/B\rceil$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Ví dụ:} $N=1050$, $B=100$, $E=5$ epoch (giữ batch cuối thiếu mẫu)
+\[
+\lceil1050/100\rceil=\lceil10.5\rceil=11\;\Rightarrow\;E\lceil N/B\rceil=5\cdot11=55\text{ bước}
+\]
+\end{frame}
+
+\begin{frame}{Đọc đồ thị train/validation loss}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=9cm,height=5.2cm,xlabel={epoch},ylabel={loss},
+  tick label style={font=\footnotesize},xmin=0,xmax=40,ymin=0,ymax=2.2,
+  xtick={0,10,20,30,40},ytick=\empty,axis lines=left,every axis plot/.append style={thick},
+  legend style={font=\small,at={(0.98,0.95)},anchor=north east}]
+  \addplot[mainblue,domain=0:40,samples=60]{0.15+1.8*exp(-0.12*x)};
+  \addplot[cbOrange,domain=0:40,samples=60]{0.45+1.5*exp(-0.15*x)+0.0000045*x^3};
+  \legend{train,validation}
+  \draw[dashed,black!60] (axis cs:19,0) -- (axis cs:19,1.2);
+  \node[lbl,fill=white,inner sep=1pt] at (axis cs:19,1.4) {dừng sớm};
+  \node[lbl,align=center,text=cbOrange!70!black] at (axis cs:32,1.15) {val tăng\\ lại};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item Cả hai cùng cao: \red{underfitting}. Train thấp, val tăng: \red{overfitting}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Đọc đường cong: học chậm, underfitting, overfitting}
+\begin{center}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=0.8cm},
+  width=3.9cm,height=3.4cm,tick label style={font=\footnotesize},
+  title style={font=\small},xlabel={epoch},xtick=\empty,ytick=\empty,
+  ymin=0,ymax=2.2,xmin=0,xmax=10,axis lines=left,every axis plot/.append style={thick}]
+  \nextgroupplot[title={Học chậm},ylabel={loss}]
+    \addplot[mainblue,domain=0:10]{2.0-0.04*x}; \addplot[cbOrange,domain=0:10]{2.05-0.04*x};
+  \nextgroupplot[title={Underfitting}]
+    \addplot[mainblue,domain=0:10,samples=30]{1.2+0.8*exp(-0.8*x)}; \addplot[cbOrange,domain=0:10,samples=30]{1.25+0.8*exp(-0.8*x)};
+  \nextgroupplot[title={Overfitting}]
+    \addplot[mainblue,domain=0:10,samples=30]{0.1+1.8*exp(-0.5*x)}; \addplot[cbOrange,domain=0:10,samples=30]{0.7+1.2*exp(-0.7*x)+0.012*x^2};
+\end{groupplot}
+\end{tikzpicture}
+\end{center}
+\textcolor{mainblue}{\textbf{--- train}}\quad\textcolor{cbOrange}{\textbf{--- validation}}
+\begin{itemize}
+  \item Học chậm: loss giảm rất ít mỗi epoch $\Rightarrow$ xem lại $\eta$, khởi tạo, thời gian huấn luyện
+  \item Underfitting: cả hai cùng cao $\Rightarrow$ mô hình mạnh hơn, đặc trưng tốt hơn
+  \item Overfitting: khoảng cách train--val tăng $\Rightarrow$ regularization, dropout, early stopping, thêm dữ liệu
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Early stopping và dropout}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Early stopping}
+\begin{itemize}
+  \item Theo dõi val loss mỗi epoch
+  \item Không cải thiện sau \blue{patience} epoch $\Rightarrow$ dừng
+  \item Giữ checkpoint tại val loss nhỏ nhất
+  \item Chọn bằng \blue{validation}, \red{không} dùng test set
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Dropout} (tỉ lệ $p$)
+\begin{itemize}
+  \item Khi huấn luyện: tắt ngẫu nhiên $p$ nơ-ron mỗi bước
+  \item Khi dự đoán (inference): \blue{không} dropout, dùng đủ nơ-ron
+\end{itemize}
+\end{columns}
+\vspace{0.3em}
+\begin{center}
+\begin{tikzpicture}[x=0.9cm,y=0.7cm]
+  \foreach \i/\y in {1/1,2/0,3/-1} \node[nin,minimum size=0.6cm] (i\i) at (0,\y) {};
+  \foreach \j/\y in {1/1.5,2/0.5,3/-0.5,4/-1.5} \node[nhid,minimum size=0.6cm] (h\j) at (2.5,\y) {};
+  \foreach \k/\y in {1/0.5,2/-0.5} \node[nout,minimum size=0.6cm] (o\k) at (5,\y) {};
+  \foreach \i in {1,2,3} \foreach \j in {1,3,4} \draw[conn] (i\i) -- (h\j);
+  \foreach \j in {1,3,4} \foreach \k in {1,2} \draw[conn] (h\j) -- (o\k);
+  \node[nhid,minimum size=0.6cm,fill=black!15,draw=black!40] at (2.5,0.5) {};
+  \draw[accentred,thick] (2.25,0.25) -- (2.75,0.75) (2.25,0.75) -- (2.75,0.25);
+  \node[lbl] at (6.6,0) {nơ-ron bị tắt};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Tóm tắt phần ANN}
+\begin{itemize}
+  \item LR $\to$ LR đa lớp $\to$ \textbf{MLP}: thêm lớp ẩn phi tuyến
+  \item Nơ-ron: $a=\varphi(\mathbf{w}^\top\mathbf{x}+b)$; Dense: $n_{\text{vào}}n_{\text{ra}}+n_{\text{ra}}$ tham số
+  \item Tầng ra + loss: regression (tuyến tính, MSE), nhị phân (sigmoid, BCE), đa lớp (softmax, CCE), đa nhãn (sigmoid, BCE)
+  \item Huấn luyện: forward $\to$ loss $\to$ gradient $\to$ cập nhật
+  \item Backprop tính gradient; optimizer cập nhật; $\eta$ quyết định bước nhảy
+  \item Train/val loss cho biết overfitting $\Rightarrow$ early stopping, dropout
+\end{itemize}
+\end{frame}

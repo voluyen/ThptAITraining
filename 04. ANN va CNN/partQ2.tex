@@ -1,0 +1,58 @@
+\begin{frame}{Câu 5 — Tensor ảnh và batch}
+\small Chọn tất cả đáp án đúng; xét từng lựa chọn độc lập. Dùng quy ước NHWC và Conv chuẩn (standard convolution).
+\qopt{Batch 32 ảnh RGB $28\times28$ có dạng $(32,28,28,3)$.}{Số kênh $C$ luôn luôn bằng số ảnh $N$ trong batch.}{Một filter luôn luôn kết hợp mọi $C_{\rm in}$ kênh và tạo một kênh đầu ra.}{Số kênh đầu ra bằng $C_{\rm in}$ chỉ khi số filter bằng $C_{\rm in}$.}
+\end{frame}
+\begin{frame}{Đáp án Câu 5 — A, C, D}
+\small
+\begin{itemize}
+\item[A.] Đúng: $N=32,H=W=28,C=3$ theo NHWC.
+\item[B.] Sai: ngay trong đề, $N=32$ nhưng $C=3$. Kênh (channel) và số ảnh là hai trục khác nhau.
+\item[C.] Đúng với Conv chuẩn: một filter có $k_h k_w C_{\rm in}$ trọng số, cộng đóng góp từ mọi kênh vào.
+\item[D.] Đúng: $C_{\rm out}=K$, nên bằng $C_{\rm in}$ chỉ khi $K=C_{\rm in}$.
+\end{itemize}
+Lỗi thường gặp: nhân số kênh vào với số filter để suy ra số kênh ra; nhầm batch với kênh.
+\end{frame}
+\begin{frame}{Câu 6 — Kích thước và tham số Conv}
+Đầu vào $32\times32\times3$; Conv chuẩn có 8 filter $3\times3$, stride $S=2$, padding $P=1$ mỗi phía, một bias mỗi filter. Chọn một cặp (tensor đầu ra; số tham số học) đúng.
+\qopt{$(16\times16\times8;224)$}{$(16\times16\times8;216)$}{$(15\times15\times8;224)$}{$(16\times16\times24;672)$}
+\end{frame}
+\begin{frame}{Đáp án Câu 6 — A}
+\[O=\left\lfloor\frac{32+2-3}{2}\right\rfloor+1=16,\quad(3\cdot3\cdot3+1)8=224.\]
+\small
+\begin{itemize}
+\item[A.] Đúng: $16\times16\times8$; 216 trọng số và 8 bias.
+\item[B.] Sai: 216 bỏ sót một bias cho mỗi filter.
+\item[C.] Sai: 15 là kết quả khi bỏ qua padding; phải cộng $2P$ trước khi chia và lấy phần nguyên dưới.
+\item[D.] Sai: 8 filter tạo 8 kênh, không phải 24. Mỗi filter đã cộng trên 3 kênh, không nhân tham số thêm 3 lần.
+\end{itemize}
+Lỗi thường gặp: đếm mỗi vị trí feature map như một bộ trọng số mới; các vị trí dùng lại cùng bộ trọng số.
+\end{frame}
+\begin{frame}{Câu 7 — Chia sẻ trọng số và vùng tiếp nhận}
+\small Chọn tất cả đáp án đúng; xét từng lựa chọn độc lập. Xét điểm trong ảnh, không dilation, Conv chuẩn.
+\qopt{Chia sẻ trọng số (weight sharing) dùng cùng bộ trọng số của một filter tại các vị trí không gian khác nhau.}{Chia sẻ trọng số luôn luôn làm dự đoán cuối cùng bất biến với mọi dịch chuyển của ảnh.}{Hai Conv $3\times3$, stride 1 liên tiếp có vùng tiếp nhận (receptive field) $5\times5$.}{Vùng tiếp nhận chỉ tăng nếu tăng kích thước kernel; thêm tầng $3\times3$ không thể làm tăng nó.}
+\end{frame}
+\begin{frame}{Đáp án Câu 7 — A, C}
+\small
+\begin{itemize}
+\item[A.] Đúng: một filter tìm cùng kiểu nét ở nhiều vị trí, giúp giảm số trọng số cần học.
+\item[B.] Sai: Conv rồi Flatten và Dense có trọng số khác nhau theo vị trí là phản ví dụ. Dịch nét có thể đổi dự đoán; stride và margin cũng ảnh hưởng.
+\item[C.] Đúng: $r_1=3$, $r_2=3+(3-1)\cdot1=5$.
+\item[D.] Sai: C là phản ví dụ. Giữ kernel $3\times3$ nhưng thêm tầng vẫn mở rộng vùng tiếp nhận từ 3 lên 5.
+\end{itemize}
+Lỗi thường gặp: cộng $3+3=6$, quên vùng nhìn chồng nhau. Vùng tiếp nhận là vùng đầu vào có thể ảnh hưởng đến một điểm đầu ra.
+\end{frame}
+\begin{frame}{Câu 8 — Average và max pooling}
+\small Chọn tất cả đáp án đúng; xét từng lựa chọn độc lập. Pooling $2\times2$, stride 2, không padding trên
+\[X=\begin{bmatrix}1&3&2&0\\4&2&1&5\\0&1&6&2\\3&2&4&1\end{bmatrix}.\]
+\qopt{Average pooling cho $\begin{bmatrix}2.5&2\\1.5&3.25\end{bmatrix}$.}{Max pooling cho $\begin{bmatrix}4&5\\3&6\end{bmatrix}$.}{Cả hai có 0 tham số học và giữ số kênh.}{Max và average luôn luôn bằng nhau nếu cửa sổ có ít nhất một giá trị dương.}
+\end{frame}
+\begin{frame}{Đáp án Câu 8 — A, B, C}
+\small
+\begin{itemize}
+\item[A.] Đúng: tổng bốn cửa sổ là $10,8,6,13$; chia mỗi tổng cho 4.
+\item[B.] Đúng: các giá trị lớn nhất là $4,5,3,6$.
+\item[C.] Đúng: không học trọng số/bias; xử lý riêng từng kênh. $O=\lfloor(4-2)/2\rfloor+1=2$.
+\item[D.] Sai: cửa sổ $(1,3,4,2)$ có max 4, average 2.5. Hai kết quả chỉ bằng nhau khi mọi giá trị trong cửa sổ bằng nhau.
+\end{itemize}
+Lỗi thường gặp: chia cho stride thay vì số phần tử. Max giữ tín hiệu mạnh nhất, bớt nhạy với dịch nhỏ; average làm mượt và giữ thông tin tổng thể, có thể giảm đỉnh.
+\end{frame}
