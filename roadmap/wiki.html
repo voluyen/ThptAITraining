@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Wiki | IOAI & IAIO</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+:root{--bg:#fff;--side:#f6f7fa;--ink:#1f2430;--mut:#6a7384;--line:#e3e6ee;--acc:#2563eb;--accbg:#eaf1ff;--code:#f3f4f8;
+ --tip:#e8f6ee;--tipb:#16a34a;--note:#eaf1ff;--noteb:#2563eb;--warn:#fff3e6;--warnb:#ea580c;
+ --k:#a626a4;--s:#2e7d32;--c:#8b93a1;--n:#b45309;--f:#1d4ed8}
+@media(prefers-color-scheme:dark){:root{--bg:#14171f;--side:#191d27;--ink:#e6e9f0;--mut:#9aa3b5;--line:#2a3040;--acc:#7aa7ff;--accbg:#1f2a44;--code:#1d222d;
+ --tip:#17301f;--note:#18263f;--warn:#35261a;--k:#d19af0;--s:#8bd18f;--c:#7f8798;--n:#f0b36b;--f:#82aaff}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Be Vietnam Pro",-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+header .logo{font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
+header .logo b{color:var(--acc)}
+#q{flex:1;max-width:460px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--side);color:var(--ink);font:inherit;font-size:14px}
+header a.top{margin-left:auto;font-size:14px;color:var(--mut);text-decoration:none}
+#menu{display:none;background:none;border:0;font-size:22px;color:var(--ink);cursor:pointer}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr) 240px;min-height:calc(100vh - 56px)}
+nav#side{background:var(--side);border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;font-size:14px}
+nav#side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.4}
+nav#side a:hover{background:var(--accbg)}
+nav#side a.on{background:var(--accbg);color:var(--acc);font-weight:600}
+nav#side .grp>a.head{font-weight:600}
+nav#side .kids{margin-left:12px;border-left:1px solid var(--line);padding-left:6px}
+nav#side .kids[hidden]{display:none}
+main{padding:28px 40px 60px;max-width:900px;width:100%}
+.crumb{font-size:13px;color:var(--mut);margin-bottom:8px}
+.crumb a{color:var(--mut);text-decoration:none}.crumb a:hover{color:var(--acc)}
+h1.title{font-size:32px;line-height:1.25;margin:0 0 6px}
+.credit{font-size:14px;color:var(--mut);border-left:3px solid var(--line);padding:2px 12px;margin:10px 0 20px}
+.credit b{color:var(--ink)}
+.rm{font-size:13px;background:var(--accbg);border-radius:8px;padding:6px 12px;margin:6px 0 10px}
+.rm a{font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{font-size:12px;padding:2px 10px;border-radius:99px;background:var(--accbg);color:var(--acc)}
+.chip.lv{background:#fff0d6;color:#9a5b00}
+article h2,article h3,article h4{position:relative;line-height:1.35}
+article h2{font-size:25px;margin:38px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+article h3{font-size:20px;margin:28px 0 6px}
+article h4{font-size:17px;margin:20px 0 4px}
+article h2 .lvb{font-size:12px;font-weight:600;vertical-align:middle;margin-left:8px;padding:2px 10px;border-radius:99px}
+.lv-Beginner{background:#e6f6ec;color:#15803d}.lv-Intermediate{background:#fff0d6;color:#9a5b00}.lv-Advanced{background:#fde8e8;color:#b91c1c}
+.anc{position:absolute;left:-1.1em;color:var(--mut);text-decoration:none;opacity:0}
+article :is(h2,h3,h4):hover .anc{opacity:1}
+article p{margin:10px 0}
+article a{color:var(--acc)}
+article ul,article ol{padding-left:24px}
+article li{margin:3px 0}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;background:var(--code);padding:1px 6px;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;position:relative;margin:14px 0;line-height:1.55}
+pre code{background:none;padding:0;font-size:13.5px;white-space:pre}
+pre .lang{position:absolute;top:4px;right:10px;font-size:11px;color:var(--mut)}
+pre.err{border-left:4px solid #dc2626}
+.tk{color:var(--k)}.ts{color:var(--s)}.tc{color:var(--c);font-style:italic}.tn{color:var(--n)}.tf{color:var(--f)}
+table{border-collapse:collapse;margin:14px 0;display:block;overflow:auto;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 12px;text-align:left}
+th{background:var(--side)}
+blockquote{margin:14px 0;padding:8px 14px;border-left:4px solid var(--noteb);background:var(--note);border-radius:0 8px 8px 0}
+blockquote p{margin:4px 0}
+blockquote.tip{border-color:var(--tipb);background:var(--tip)}
+blockquote.warn{border-color:var(--warnb);background:var(--warn)}
+details.sp{border:1px solid var(--line);border-radius:8px;margin:14px 0;padding:0 14px}
+details.sp>summary{cursor:pointer;padding:9px 0;font-weight:600;color:var(--acc)}
+.katex-display{overflow:auto;padding:4px 0}
+aside#toc{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;padding:28px 14px;font-size:13px}
+aside#toc h5{margin:0 0 8px;font-size:12px;text-transform:uppercase;color:var(--mut);letter-spacing:.04em}
+aside#toc a{display:block;color:var(--mut);text-decoration:none;padding:3px 0 3px 10px;border-left:2px solid var(--line);line-height:1.4}
+aside#toc a.l3{padding-left:22px}aside#toc a.l4{padding-left:34px}
+aside#toc a.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line)}
+.pn a{flex:1;border:1px solid var(--line);border-radius:8px;padding:10px 14px;text-decoration:none;color:var(--ink);font-size:14px}
+.pn a:hover{border-color:var(--acc)}.pn small{display:block;color:var(--mut)}.pn .r{text-align:right}
+.res a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.res small{display:block;color:var(--mut)}
+mark{background:#fde68a;color:#000;border-radius:2px}
+@media(max-width:1100px){.layout{grid-template-columns:260px minmax(0,1fr)}aside#toc{display:none}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}#menu{display:block}
+ nav#side{position:fixed;left:0;top:56px;width:290px;z-index:15;transform:translateX(-100%);transition:.2s}
+ nav#side.open{transform:none;box-shadow:0 0 30px #0006}main{padding:20px 16px}h1.title{font-size:26px}}
+
+/* ===== Động ===== */
+[data-theme=dark]{--bg:#14171f;--side:#191d27;--ink:#e6e9f0;--mut:#9aa3b5;--line:#2a3040;--acc:#7aa7ff;--accbg:#1f2a44;--code:#1d222d;--tip:#17301f;--note:#18263f;--warn:#35261a;--k:#d19af0;--s:#8bd18f;--c:#7f8798;--n:#f0b36b;--f:#82aaff}
+[data-theme=light]{--bg:#fff;--side:#f6f7fa;--ink:#1f2430;--mut:#6a7384;--line:#e3e6ee;--acc:#2563eb;--accbg:#eaf1ff;--code:#f3f4f8;--tip:#e8f6ee;--note:#eaf1ff;--warn:#fff3e6;--k:#a626a4;--s:#2e7d32;--c:#8b93a1;--n:#b45309;--f:#1d4ed8}
+#rp{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#2563eb,#7c3aed,#d9480f);z-index:50;transition:width .1s}
+header .tg{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;color:var(--ink);font-size:14px}
+#page{animation:pin .35s both}@keyframes pin{from{opacity:0;transform:translateY(10px)}}
+.whero{border-radius:16px;padding:26px 26px 22px;margin:0 0 22px;color:#fff;background:linear-gradient(120deg,#0f172a,#1d4ed8,#7c3aed,#d9480f);background-size:300% 300%;animation:grad 14s ease infinite;position:relative;overflow:hidden}
+.whero h2{margin:0 0 6px;font-size:26px;border:0;padding:0;color:#fff}.whero p{margin:0 0 14px;opacity:.92}
+.whero .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.whero .row div{background:rgba(255,255,255,.17);border-radius:10px;padding:7px 14px;text-align:center;min-width:90px}
+.whero .row b{display:block;font-size:22px;line-height:1.2}.whero .row span{font-size:12px;opacity:.88}
+.whero a.go{background:#fff;color:#1d2433;padding:9px 18px;border-radius:10px;font-weight:600;text-decoration:none;margin-left:auto;transition:transform .2s}
+.whero a.go:hover{transform:translateY(-2px) scale(1.04)}
+.whero:before,.whero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08);animation:fl 9s ease-in-out infinite}
+.whero:before{width:180px;height:180px;right:-40px;top:-60px}.whero:after{width:110px;height:110px;right:140px;bottom:-50px;animation-delay:-4s}
+@keyframes fl{50%{transform:translateY(16px) scale(1.1)}}@keyframes grad{50%{background-position:100% 50%}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:0 0 24px}
+.cards a{display:block;border:1px solid var(--line);border-top:4px solid var(--c1,var(--acc));border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink);background:var(--side);transition:transform .2s,box-shadow .2s;font-size:14px;line-height:1.35}
+.cards a:hover{transform:translateY(-4px);box-shadow:0 8px 20px rgba(0,0,0,.14)}
+.cards b{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}.cards small{display:block;margin-top:6px;color:var(--mut)}
+.cards i{display:block;height:4px;border-radius:4px;background:var(--line);margin-top:7px;overflow:hidden}.cards i u{display:block;height:100%;background:var(--c1,var(--acc));width:0;transition:width .8s}
+.kids a.rd:after{content:" ✓";color:#16a34a;font-weight:700}
+pre{position:relative}pre .cp{position:absolute;top:6px;right:6px;opacity:0;transition:opacity .15s;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer;color:var(--ink)}
+pre:hover .cp{opacity:1}
+article h2,article h3{transition:color .2s}
+.rdbtn{display:block;margin:26px 0 6px;padding:11px 18px;border-radius:10px;border:2px dashed var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;width:100%;transition:.2s}
+.rdbtn:hover{border-color:#16a34a}.rdbtn.on{border:2px solid #16a34a;background:var(--tip);color:#16a34a;font-weight:600}
+#up{position:fixed;right:18px;bottom:18px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:.25s;transform:translateY(10px)}
+#up.on{opacity:1;pointer-events:auto;transform:none}
+article>*{animation:fin .4s both}@keyframes fin{from{opacity:0;transform:translateY(6px)}}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:99}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="rp"></div><button id="up" title="Lên đầu trang">↑</button>
+<header>
+  <button id="menu" aria-label="Mục lục">☰</button>
+  <a class="logo" href="#/">AI <b>Wiki</b></a>
+  <input id="q" type="search" placeholder="Tìm bài viết... (nhấn / để tìm)">
+  <a class="top" href="index.html">← Lộ trình &amp; quản lý</a><button class="tg" id="theme" title="Đổi giao diện sáng/tối">🌓</button>
+</header>
+<div class="layout">
+  <nav id="side"></nav>
+  <main><div id="page"></div></main>
+  <aside id="toc"></aside>
+</div>
+<script src="wiki/data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer onerror="void 0"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer onerror="void 0"></script>
+<script>
+const W=window.WIKI,$=s=>document.querySelector(s);
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const slug=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase().replace(/<[^>]+>/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+
+/* ---------- tô màu code ---------- */
+const KW=new Set("def return if elif else for while in not and or is import from as with try except finally class lambda pass break continue True False None raise assert yield global print".split(" "));
+function hl(code,lang){
+  if(lang==="python"||lang==="python-error"){
+    return esc(code).replace(/(#[^\n]*)|("""[\s\S]*?"""|f?"(?:\\.|[^"\\\n])*"|f?'(?:\\.|[^'\\\n])*')|\b(\d+\.?\d*)\b|\b([A-Za-z_]\w*)\b(?=\()|\b([A-Za-z_]\w*)\b/g,
+      (m,c,s,n,f,w)=>c?`<span class="tc">${c}</span>`:s?`<span class="ts">${s}</span>`:n?`<span class="tn">${n}</span>`:f?(KW.has(f)?`<span class="tk">${f}</span>`:`<span class="tf">${f}</span>`):(KW.has(w)?`<span class="tk">${w}</span>`:m));
+  }
+  if(lang==="bash"){
+    return esc(code).replace(/(#[^\n]*)|("[^"\n]*"|'[^'\n]*')/g,(m,c,s)=>c?`<span class="tc">${c}</span>`:`<span class="ts">${s}</span>`);
+  }
+  return esc(code);
+}
+
+/* ---------- markdown ---------- */
+function inl(t){
+  t=esc(t);const keep=[];
+  const hold=x=>{keep.push(x);return "\u0000"+(keep.length-1)+"\u0000"};
+  t=t.replace(/`([^`]+)`/g,(m,c)=>hold(`<code>${c}</code>`));
+  t=t.replace(/\$([^$\n]+)\$/g,(m,c)=>hold(`<span class="m">\\(${c}\\)</span>`));
+  t=t.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[\s(])\*([^*\s][^*]*)\*(?=[\s).,:;]|$)/g,"$1<i>$2</i>");
+  t=t.replace(/(^|[\s(])_([^_]+)_(?=[\s).,]|$)/g,"$1<i>$2</i>");
+  t=t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,u)=>/^#/.test(u)?`<a href="${u}">${a}</a>`:`<a href="${u}" target="_blank" rel="noopener">${a}</a>`);
+  return t.replace(/\u0000(\d+)\u0000/g,(m,i)=>keep[i]);
+}
+function md2html(src,toc){
+  const L=src.split("\n");let o="",i=0;
+  while(i<L.length){
+    const l=L[i];
+    let m;
+    if((m=l.match(/^```(\S*)/))){const c=[];i++;while(i<L.length&&!/^```/.test(L[i]))c.push(L[i++]);i++;
+      const lang=m[1]||"text";
+      o+=`<pre class="${lang==="python-error"?"err":""}"><span class="lang">${lang==="python-error"?"python · gây lỗi":lang}</span><code>${hl(c.join("\n"),lang)}</code></pre>`;continue}
+    if((m=l.match(/^:::spoiler\s*(.*)/))){const c=[];i++;while(i<L.length&&!/^:::\s*$/.test(L[i]))c.push(L[i++]);i++;
+      o+=`<details class="sp"><summary>${inl(m[1]||"Xem lời giải")}</summary>${md2html(c.join("\n"),null)}</details>`;continue}
+    if(/^\s*$/.test(l)){i++;continue}
+    if((m=l.match(/^(#{1,3})\s+(.*)/))){const lv=m[1].length+1,txt=m[2];const id=slug(txt);
+      let badge="";const bm=txt.match(/^(Beginner|Intermediate|Advanced)$/);
+      if(bm)badge=`<span class="lvb lv-${bm[1]}">Mức độ</span>`;
+      if(toc)toc.push({lv,txt,id});
+      o+=`<h${lv} id="${id}"><a class="anc" href="#/${PATH}?h=${id}" data-h="${id}">¶</a>${inl(txt)}${badge}</h${lv}>`;i++;continue}
+    if(/^>/.test(l)){const c=[];while(i<L.length&&/^>/.test(L[i]))c.push(L[i++].replace(/^>\s?/,""));
+      const t=c.join(" ");const k=/^\*\*(Mẹo|Ví dụ)/.test(t)?"tip":/^\*\*(Cảnh báo|Lỗi)/.test(t)?"warn":"";
+      o+=`<blockquote class="${k}"><p>${inl(t)}</p></blockquote>`;continue}
+    if(/^\$\$/.test(l)){const c=[];if(l.trim()!=="$$"&&/\$\$\s*$/.test(l)&&l.trim().length>4){c.push(l.trim().slice(2,-2));i++}else{i++;while(i<L.length&&!/^\$\$/.test(L[i]))c.push(L[i++]);i++}
+      o+=`<div class="m">\\[${esc(c.join("\n"))}\\]</div>`;continue}
+    if(/^\|/.test(l)){const r=[];while(i<L.length&&/^\|/.test(L[i]))r.push(L[i++]);
+      const cells=x=>x.replace(/^\||\|\s*$/g,"").split("|").map(s=>s.trim());
+      o+="<table>"+r.filter(x=>!/^\|[\s:|-]+\|?\s*$/.test(x)).map((x,k)=>"<tr>"+cells(x).map(c=>k?`<td>${inl(c)}</td>`:`<th>${inl(c)}</th>`).join("")+"</tr>").join("")+"</table>";continue}
+    if(/^\s*(-|\d+\.)\s/.test(l)){const ord=/^\s*\d+\./.test(l);const it=[];
+      while(i<L.length&&/^\s*(-|\d+\.)\s/.test(L[i]))it.push(L[i++].replace(/^\s*(-|\d+\.)\s/,""));
+      o+=(ord?"<ol>":"<ul>")+it.map(x=>`<li>${inl(x)}</li>`).join("")+(ord?"</ol>":"</ul>");continue}
+    const p=[];while(i<L.length&&!/^\s*$/.test(L[i])&&!/^(```|#|>|\||:::|\$\$|\s*(-|\d+\.)\s)/.test(L[i]))p.push(L[i++]);
+    o+=`<p>${inl(p.join(" "))}</p>`;
+  }
+  return o;
+}
+
+/* ---------- điều hướng ---------- */
+let PATH="index";
+
+/* ---------- Động: tiến độ đọc, đã đọc, hero, copy code, theme ---------- */
+const RK="wiki-read-v1";let READ=JSON.parse(localStorage.getItem(RK)||"{}");
+const ARTS=Object.keys(W.pages).filter(p=>/^gd\d+\//.test(p)&&!p.endsWith("/index"));
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=document.createElement("canvas");c.className="conf";c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);
+  const x=c.getContext("2d"),cl=["#2563eb","#d9480f","#7c3aed","#16a34a","#ca8a04","#0891b2"];
+  const ps=Array.from({length:100},()=>({x:innerWidth/2,y:innerHeight*.6,vx:(Math.random()-.5)*14,vy:-Math.random()*14-2,s:4+Math.random()*5,c:cl[Math.random()*6|0],r:Math.random()*6}));
+  let f=0;(function a(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.4;p.r+=.2;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});
+    if(++f<100)requestAnimationFrame(a);else c.remove()})();
+}
+function countUp(){document.querySelectorAll("[data-n]").forEach(el=>{const t=+el.dataset.n,t0=performance.now();
+  (function f(n){const k=Math.min(1,(n-t0)/900);el.textContent=Math.round(t*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)})}
+const PCOL=["#0891b2","#0d9488","#4f46e5","#2563eb","#7c3aed","#c026d3","#d9480f","#ca8a04","#16a34a","#0284c7","#be185d","#65a30d","#475569"];
+function home(){
+  const nRead=ARTS.filter(p=>READ[p]).length,first=ARTS.find(p=>!READ[p])||ARTS[0];
+  const phases=W.nav.filter(n=>/^gd\d+\/index$/.test(n.path));
+  const cards=phases.map(n=>{const g=n.path.split("/")[0],id=+g.slice(2),kids=(n.children||[]).filter(c=>!c.path.endsWith("/index")),r=kids.filter(c=>READ[c.path]).length;
+    return `<a href="#/${n.path}" style="--c1:${PCOL[id%13]}"><b>Giai đoạn ${id}</b>${esc(n.title.replace(/^Giai đoạn \d+:\s*/,""))}<small>${kids.length?kids.length+" bài viết"+(r?` · đã đọc ${r}`:""):"Đang biên soạn"}</small><i><u data-w="${kids.length?100*r/kids.length:0}"></u></i></a>`}).join("");
+  return `<div class="whero"><h2>AI Wiki cho IOAI &amp; IAIO 2027</h2><p>Kiến thức nền tảng đến nâng cao, soạn theo syllabus của hai kỳ thi.</p>
+   <div class="row"><div><b data-n="${ARTS.length}">0</b><span>bài viết</span></div><div><b data-n="${nRead}">0</b><span>đã đọc</span></div><div><b data-n="${phases.length}">0</b><span>giai đoạn</span></div>
+   ${first?`<a class="go" href="#/${first}">${nRead?"Đọc tiếp →":"Bắt đầu đọc →"}</a>`:""}</div></div><div class="cards">${cards}</div>`;
+}
+function enhance(){
+  const art=document.querySelector("article");if(!art)return;
+  if(PATH==="index"){$("#page").insertAdjacentHTML("afterbegin",home());countUp();
+    requestAnimationFrame(()=>document.querySelectorAll(".cards u").forEach(u=>u.style.width=u.dataset.w+"%"));}
+  art.querySelectorAll("pre").forEach(pre=>{const b=document.createElement("button");b.className="cp";b.textContent="Sao chép";
+    b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(pre.innerText.replace(/Sao chép$|Đã chép$/,"").trim());b.textContent="Đã chép ✓";setTimeout(()=>b.textContent="Sao chép",1400)};pre.appendChild(b)});
+  if(ARTS.includes(PATH)){const b=document.createElement("button");b.className="rdbtn"+(READ[PATH]?" on":"");b.textContent=READ[PATH]?"✓ Đã đọc xong bài này":"Đánh dấu đã đọc";
+    b.onclick=()=>{if(READ[PATH])delete READ[PATH];else{READ[PATH]=1;confetti()}localStorage.setItem(RK,JSON.stringify(READ));
+      b.className="rdbtn"+(READ[PATH]?" on":"");b.textContent=READ[PATH]?"✓ Đã đọc xong bài này":"Đánh dấu đã đọc";side()};
+    art.appendChild(b)}
+}
+function rp(){const h=document.documentElement,max=h.scrollHeight-innerHeight;$("#rp").style.width=(max>0?100*scrollY/max:0)+"%";$("#up").classList.toggle("on",scrollY>600)}
+addEventListener("scroll",rp,{passive:true});$("#up").onclick=()=>scrollTo({top:0,behavior:"smooth"});
+(function(){const t=localStorage.getItem("wiki-theme")||localStorage.getItem("roadmap-theme");if(t)document.documentElement.dataset.theme=t;
+  $("#theme").onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"),n=cur==="dark"?"light":"dark";
+    document.documentElement.dataset.theme=n;localStorage.setItem("wiki-theme",n);localStorage.setItem("roadmap-theme",n)}})();
+
+const flat=[];(function w(n){n.forEach(x=>{flat.push(x);if(x.children)w(x.children)})})(W.nav);
+function side(){
+  const group=n=>{
+    const open=PATH===n.path||(n.children||[]).some(c=>c.path===PATH);
+    return `<div class="grp"><a class="head ${PATH===n.path?"on":""}" href="#/${n.path}">${n.title}</a>`+
+      (n.children&&n.children.length?`<div class="kids" ${open?"":"hidden"}>${n.children.map(c=>`<a class="${PATH===c.path?"on":""}${READ[c.path]?" rd":""}" href="#/${c.path}">${c.title}</a>`).join("")}</div>`:"")+"</div>"};
+  $("#side").innerHTML=W.nav.map(group).join("");
+}
+function crumbs(pg){
+  const parts=[`<a href="#/">Trang chủ</a>`];
+  const m=PATH.match(/^(gd\d+)\//);
+  if(m&&!/\/index$/.test(PATH)){const g=W.nav.find(n=>n.path===m[1]+"/index");if(g)parts.push(`<a href="#/${g.path}">${g.title}</a>`)}
+  return parts.join(" › ");
+}
+function page(){
+  const h=location.hash.replace(/^#\/?/,"");
+  const [p0,qs]=h.split("?");
+  if(p0==="search"){return search(new URLSearchParams(qs||"").get("q")||"")}
+  PATH=p0||"index";
+  let pg=W.pages[PATH];
+  if(!pg){PATH="index";pg=W.pages.index;if(p0)return $("#page").innerHTML=`<h1 class="title">Không tìm thấy trang</h1><p>Trang <code>${esc(p0)}</code> không tồn tại. <a href="#/">Về trang chủ</a>.</p>`}
+  const toc=[];const body=md2html(pg.md,toc);
+  const credit=(pg.author||pg.reviewer)?`<div class="credit">${pg.author?`<div>Người viết: <b>${esc(pg.author)}</b></div>`:""}${pg.reviewer?`<div>Reviewer: <b>${esc(pg.reviewer)}</b></div>`:""}</div>`:"";
+  const sync=(pg.iaio||pg.ioai)?`<div class="credit">${pg.iaio?`<div>Đối chiếu IAIO 2027: <b>${esc(pg.iaio)}</b></div>`:""}${pg.ioai?`<div>Đối chiếu IOAI 2027: <b>${esc(pg.ioai)}</b></div>`:""}</div>`:"";
+  const chips=(pg.level?`<span class="chip lv">${esc(pg.level)}</span>`:"")+(pg.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join("");
+  const idx=flat.findIndex(x=>x.path===PATH),prev=flat[idx-1],next=flat[idx+1];
+  const pn=PATH==="index"?"":`<div class="pn">${prev?`<a href="#/${prev.path}"><small>← Trước</small>${prev.title}</a>`:"<span></span>"}${next?`<a class="r" href="#/${next.path}"><small>Sau →</small>${next.title}</a>`:"<span></span>"}</div>`;
+  const gm=PATH.match(/^gd(\d+)\//);
+  const rm=gm?`<div class="rm">Thuộc <a href="index.html#phase-${gm[1]}">Giai đoạn ${gm[1]} trong roadmap</a>: xem kế hoạch buổi học, nguồn tham khảo, bài tập và tiến độ.</div>`:"";
+  $("#page").innerHTML=`<div class="crumb">${crumbs(pg)}</div>${rm}<h1 class="title">${esc(pg.title)}</h1>${chips?`<div class="chips">${chips}</div>`:""}${credit}${sync}<article>${body}</article>${pn}`;
+  $("#toc").innerHTML=toc.length?`<h5>Mục lục bài viết</h5>`+toc.filter(t=>t.lv<=4).map(t=>`<a class="l${t.lv}" href="#/${PATH}?h=${t.id}" data-h="${t.id}">${t.txt}</a>`).join(""):"";
+  document.title=pg.title+" | AI Wiki";side();$("#side").classList.remove("open");
+  const hh=new URLSearchParams(qs||"").get("h");
+  hh?setTimeout(()=>{const e=document.getElementById(hh);e&&e.scrollIntoView()},30):window.scrollTo(0,0);
+  math();spy();enhance();rp();
+}
+function math(){if(window.renderMathInElement)renderMathInElement($("#page"),{delimiters:[{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false}],throwOnError:false});else setTimeout(()=>window.renderMathInElement&&renderMathInElement($("#page"),{delimiters:[{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false}],throwOnError:false}),1500)}
+function spy(){
+  const hs=[...document.querySelectorAll("article h2,article h3,article h4")];
+  const f=()=>{let cur=null;for(const h of hs){if(h.getBoundingClientRect().top<100)cur=h.id;else break}
+    document.querySelectorAll("#toc a").forEach(a=>a.classList.toggle("on",a.dataset.h===cur))};
+  window.onscroll=f;f();
+}
+/* anchor trong trang không đổi route: bắt click để cuộn mà vẫn giữ hash đúng */
+document.addEventListener("click",e=>{
+  const a=e.target.closest("a[data-h]");if(!a)return;e.preventDefault();
+  const el=document.getElementById(a.dataset.h);if(el)el.scrollIntoView();
+  history.replaceState(null,"","#/"+PATH+"?h="+a.dataset.h);
+});
+
+/* ---------- tìm kiếm ---------- */
+function plain(md){return md.replace(/```[\s\S]*?```/g," ").replace(/[#*`>|$_\[\]()]/g," ").replace(/\s+/g," ")}
+const norm=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").toLowerCase();
+function search(q){
+  $("#toc").innerHTML="";document.title="Tìm kiếm | AI Wiki";PATH="";side();
+  const words=norm(q).split(/\s+/).filter(Boolean);
+  const res=Object.entries(W.pages).map(([p,pg])=>{
+    const t=norm(pg.title),b=norm(plain(pg.md)),tg=norm((pg.tags||[]).join(" "));
+    let sc=0;for(const w of words){if(t.includes(w))sc+=10;if(tg.includes(w))sc+=4;const n=b.split(w).length-1;sc+=Math.min(n,5)}
+    if(words.some(w=>!(t+b+tg).includes(w)))sc=0;
+    return {p,pg,sc,b:plain(pg.md)}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc);
+  const snip=r=>{const nb=norm(r.b);const k=nb.indexOf(words[0]);const s=Math.max(0,k-60);return esc(r.b.slice(s,s+160))};
+  $("#page").innerHTML=`<h1 class="title">Kết quả cho “${esc(q)}”</h1><div class="res">${res.length?res.map(r=>`<a href="#/${r.p}">${esc(r.pg.title)}<small>${snip(r)}…</small></a>`).join(""):"<p>Không tìm thấy bài nào.</p>"}</div>`;
+}
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.value.trim())location.hash="#/search?q="+encodeURIComponent(e.target.value.trim())});
+document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement.tagName!=="INPUT"){e.preventDefault();$("#q").focus()}});
+$("#menu").onclick=()=>$("#side").classList.toggle("open");
+window.addEventListener("hashchange",page);
+window.addEventListener("load",()=>{math()});
+page();
+</script>
+</body>
+</html>

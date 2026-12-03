@@ -1,0 +1,1 @@
+(window.DOCS=window.DOCS||{})[1]={"taught": "_Chưa có nội dung cho giai đoạn 1 (Thư viện dữ liệu & tiền xử lý). Sau mỗi buổi, ghi lại: đã dạy gì, học sinh vướng ở đâu, điều chỉnh cho lần sau._", "sources": "_Nguồn gợi ý nằm ở phần \"Thiết kế dạy học\". Nguồn riêng bạn chọn thì ghi thêm ở đây._", "practice": "_Chưa có bài tập._", "home": "_Chưa có lịch tự học._"};

@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roadmap AI cho IOAI & IAIO 2027</title>
+<style>
+:root{
+  --bg:#f6f7fb;--card:#fff;--ink:#1c2230;--mut:#667085;--line:#e4e7ee;
+  --ioai:#2563eb;--iaio:#d9480f;--both:#7c3aed;--ok:#16a34a;--acc:#0f172a;
+  --T:#0891b2;--P:#ca8a04;--B:#7c3aed;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0e1118;--card:#171b25;--ink:#e8ebf2;--mut:#9aa3b5;--line:#272d3b;
+  --ioai:#60a5fa;--iaio:#fb923c;--both:#a78bfa;--ok:#4ade80;--acc:#e8ebf2;
+  --T:#22d3ee;--P:#facc15;--B:#a78bfa;}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:28px 20px 10px;max-width:1100px;margin:auto}
+h1{margin:0 0 4px;font-size:26px}
+.sub{color:var(--mut);margin:0}
+.wrap{max-width:1100px;margin:auto;padding:0 20px 60px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:24px}
+.stat span{color:var(--mut);font-size:13px}
+nav.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:10px 0 18px;flex-wrap:wrap}
+nav.tabs button{background:none;border:0;padding:10px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav.tabs button.on{color:var(--ink);border-color:var(--ink);font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px;cursor:pointer;font:inherit;font-size:13px}
+.chip.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+input[type=search]{flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.overall{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 2px}
+.overall i{display:block;height:100%;background:var(--ok);width:0;transition:.3s}
+.tl{position:relative;margin-left:14px;border-left:3px solid var(--line);padding-left:22px}
+.ph{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 16px;overflow:hidden}
+.ph::before{content:"";position:absolute;left:-33px;top:22px;width:16px;height:16px;border-radius:50%;background:var(--c,var(--acc));border:3px solid var(--bg)}
+.ph>summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+.ph>summary::-webkit-details-marker{display:none}
+.ph h3{margin:0;font-size:17px}
+.ph .meta{color:var(--mut);font-size:13px}
+.ph .pct{font-weight:600;font-size:13px;align-self:center}
+.pbar{grid-column:1/3;height:6px;background:var(--line);border-radius:9px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--c,var(--ok));width:0}
+.body{padding:2px 16px 16px;border-top:1px solid var(--line)}
+.desc{color:var(--mut);margin:10px 0}
+.lesson{display:inline-block;font-size:12px;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);margin-right:6px}
+.lesson.todo{background:color-mix(in srgb,var(--mut) 16%,transparent);color:var(--mut)}
+.tp{display:flex;align-items:flex-start;gap:9px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.tp:last-child{border:0}
+.tp input{margin-top:4px;accent-color:var(--ok)}
+.tp .n{flex:1}
+.tp.done .n{text-decoration:line-through;color:var(--mut)}
+.b{font-size:11px;font-weight:600;padding:1px 7px;border-radius:5px;border:1px solid currentColor;white-space:nowrap}
+.b.ioai{color:var(--ioai)}.b.iaio{color:var(--iaio)}
+.b.T{color:var(--T)}.b.P{color:var(--P)}.b.B{color:var(--B)}
+.tp .badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.legend{font-size:13px;color:var(--mut);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h3{margin:0 0 10px;font-size:16px}
+.row{display:grid;grid-template-columns:200px 1fr 70px;gap:10px;align-items:center;margin:6px 0;font-size:13px}
+.stack{display:flex;height:16px;border-radius:5px;overflow:hidden;background:var(--line)}
+.stack i{display:block;height:100%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}.row{grid-template-columns:120px 1fr 50px}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase}
+.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.note{font-size:13px;color:var(--mut)}
+a{color:var(--ioai)}
+button.reset{margin-left:auto}
+.sub{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:0 12px 10px}
+.sub>summary{cursor:pointer;padding:10px 0;font-weight:600}
+.sub h4{margin:12px 0 4px;font-size:14px}
+.sub ul{margin:0;padding-left:18px}.sub li{margin:2px 0}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tg3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.ph3{background:color-mix(in srgb,var(--c,var(--acc)) 8%,transparent);border-radius:8px;padding:0 10px 8px}
+@media(max-width:760px){.tg,.tg3{grid-template-columns:1fr}}
+table.mt th,table.mt td{padding:5px 6px;font-size:13px}.c{text-align:center}
+input.sm{width:52px}input.md{width:120px}
+input.sm,input.md{padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+.doc{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:0 12px 12px}
+.doc>summary{cursor:pointer;padding:10px 0;font-weight:600}
+.dt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.dp{border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+.dp h4,.dp h5{margin:14px 0 4px}.dp h4{font-size:15px}.dp h5{font-size:14px}
+.dp p{margin:6px 0}.dp ul,.dp ol{margin:4px 0;padding-left:20px}
+.dp blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--line);color:var(--mut)}
+.dp pre{background:color-mix(in srgb,var(--mut) 12%,transparent);padding:8px 10px;border-radius:8px;overflow:auto;font-size:13px}
+.dp code{background:color-mix(in srgb,var(--mut) 14%,transparent);padding:1px 5px;border-radius:4px;font-size:13px}
+.dp pre code{background:none;padding:0}
+.dp table{margin:8px 0;display:block;overflow:auto}
+.dp textarea{width:100%;min-height:140px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.topbar{display:flex;gap:4px;align-items:center;padding:8px 20px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:30}
+.topbar a{padding:6px 12px;border-radius:8px;color:var(--mut);text-decoration:none;font-size:14px}
+.topbar a.brand{font-weight:700;color:var(--ink);margin-right:10px}
+.topbar a.on{background:var(--ink);color:var(--bg)}.topbar a:not(.on):not(.brand):hover{background:var(--line)}
+a.wl{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--ioai);text-decoration:none;white-space:nowrap;margin-left:6px}
+a.wl:hover{background:var(--ioai);color:#fff}
+
+/* ===== Động: bản đồ, hiệu ứng, chủ đề ===== */
+[data-theme=dark]{--bg:#0e1118;--card:#171b25;--ink:#e8ebf2;--mut:#9aa3b5;--line:#272d3b;--ioai:#60a5fa;--iaio:#fb923c;--both:#a78bfa;--ok:#4ade80;--acc:#e8ebf2;--T:#22d3ee;--P:#facc15;--B:#a78bfa}
+[data-theme=light]{--bg:#f6f7fb;--card:#fff;--ink:#1c2230;--mut:#667085;--line:#e4e7ee;--ioai:#2563eb;--iaio:#d9480f;--both:#7c3aed;--ok:#16a34a;--acc:#0f172a;--T:#0891b2;--P:#ca8a04;--B:#7c3aed}
+.topbar .sp{flex:1}.topbar button{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink);font:inherit;font-size:14px}
+.hero{border-radius:16px;padding:22px 24px;margin:6px 0 18px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(120deg,#0f172a,#1d4ed8,#7c3aed,#d9480f);background-size:300% 300%;animation:grad 14s ease infinite}
+.hero h2{margin:0 0 4px;font-size:22px}.hero p{margin:0;opacity:.9}
+.hero .cd{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.hero .cd div{background:rgba(255,255,255,.16);backdrop-filter:blur(4px);border-radius:10px;padding:8px 14px;min-width:84px;text-align:center}
+.hero .cd b{display:block;font-size:22px}.hero .cd span{font-size:12px;opacity:.85}
+@keyframes grad{50%{background-position:100% 50%}}
+.mapbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 10px 4px;position:relative}
+.mapbox svg{width:100%;height:auto;display:block}
+.mpath{fill:none;stroke:var(--line);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.mprog{stroke-dasharray:1;stroke-dashoffset:var(--off,1);animation:draw 1.6s ease-out both;fill:none;stroke:var(--ok);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.mn{cursor:pointer;opacity:0;animation:pop .5s cubic-bezier(.3,1.6,.5,1) forwards;transform-box:fill-box;transform-origin:center}
+.mn .disc{fill:var(--card);stroke:var(--line);stroke-width:6}
+.mn .ring{fill:none;stroke-width:6;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;transform-box:fill-box;transition:stroke-dashoffset .8s}
+.mn text.id{font-weight:700;font-size:22px;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.mn text.lb{font-size:12.5px;fill:var(--mut);text-anchor:middle;pointer-events:none}
+.mn:hover .disc{stroke:var(--c);filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.mn:hover{transform:scale(1.12);transition:transform .2s}
+.mn.cur .pulse{fill:none;stroke:var(--c);stroke-width:3;animation:pulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.mn.full .disc{fill:var(--c)}.mn.full text.id{fill:#fff}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+@keyframes pulse{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.7)}}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 11px;border-radius:9px;font-size:13px;max-width:260px;opacity:0;transition:opacity .15s;z-index:5;line-height:1.35}
+.maplg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);padding:4px 10px 10px}
+.stat b{transition:transform .3s}.stat:hover{transform:translateY(-3px);transition:transform .2s}
+.pbar i,.overall i{transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.ph{animation:fin .4s both}@keyframes fin{from{opacity:0;transform:translateY(8px)}}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:99}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.mn{opacity:1}}
+</style>
+</head>
+<body>
+<div class="topbar"><a class="brand" href="index.html">Roadmap AI</a><a class="on" href="index.html">Lộ trình &amp; quản lý</a><a href="wiki.html">AI Wiki (bài viết kiến thức)</a><span class="sp"></span><button id="theme" title="Đổi giao diện sáng/tối">🌓</button></div>
+<header>
+  <h1>Roadmap AI cho IOAI &amp; IAIO 2027</h1>
+  <p class="sub">Lộ trình từ nền tảng đến thi đấu, ánh xạ theo syllabus chính thức của hai cuộc thi và các bài đã có trong repo.</p>
+</header>
+<div class="wrap">
+  <div class="stats" id="stats"></div>
+  <div><div class="note">Tiến độ tổng thể của bạn (lưu trong trình duyệt)</div><div class="overall"><i id="ov"></i></div><div class="note" id="ovt"></div></div>
+  <nav class="tabs" id="tabs">
+    <button data-t="map" class="on">🗺️ Bản đồ</button>
+    <button data-t="road">Lộ trình</button>
+    <button data-t="cmp">So sánh IOAI vs IAIO</button>
+    <button data-t="mng">Quản lý biên soạn</button>
+    <button data-t="all">Tra cứu chủ đề</button>
+    <button data-t="about">Nguồn &amp; ghi chú</button>
+  </nav>
+  <section id="map"></section>
+  <section id="road" hidden></section>
+  <section id="cmp" hidden></section>
+  <section id="mng" hidden></section>
+  <section id="all" hidden></section>
+  <section id="about" hidden></section>
+</div>
+
+<script src="wiki/data.js"></script>
+<script src="docs/p0.js"></script>
+<script src="docs/p1.js"></script>
+<script src="docs/p2.js"></script>
+<script src="docs/p3.js"></script>
+<script src="docs/p4.js"></script>
+<script src="docs/p5.js"></script>
+<script src="docs/p6.js"></script>
+<script src="docs/p7.js"></script>
+<script src="docs/p8.js"></script>
+<script src="docs/p9.js"></script>
+<script src="docs/p10.js"></script>
+<script src="docs/p11.js"></script>
+<script src="docs/p12.js"></script>
+<script>
+/* ---------- DỮ LIỆU ----------
+ Mỗi chủ đề: [tên, IOAI (T=Theory,P=Practice,B=Both,''=không có), IAIO (ID đơn vị trong syllabus, ''=không có)] */
+const PH=[
+{id:0,t:"Nền tảng lập trình, công cụ & tổng quan AI",w:"Tuần 1–2",c:"#0891b2",lesson:["00. Python basics + buổi 1–3 (notebook trong 00.Python_basics/buoi)","Đã soạn, chưa dạy thử"],
+ d:"3 buổi: 2 buổi Python (nối tiếp bài đã có, thêm hàm, list/dict, chuỗi, file) và 1 buổi công cụ + tổng quan AI (IAIO #1–25). Tài liệu đầy đủ ở mục Doc bên dưới.",
+ tp:[["Python cơ bản (vòng lặp, hàm, cấu trúc dữ liệu)","P",""],["Jupyter Notebook / JupyterLab","P",""],["Lệnh Linux: ls, cd, rm, mkdir, chmod, sudo, ps, grep, htop, nvidia-smi","P",""],["Git: add, commit, push, reset, diff, status, restore","P",""],["Làm việc trên server từ xa (SSH)","P",""],
+  ["Tổng quan AI: bài toán, ứng dụng gần đây, tăng trưởng và tác động, triết học, lịch sử","","1,22,24-25"],["Định nghĩa tác tử và ví dụ","","2"],["Hành vi thông minh: Turing test và hạn chế, đa phương thức, mô phỏng, suy luận hợp lý/không hợp lý","","3-7"],["Phân loại môi trường: quan sát đầy đủ/một phần, đơn/đa tác tử, xác định/ngẫu nhiên, tĩnh/động, rời rạc/liên tục (kèm bài tập nhận diện)","","8-13,23"],["Bản chất tác tử: tự chủ, phản xạ/mục tiêu/tiện ích, quyết định khi thiếu thông tin, vai trò của cảm nhận và tương tác, học, embodied, cảm biến–động lực học–cơ cấu chấp hành","","14-21"]]},
+{id:1,t:"Thư viện dữ liệu & tiền xử lý (bảng, văn bản, âm thanh, ảnh)",w:"Tuần 3–6",c:"#0d9488",lesson:["01. Libraries for AI · 02. Libraries for AI (2)","Đã có (NumPy, Pandas, Matplotlib)"],
+ d:"NumPy, Pandas, trực quan hóa, rồi toàn bộ quy trình chuẩn bị dữ liệu mà IOAI gọi là Data Processing. Phần văn bản/âm thanh/ảnh cần soạn thêm.",
+ tp:[["NumPy & thao tác tensor (mảng nhiều chiều)","P",""],["Pandas xử lý dữ liệu bảng","P",""],["Matplotlib, Seaborn","P",""],
+  ["Làm sạch dữ liệu thật: dữ liệu có sẵn và sạch hay không, kiểm tra dữ liệu bẩn, tránh rò rỉ (leakage) khi học thống kê tiền xử lý","P","126-128,133,195-196"],
+  ["Xử lý giá trị thiếu: mean/median/forward-fill, cờ báo thiếu (impute hay flag)","P","129-130"],
+  ["Mã hóa biến phân loại (one-hot) và dữ liệu số thực","P","131"],["Chuẩn hóa (normalization) và standardization","P","132"],
+  ["Chia train/validation/test, stratification","P","140"],
+  ["Tăng cường dữ liệu cơ bản: lật, cắt, thêm nhiễu","P",""],
+  ["Chuẩn hóa văn bản: chữ thường, bỏ ký tự thừa, tách câu","P",""],
+  ["Tokenization (từ, subword) cho văn bản và âm thanh","P",""],
+  ["Xây từ vựng (vocabulary) cho văn bản và âm thanh, ánh xạ token sang ID, token ngoài từ vựng (OOV, &lt;unk&gt;)","P",""],
+  ["Đệm chuỗi độ dài thay đổi (padding) và padding mask để tạo batch","P",""],
+  ["Chia ảnh thành patch (patching) cho ảnh","P",""],
+  ["Bag-of-Words và vector đếm từ","P","303"],
+  ["TF-IDF: TF, IDF, vector hóa văn bản","P","297-298"],
+  ["Feature engineering cho dữ liệu nhiều chiều, phân loại, chuỗi thời gian, độ dài không đều: sliding window, pooling, trung bình/độ lệch chuẩn, one-hot, PCA, embedding","P","136"],
+  ["Mở rộng đặc trưng bằng hàm cơ sở (ví dụ x²)","","137"],
+  ["Xử lý chuỗi thời gian và dữ liệu độ dài không đều (video, audio, time-series)","P",""]]},
+{id:2,t:"Toán nền: xác suất, đại số tuyến tính, giải tích",w:"Tuần 4–8 (song song)",c:"#4f46e5",lesson:["Chưa có bài","Cần soạn"],
+ d:"IOAI không ghi toán trong syllabus nhưng cần để hiểu Theory. Với IAIO, phần xác suất/Bayes/Markov là nội dung có thể gặp, nhưng vòng lý thuyết chỉ ra đề theo các webinar, nên cần đối chiếu lịch webinar.",
+ tp:[["Vector, ma trận, tích vô hướng, đạo hàm riêng, gradient","",""],["Xác suất: biến ngẫu nhiên, phân phối, tiên đề","","76-77"],["Suy luận xác suất và quy tắc Bayes (chứng minh, ví dụ nhiều bước)","","73-75,78-79"],["Độc lập và độc lập có điều kiện","","80-81"],["Chuỗi Markov, mô hình Markov","","82"],["Tiện ích và ra quyết định","","83"]]},
+{id:3,t:"Học máy cổ điển",w:"Tuần 6–13",c:"#2563eb",lesson:["03. Giới thiệu về học máy","Đã có (bài 1)"],
+ d:"Trọng tâm chung của hai kỳ thi. Học theo cặp: lý thuyết ngắn + chạy scikit-learn trên dữ liệu thật.",
+ tp:[["Scikit-learn: API fit/predict, pipeline","P",""],
+  ["Các dạng bài toán ML: phân loại, hồi quy, phân cụm, giảm chiều","","84-87,95-96,102"],
+  ["Hồi quy tuyến tính","B","88"],["Hồi quy logistic","B","89"],["Điều chuẩn L1 & L2 (công thức)","B","125"],["K-NN (phân loại và hồi quy)","B","91"],["Cây quyết định","B","90"],["SVM và kernel","B","93"],
+  ["Ensemble: Bagging, Random Forest, Gradient Boosting","P","169,171-172"],["Kết hợp mô hình: bỏ phiếu có trọng số, gated ensemble","","170,173"],
+  ["K-Means","B","97"],["DBSCAN","P","98"],["Phân cụm phân cấp, spectral","P",""],["PCA","B","103"],["t-SNE, UMAP","P","104-105"],
+  ["Độ đo phân loại: accuracy, precision, recall, F1","B","146"],["Độ đo hồi quy: MSE, MAE, R²","B","145,149"],["Ma trận nhầm lẫn, ROC/AUC","B","147-148"],
+  ["Underfitting, overfitting, bias–variance","T","122-123"],["Lời nguyền số chiều","","124"],
+  ["Cross-validation, grid/random search","P","150-151"],["Tinh chỉnh siêu tham số bằng validation set","P","142"],["Thiết kế thực nghiệm: ước lượng trên tập giữ lại, thiên lệch (thuật toán, tìm kiếm), hiểu mô hình đang làm gì","","139,141,143-144"],
+  ["Học có giám sát dựa trên thống kê (trực giác, không cần toán tối ưu), ước lượng tham số, bài toán tối ưu và hàm mục tiêu","","116-120"],["Biểu diễn và không gian giả thuyết, độ phức tạp","","134-135"],
+  ["Gaussian mixture, EM","","99-100"],["Naive Bayes và quan hệ với mô hình tuyến tính","","165"],["Học Bayes: prior/posterior, mô hình sinh, mạng Bayes","","164,166-168"],["Gaussian processes","","94"],["Self-organizing maps, học bán giám sát","","101,106"],
+  ["Giải thích mô hình: LIME, Shapley, mô hình dễ diễn giải","","179-181"],["Hệ gợi ý (recommender)","","182"],["Phân tích đồ thị","","174"],
+  ["No free lunch, nguồn sai số, tính bất khả quyết trong ML","","113-115"],["Lý thuyết học: VC, cận tổng quát hóa","","175-178"],
+  ["Ứng dụng ML: y tế, kinh tế, giáo dục, thị giác, ngôn ngữ, robot, trò chơi, khai phá dữ liệu","","184-192"],["Phân loại văn bản bằng BoW/TF-IDF + Naive Bayes / logistic (cần #165, #89, #298)","P","302-303"]]},
+{id:4,t:"Mạng nơ-ron & tối ưu hóa",w:"Tuần 13–17",c:"#7c3aed",lesson:["04. ANN và CNN · 05. Gradient và Gradient Descent","Đã có"],
+ d:"Từ perceptron đến backprop và các thủ thuật huấn luyện. Bài 05 trong repo đã phủ gradient descent và các mô hình IAIO.",
+ tp:[["Perceptron","B",""],["Mạng nơ-ron cơ bản và quá trình huấn luyện","B","152-153"],["Học sâu: tổng quan","","155"],["MLP và mạng truyền thẳng sâu","B","92,156"],["Gradient descent","B","121"],["Backpropagation","B","153"],["Hàm kích hoạt: ReLU, Sigmoid, Tanh","B",""],["Hàm mất mát: MSE, MAE, Cross Entropy","B","120"],["SGD, mini-batch","B",""],["Adam, AdamW, momentum","P",""],["Learning rate, hội tụ","P",""],["Dropout, early stopping, weight decay","P",""],["Khởi tạo trọng số, Batch Norm","P",""],["PyTorch cơ bản, huấn luyện CPU/GPU","P",""],["Phần cứng cho ML (CPU, GPU)","","183"],["Neural tangent kernel (hiểu huấn luyện mạng)","","157"],["Lớp tích chập và CNN cơ bản","B","158"]]},
+{id:5,t:"Embedding, mô hình ngôn ngữ & Attention/Transformer",w:"Tuần 17–22",c:"#9333ea",lesson:["Chưa có bài","Cần soạn"],
+ d:"Từ n-gram đến embedding học được, rồi Attention và Transformer. Làm đúng thứ tự này thì NLP ở giai đoạn 7 rất dễ.",
+ tp:[["Mô hình ngôn ngữ (language modeling): ý tưởng, từ n-gram đến mạng nơ-ron","B",""],["Phương pháp dựa trên ngữ liệu (corpus-based) và mô hình n-gram","","292-293"],["Smoothing và backoff cho n-gram","","294"],["Embedding học được: embedding layer, tra vector theo ID token","B","138"],["Word2vec, GloVe (ví dụ về word embedding)","B",""],["Embedding cho ảnh và âm thanh","B",""],["Pooling (max, average)","B",""],["Cơ chế Attention","B",""],["Transformer (lý thuyết cho văn bản và ảnh; ViT là ví dụ cho ảnh)","B","306"],["Autoencoder","P","159"],["Mạng nơ-ron hồi tiếp (RNN)","","160,304-305"],["Biểu diễn học được và chuyển giao tri thức","","162"],["Fine-tuning đầy đủ và PEFT (LoRA…)","P",""],["Trực quan hóa biểu diễn đã học","","163"],["Giới thiệu mô hình sinh (LLM)","","154"]]},
+{id:6,t:"Thị giác máy tính",w:"Tuần 22–26",c:"#db2777",lesson:["04. ANN và CNN (phần CNN)","Một phần"],
+ d:"CNN đã có; cần bổ sung detection, segmentation và các mô hình sinh.",
+ tp:[["Phân loại ảnh","P",""],["Encoder thị giác tiền huấn luyện: ResNet","P",""],["Phát hiện đối tượng: YOLO, SSD, DETR","P","336"],["Phân đoạn ảnh: U-Net","P","336"],["Tăng cường ảnh","P",""],["GAN: sinh ảnh và huấn luyện đối kháng","P","161"],["Học tự giám sát cho ảnh","P",""],["Vision-text: CLIP, embedding đa phương thức ảnh–văn bản","P","307"],["Mô hình khuếch tán (Diffusion)","P","338"],["Thu nhận, biểu diễn và xử lý ảnh, biểu diễn hình dạng","","334-336"],["Phân tích chuyển động","","337"],["Tính mô-đun và các cách tiếp cận nhận dạng mẫu (thống kê, deep learning, độ đo chất lượng)","","342-346"]]},
+{id:7,t:"Xử lý ngôn ngữ & âm thanh",w:"Tuần 26–30",c:"#ea580c",lesson:["Chưa có bài","Cần soạn"],
+ d:"IOAI nghiêng về dùng mô hình tiền huấn luyện; IAIO có thêm NLP kinh điển (parsing, ngữ nghĩa, truy xuất).",
+ tp:[["Phân loại văn bản bằng mạng nơ-ron/encoder tiền huấn luyện","P","302"],["Seq2Seq và dịch máy","P","301"],["Encoder văn bản tiền huấn luyện","B",""],["Mô hình ngôn ngữ","B","308"],["Decoder văn bản (sinh có điều kiện)","P","308"],["Mô hình ngôn ngữ tiền huấn luyện mã nguồn mở và đóng (qua API)","P",""],["Audio encoder: HuBERT","P","339"],["Mô hình âm thanh: Whisper, Qwen-Audio, Voxtral","P","339"],
+  ["HMM cho gán nhãn từ loại và phân tích hình thái","","239,295"],["Truy xuất thông tin: vector space, TF/IDF, precision/recall","","296-299"],["Trích xuất thông tin","","300"],["Văn phạm tất định/ngẫu nhiên, CFG, chart parsing (CYK)","","283-285"],["PCFG và CYK có trọng số","","286"],["Biểu diễn ngữ nghĩa: logic, vai nghĩa, thời gian, belief–desire–intention","","287-291"],["Xúc giác, cảm nhận tư thế và các modality khác","","340-341"]]},
+{id:8,t:"Học tăng cường (RL)",w:"Tuần 30–33",c:"#ca8a04",lesson:["Chưa có bài","Cần soạn"],
+ d:"IOAI 2027 lần đầu thêm RL nhập môn (Sutton & Barto), IAIO có RL rộng hơn. Học MDP và Bellman trước, rồi mới đến Q-learning/DQN.",
+ tp:[["Vòng lặp tác tử – môi trường (state, action, reward, episode)","B","107,109"],["MDP: trạng thái, hành động, phần thưởng, chuyển trạng thái, return, hệ số chiết khấu","B","109"],["Chính sách, hàm giá trị V và Q, phương trình Bellman và tối ưu","B",""],["Đánh giá và cải thiện chính sách (policy evaluation/improvement)","","110"],["Value iteration, policy iteration","","110"],["Ước lượng Monte Carlo cho V và Q","",""],["Dự đoán TD và bootstrapping","",""],["Q-learning (off-policy), ε-greedy","P",""],["Xấp xỉ hàm giá trị, mục tiêu dự đoán, cập nhật semi-gradient","",""],["DQN: experience replay, target network","P","112"],["Chính sách tham số hóa và ưu điểm","",""],["REINFORCE: policy gradient Monte Carlo","P","111"],["Khám phá vs khai thác, bandit","","108,262"]]},
+{id:9,t:"Tìm kiếm, trò chơi, tối ưu & lập kế hoạch",w:"Tuần 30–35",c:"#b45309",lesson:["Chưa có bài","Cần soạn"],
+ d:"Phần chỉ có ở IAIO, rất hợp với lập trình thi đấu. Cần tự cài đặt thuật toán.",
+ tp:[["Biểu diễn không gian trạng thái, trạng thái–mục tiêu–toán tử, phân rã trạng thái","","26-28"],["Tìm kiếm trên đồ thị, dựng đồ thị động","","29-31"],["BFS, DFS, IDDFS, Uniform cost","","32-36"],["Heuristic: admissible, hill-climbing, local minima, nghiệm cục bộ vs toàn cục","","37-41"],["Greedy best-first, A*","","42-43"],["Biến thể A*","","61"],["Độ phức tạp thời gian/không gian, beam search","","44-45"],["Minimax, alpha-beta, ply cutoff, horizon effect, sách khai cuộc/tàn cuộc, thế nào là giải xong một trò chơi","","46-52"],["Cài đặt minimax và beam search","","62"],["Hiểu không gian tìm kiếm: dựng cây tìm kiếm, không gian động, bùng nổ tổ hợp, địa hình (ridge, saddle)","","53-57"],["Local search, tabu search","","58,60"],["Expectimax, chance node","","63"],["Simulated annealing, thuật toán di truyền","","64-66"],["Monte Carlo tree search","","67"],["Bài toán thỏa mãn ràng buộc (CSP)","","59"],["Lập kế hoạch: toán tử, total/partial-order, GraphPlan, PDDL","","244-247,249-250"],["Lập kế hoạch phân cấp","","248"],["Lập kế hoạch đa tác tử và dựa trên MDP","","251-252"],["Kết nối lập kế hoạch, thực thi và lập kế hoạch lại: có điều kiện, liên tục, xác suất","","253-256"]]},
+{id:10,t:"Logic & suy luận xác suất nâng cao",w:"Tuần 35–39",c:"#0369a1",lesson:["Chưa có bài","Cần soạn"],
+ d:"Phần chỉ có ở IAIO. Học logic tối thiểu (mệnh đề, vị từ) trước khi làm PDDL và suy diễn.",
+ tp:[["Biểu diễn tri thức: ký hiệu/logic, học được, đồ thị; từ câu chữ sang biểu diễn","","68-72"],["Ôn logic mệnh đề và vị từ (học tối thiểu trước khi làm PDDL)","","216"],["Resolution và chứng minh định lý","","217"],["Suy diễn tiến/lùi","","218"],["Description logic, ontology, semantic web","","219-222"],["Suy luận không đơn điệu, tranh luận, hành động và thay đổi, thời gian–không gian","","223-226"],["Prolog, Answer Set Programming","","227-228"],["Hệ chuyên gia luật, mạng ngữ nghĩa, suy luận theo mô hình/ca","","229-231"],["Biểu diễn tri thức dưới bất định","","232"],["Mạng Bayes: suy diễn chính xác, độ phức tạp, Markov blanket, d-separation","","233-235"],["Lấy mẫu Monte Carlo","","236"],["Mạng Markov, mô hình xác suất quan hệ","","237-238"],["Hidden Markov Model","","239"],["Lý thuyết quyết định: preference, utility, tối đa hóa kỳ vọng","","240-242"],["Lý thuyết trò chơi","","243,259"]]},
+{id:11,t:"Tác tử, Robot, Đạo đức & Xã hội",w:"Tuần 39–43",c:"#15803d",lesson:["Chưa có bài","Cần soạn"],
+ d:"IAIO xét yếu tố đạo đức trong bài giải (khi phù hợp) nên cần làm quen từ sớm; ở đây tổng hợp lại. Với nhánh IOAI, đạo đức và Bayes là phần mở rộng.",
+ tp:[["Kiến trúc tác tử, lý thuyết tác tử","","257-258"],["Tác tử ra quyết định (MDP, bandit)","","260-262"],["Tác tử phần mềm, trợ lý cá nhân, tác tử cộng tác, thu thập thông tin, tác tử đáng tin (nhân vật tổng hợp)","","263-266"],["Tác tử học; kiến trúc nhận thức: năng lực, biểu diễn tri thức, ứng dụng và đánh giá","","267-271"],["Hệ đa tác tử: hợp tác, đội, đấu giá/bỏ phiếu, swarm, học đa tác tử","","272-277"],["Tương tác người–tác tử: giao tiếp lời/phi lời, vấn đề thực tế; ứng dụng giao dịch, chuỗi cung ứng","","278-282"],
+  ["Robot: hệ thống, kiến trúc điều khiển, world model, bất định cảm biến","","309-313"],["Cảm biến và cơ cấu chấp hành","","314-316"],["Hệ tọa độ và phép biến đổi, không gian cấu hình, bản đồ, diễn giải dữ liệu cảm biến bất định, định vị và lập bản đồ","","317-320"],["Điều hướng, động học thuận/nghịch, lập kế hoạch đường đi và tối ưu quỹ đạo, điều khiển khớp và động lực học, điều khiển bằng thị giác","","321-325"],["Phối hợp nhiều robot; tương tác người–robot: không gian làm việc chung, đội người–robot, robot hỗ trợ xã hội, dự đoán chuyển động/mục tiêu, giao tiếp, niềm tin","","326-333"],
+  ["Xác định và đánh giá bài toán AI thực tế","","193-194"],["Thiên lệch dữ liệu / thuật toán / đánh giá","","197-199,212"],["Tác động xã hội: đạo đức, công bằng, niềm tin/giải thích được, riêng tư và quyền dùng dữ liệu, tự chủ và giám sát, bền vững","","203-209"],["Đạo đức trong ML qua ca thực tế (dữ liệu thật)","","210-211,213-215"],["Mô hình sinh đã triển khai (DALL-E, ChatGPT, Gemini)","","200-202"]]},
+{id:12,t:"Luyện đề & tổng ôn",w:"Tuần 43+",c:"#475569",lesson:["Chưa có bài","Cần soạn"],
+ d:"Làm đề các năm trước, mô phỏng thi trong thời gian giới hạn, ôn theo webinar IAIO.",
+ tp:[["Đề IOAI các năm trước (theo định dạng từng năm)","",""],["Đề IAIO 2024, 2026","",""],["Thi thử Kaggle-style trong thời gian giới hạn","",""],["Xem các webinar IAIO (vòng lý thuyết ra đề theo webinar)","",""]]}
+];
+
+/* ---------- DỮ LIỆU DẠY HỌC ----------
+ n = số buổi đề xuất (chỉnh được ở tab Quản lý); g = chuẩn đầu ra; s = nguồn [tên, url, ghi chú];
+ pre = tự học TRƯỚC buổi; cls = hoạt động TRÊN LỚP; post = tự học SAU buổi; as = đánh giá */
+const PREP=["Slide bài giảng","Notebook bản giáo viên (có lời giải)","Notebook bản học sinh (khung + test)","Phiếu hướng dẫn tự tìm hiểu cho nhóm + quiz khởi động 3 câu","Bài tập 3 tầng (cơ bản / nâng cao / thử thách)","Bộ test tự chấm (công khai + ẩn)","Dữ liệu & môi trường (Colab/requirements)","Chạy thử với 1 học sinh hoặc đồng nghiệp"];
+const TEACH={
+0:{n:3,g:["Viết được chương trình Python 30–50 dòng dùng hàm, list/dict, file","Đọc được traceback và tự sửa lỗi đơn giản","Dùng terminal, Git, Jupyter để nộp bài","Phân loại được một môi trường AI theo các trục chuẩn và mô tả bằng PEAS"],
+ s:[["Python for Everybody","https://www.py4e.com","Sách và bài tập tự chấm, hợp tự học"],["Kaggle Learn: Python","https://www.kaggle.com/learn","Chạy ngay trên trình duyệt"],["Automate the Boring Stuff","https://automatetheboringstuff.com","Ví dụ thực tế cho chuỗi, file"],["The Missing Semester (MIT)","https://missing.csail.mit.edu/","Shell, Git, môi trường phát triển"],["Pro Git","https://git-scm.com/book","Tra cứu lệnh Git"],["AIMA (Russell & Norvig)","https://aima.cs.berkeley.edu/","Tác tử, môi trường, PEAS"]],
+ pre:["Đọc 1 phần ngắn của Python for Everybody hoặc làm 1 bài Kaggle Python (30 phút)","Quiz 5 câu: đoán kết quả của 5 đoạn code ngắn"],
+ cls:["Live-coding có chủ đích để lỗi, cả lớp cùng đọc traceback","Làm theo cặp: người gõ / người nói, đổi vai mỗi 10 phút","Debug clinic: mang lỗi của mình lên bảng","Buổi cuối: phân loại 5 môi trường AI và viết tác tử phản xạ 2 ô"],
+ post:["3 bài có test tự chấm (cơ bản, nâng cao, thử thách)","Mỗi ngày 1 mini-challenge 15 phút (bài ngắn kiểu đố mẹo code)","Nộp bài bằng Git từ buổi 6"],
+ as:"Quiz đầu buổi 10%, bài tập tự chấm 60%, mini-project cuối tuần 30%"},
+1:{n:6,g:["Nạp, làm sạch, biến đổi dữ liệu bảng bằng Pandas","Biến văn bản thành số: tokenize, vocab, padding, BoW, TF-IDF","Thao tác tensor/mảng bằng NumPy, vẽ biểu đồ để kể chuyện bằng dữ liệu","Không để rò rỉ dữ liệu khi tiền xử lý"],
+ s:[["NumPy: Learn","https://numpy.org/learn/","Hướng dẫn chính thức"],["Pandas: Getting started","https://pandas.pydata.org/docs/getting_started/index.html","Chính thức"],["Seaborn tutorial","https://seaborn.pydata.org/tutorial.html","Trực quan hóa"],["Kaggle Learn: Pandas, Data Cleaning","https://www.kaggle.com/learn","Bài tập trong trình duyệt"],["Speech and Language Processing (Jurafsky & Martin)","https://web.stanford.edu/~jurafsky/slp3/","Chương về regex, tokenization, TF-IDF"],["scikit-learn User Guide","https://scikit-learn.org/stable/user_guide.html","CountVectorizer, TfidfVectorizer"]],
+ pre:["Xem 1 notebook mẫu và chạy từng ô","Quiz: chọn đoạn code đúng để xử lý giá trị thiếu"],
+ cls:["Cho dữ liệu bẩn thật (student-por.csv, 1 tập văn bản ngắn) và thi xem ai sạch hóa nhanh, đúng","Đoán trước kết quả `df.groupby` rồi mới chạy","Dựng vocabulary bằng tay trên 5 câu, sau đó so với CountVectorizer","Thảo luận: vì sao tính mean trên toàn bộ dữ liệu rồi mới chia là sai (leakage)"],
+ post:["Pipeline tiền xử lý hoàn chỉnh cho 1 bộ dữ liệu bảng và 1 bộ văn bản","Viết 1 trang \"nhật ký dữ liệu\" ghi lại mọi quyết định xử lý","Mini-challenge hằng ngày: 1 câu hỏi dữ liệu ngắn"],
+ as:"Bài pipeline 50%, nhật ký dữ liệu 20%, quiz 30%"},
+2:{n:4,g:["Tính đạo hàm riêng, gradient bằng tay và bằng code","Dùng quy tắc Bayes giải bài toán nhiều bước","Hiểu xác suất có điều kiện, độc lập, chuỗi Markov"],
+ s:[["Mathematics for Machine Learning","https://mml-book.github.io/","Sách miễn phí, chương 2, 5, 6"],["3Blue1Brown","https://www.3blue1brown.com/topics/neural-networks","Trực giác hình học"],["Think Bayes","https://allendowney.github.io/ThinkBayes2/","Bayes bằng code"],["StatQuest","https://statquest.org/","Giải thích thống kê dễ hiểu"],["Machine Learning cơ bản (tiếng Việt)","https://machinelearningcoban.com/","Bài toán nền tảng bằng tiếng Việt"]],
+ pre:["Xem 1 video trực giác (15–20 phút) rồi tóm tắt 3 dòng","Quiz khái niệm"],
+ cls:["Bài toán Bayes dùng ví dụ đời thường (xét nghiệm, thư rác)","Mô phỏng Monte Carlo bằng NumPy để kiểm chứng đáp án lý thuyết","Học sinh tự giải thích lại cho bạn bên cạnh (teach-back)"],
+ post:["Bộ bài tập tính tay có đáp án từng bước","Bài code: kiểm chứng đáp án bằng mô phỏng"],
+ as:"Quiz 30%, bài tập 50%, giải thích lại 20%"},
+3:{n:10,g:["Chạy được pipeline scikit-learn từ dữ liệu đến đánh giá","Chọn độ đo phù hợp và đọc được ma trận nhầm lẫn, ROC","Nhận biết overfitting và xử lý bằng điều chuẩn, cross-validation","Giải thích được vì sao mô hình đưa ra dự đoán"],
+ s:[["scikit-learn User Guide","https://scikit-learn.org/stable/user_guide.html","Tài liệu chính, có ví dụ"],["Kaggle Learn: Intro to ML, Intermediate ML","https://www.kaggle.com/learn","Thực hành ngay"],["Machine Learning cơ bản","https://machinelearningcoban.com/","Giải thích thuật toán bằng tiếng Việt"],["StatQuest","https://statquest.org/","Video ngắn từng thuật toán"],["Interpretable Machine Learning","https://christophm.github.io/interpretable-ml-book/","LIME, Shapley"],["MML book","https://mml-book.github.io/","Phần lý thuyết cần sâu hơn"]],
+ pre:["Xem 1 video về thuật toán của buổi (10–15 phút)","Quiz: cho dữ liệu, chọn độ đo hợp lý"],
+ cls:["Mỗi buổi một thuật toán: tự cài tay phiên bản tối giản (ví dụ K-NN trong 20 dòng) rồi so với scikit-learn","Cuộc thi nhỏ trong lớp trên 1 tập dữ liệu (leaderboard riêng)","Phân tích lỗi: xem 10 mẫu mô hình dự đoán sai và đoán nguyên nhân","Không chạy GridSearch trước khi vẽ learning curve"],
+ post:["Mini-project mỗi 2 buổi: 1 bài toán, 1 báo cáo ngắn (hình + 5 dòng kết luận)","Làm 1 bài Kaggle phù hợp","Thẻ ôn tập ngắt quãng: công thức và khái niệm chính"],
+ as:"Quiz 20%, mini-project 50%, thi nhỏ cuối giai đoạn 30%"},
+4:{n:6,g:["Tự cài đặt perceptron, MLP và backprop bằng NumPy","Dùng PyTorch huấn luyện mạng nhỏ trên CPU/GPU","Chọn optimizer, learning rate và regularization hợp lý","Đọc được loss curve và chẩn đoán lỗi huấn luyện"],
+ s:[["Dive into Deep Learning","https://d2l.ai/","Sách tương tác, có PyTorch"],["PyTorch Tutorials","https://pytorch.org/tutorials/","Chính thức"],["3Blue1Brown: Neural networks","https://www.3blue1brown.com/topics/neural-networks","Trực giác backprop"],["Machine Learning cơ bản","https://machinelearningcoban.com/","Perceptron, gradient descent"],["CS231n notes","https://cs231n.github.io/","Optimization, backprop"]],
+ pre:["Xem video backprop","Quiz: tính gradient của 1 nút bằng tay"],
+ cls:["Tính backprop tay trên đồ thị tính toán nhỏ, rồi kiểm bằng autograd","\"Phòng khám huấn luyện\": đưa loss curve hỏng (LR quá lớn, quên chuẩn hóa) cho cả lớp chẩn đoán","Thi xem ai đạt độ chính xác cao nhất với ngân sách tham số cố định"],
+ post:["Cài MLP bằng NumPy rồi chuyển sang PyTorch, so kết quả","Nhật ký thí nghiệm: ghi LR, batch size, kết quả"],
+ as:"Bài NumPy 40%, bài PyTorch 40%, nhật ký 20%"},
+5:{n:6,g:["Giải thích word embedding và tự huấn luyện một mô hình nhỏ","Hiểu attention và cài self-attention 1 đầu","Dùng pretrained Transformer và fine-tune bằng PEFT"],
+ s:[["SLP3 (Jurafsky & Martin)","https://web.stanford.edu/~jurafsky/slp3/","N-gram, embedding, Transformer"],["Hugging Face Learn","https://huggingface.co/learn","LLM course, NLP course"],["Dive into Deep Learning","https://d2l.ai/","Attention, Transformer"],["PyTorch Tutorials","https://pytorch.org/tutorials/","Chính thức"]],
+ pre:["Đọc phần tương ứng trong SLP3 hoặc d2l (20 phút)","Quiz khái niệm"],
+ cls:["Dựng mô hình n-gram trên 1 đoạn văn nhỏ rồi sinh văn bản","Hình dung ma trận attention của 1 câu ngắn, vẽ bằng tay trước","So sánh embedding tự huấn luyện với embedding có sẵn"],
+ post:["Cài self-attention bằng PyTorch","Fine-tune 1 mô hình nhỏ trên Colab"],
+ as:"Bài cài đặt 60%, báo cáo so sánh 40%"},
+6:{n:5,g:["Huấn luyện CNN phân loại ảnh và dùng mô hình tiền huấn luyện","Chạy và đọc kết quả phát hiện đối tượng, phân đoạn","Hiểu ý tưởng GAN, diffusion và CLIP ở mức dùng được"],
+ s:[["CS231n","https://cs231n.github.io/","Bài giảng và ghi chú CV"],["PyTorch Tutorials","https://pytorch.org/tutorials/","Transfer learning, detection"],["Hugging Face Learn","https://huggingface.co/learn","Computer Vision course, diffusion"],["Dive into Deep Learning","https://d2l.ai/","CV chương CNN, detection"]],
+ pre:["Xem demo 5 phút của chủ đề buổi","Quiz: đọc kết quả mô hình"],
+ cls:["Mỗi nhóm lấy 1 tập ảnh riêng và xây phân loại trong 45 phút","Phân tích những ảnh mô hình nhầm nhiều nhất","Thảo luận ngắn về thiên lệch dữ liệu ảnh"],
+ post:["Mini-project: phân loại hoặc phân đoạn trên tập ảnh của nhóm","Thử CLIP zero-shot trên ảnh tự chụp"],
+ as:"Mini-project 60%, báo cáo 40%"},
+7:{n:6,g:["Xây pipeline phân loại văn bản từ BoW đến Transformer","Dùng mô hình ngôn ngữ qua API và mã nguồn mở có kiểm soát","Chạy được Whisper và các encoder âm thanh"],
+ s:[["SLP3","https://web.stanford.edu/~jurafsky/slp3/","Giáo trình NLP chuẩn"],["Hugging Face Learn","https://huggingface.co/learn","NLP, Audio course"],["scikit-learn text feature extraction","https://scikit-learn.org/stable/user_guide.html","Baseline nhanh"],["AIMA","https://aima.cs.berkeley.edu/","Parsing, ngôn ngữ"]],
+ pre:["Đọc 1 mục SLP3","Quiz: chọn mô hình hợp với bài toán"],
+ cls:["Đua baseline: TF-IDF + logistic vs mô hình tiền huấn luyện trên cùng dữ liệu","Phân tích lỗi: câu nào mô hình hiểu sai và vì sao","Viết prompt có cấu trúc và đo kết quả"],
+ post:["Mini-project NLP kèm báo cáo so sánh","Thử 1 mô hình âm thanh trên đoạn ghi âm tiếng Việt"],
+ as:"Mini-project 60%, quiz 20%, phân tích lỗi 20%"},
+8:{n:4,g:["Mô hình hóa một bài toán thành MDP","Cài Q-learning bảng, sau đó DQN nhỏ","Cài REINFORCE và so sánh với Q-learning"],
+ s:[["Sutton & Barto (2nd ed.)","http://incompleteideas.net/book/the-book-2nd.html","Giáo trình chuẩn, đúng chương IOAI nêu"],["Gymnasium","https://gymnasium.farama.org/","Môi trường thực hành"],["Spinning Up","https://spinningup.openai.com/","Giới thiệu RL, bài viết dễ đọc"],["CS188 (UC Berkeley)","https://ai.berkeley.edu/","MDP, RL có bài tập"]],
+ pre:["Đọc đúng mục Sutton & Barto của buổi","Quiz: tính return và giá trị trạng thái bằng tay"],
+ cls:["Tự giải MDP lưới 3x3 bằng tay rồi bằng code","Thi huấn luyện tác tử trên cùng môi trường, so đường cong học","Thảo luận: khám phá hay khai thác trong tình huống đời thường?"],
+ post:["Cài Q-learning trên FrozenLake/Taxi","Cài REINFORCE trên CartPole"],
+ as:"Bài cài đặt 70%, quiz 30%"},
+9:{n:6,g:["Cài đặt BFS/DFS/UCS/A*, minimax, alpha-beta","Mô hình hóa bài toán thành không gian trạng thái và CSP","Biết khi nào dùng local search, annealing, genetic"],
+ s:[["CS188 (UC Berkeley)","https://ai.berkeley.edu/","Search, CSP, game, có project và autograder"],["AIMA","https://aima.cs.berkeley.edu/","Chương search, game, CSP, planning"],["CS50 AI","https://cs50.harvard.edu/ai/","Bài tập search, optimization"],["Planning.Wiki","https://planning.wiki/","PDDL và lập kế hoạch"]],
+ pre:["Xem hình minh họa thuật toán, tự mô phỏng 1 ví dụ trên giấy","Quiz: thứ tự mở rộng nút"],
+ cls:["Chơi trò sắp xếp 8-puzzle bằng tay, sau đó dạy máy làm","Mô phỏng thuật toán trên bảng bằng thẻ giấy","Thi: thuật toán nào mở ít nút nhất?"],
+ post:["Autograder kiểu Berkeley: nộp code, chạy test","Mini-project: AI chơi một trò hai người"],
+ as:"Bài cài đặt tự chấm 70%, mini-project 30%"},
+10:{n:5,g:["Biểu diễn bài toán bằng logic và suy diễn","Dựng mạng Bayes nhỏ và suy diễn chính xác","Hiểu HMM và dùng Viterbi cho bài toán đơn giản"],
+ s:[["AIMA","https://aima.cs.berkeley.edu/","Logic, xác suất, HMM"],["CS188 (UC Berkeley)","https://ai.berkeley.edu/","Bayes net, HMM"],["SWI-Prolog","https://www.swi-prolog.org/","Thực hành logic programming"],["Think Bayes","https://allendowney.github.io/ThinkBayes2/","Suy luận Bayes bằng code"]],
+ pre:["Quiz đoán kết quả suy diễn","Đọc ví dụ mạng Bayes"],
+ cls:["Giải đố logic (kiểu hiệp sĩ/kẻ nói dối) bằng Prolog","Dựng mạng Bayes cho chẩn đoán đơn giản và truy vấn"],
+ post:["Bộ bài tập suy diễn có đáp án từng bước","Cài Viterbi cho gán nhãn từ loại nhỏ"],
+ as:"Bài tập 60%, quiz 40%"},
+11:{n:4,g:["Phân tích một ứng dụng AI về đạo đức, thiên lệch, riêng tư","Nêu được thành phần của tác tử, robot và cách chúng phối hợp"],
+ s:[["Kaggle: Intro to AI Ethics","https://www.kaggle.com/learn/intro-to-ai-ethics","Khóa ngắn có ví dụ"],["Fairness and Machine Learning","https://fairmlbook.org/","Sách miễn phí về công bằng"],["AIMA","https://aima.cs.berkeley.edu/","Tác tử, robot, đạo đức"],["IAIO","https://iaio-official.org/","Webinar và đề"]],
+ pre:["Đọc 1 ca thực tế (ví dụ thiên lệch tuyển dụng)","Quiz: nhận diện loại thiên lệch"],
+ cls:["Tranh luận có vai: nhà phát triển, người dùng, cơ quan quản lý","Đánh giá một bài giải mô hình theo thang đạo đức"],
+ post:["Viết \"thẻ mô hình\" (model card) cho 1 mini-project cũ","Phản biện bài của bạn (peer review)"],
+ as:"Bài viết 60%, tranh luận 40%"},
+12:{n:4,g:["Hoàn thành 1 đề thi thử trong thời gian giới hạn","Quản lý thời gian, chọn bài làm trước","Rút ra kế hoạch cải thiện cá nhân"],
+ s:[["IOAI resources","https://ioai-official.org/resources/","Đề và syllabus"],["IAIO","https://iaio-official.org/","Đề và webinar"],["Kaggle Learn","https://www.kaggle.com/learn","Luyện kỹ năng thực hành"]],
+ pre:["Ôn lại sổ lỗi cá nhân","Quiz tổng hợp"],
+ cls:["Thi thử có giới hạn thời gian, sau đó chữa chéo theo nhóm","Mỗi người ghi 3 lỗi thường gặp và cách tránh"],
+ post:["Làm lại các câu sai","Thi thử kế tiếp sau 2 tuần"],
+ as:"Điểm thi thử và tiến bộ giữa các lần thi"}
+};
+const PRE_DEFAULT=["Khởi động 10–15': chạy thử 1 demo hoặc notebook mẫu, ghi lại 2 câu hỏi","Nhóm được giao: tìm hiểu 1 mục ở cột Tự tìm hiểu theo phiếu hướng dẫn, chuẩn bị tóm tắt 1 trang để trình bày 5 phút"];
+const EXTRA={
+0:{core:["Biến, kiểu dữ liệu, vòng lặp và hàm: cách đọc code từ trên xuống","Cách đọc traceback và quy trình sửa lỗi","Khái niệm tác tử, môi trường và PEAS"],exp:["Chuỗi, file, CSV","List comprehension, module, venv/pip","Lệnh terminal nâng cao","Git nhánh và trộn nhánh"]},
+1:{core:["Series/DataFrame, groupby, merge: tư duy theo cột","Leakage: vì sao thống kê tiền xử lý chỉ học từ tập train","Chuỗi văn bản → token → vocab → ID → padding → TF-IDF (công thức và ví dụ tay)"],exp:["Các kiểu xử lý dữ liệu thiếu và lựa chọn","One-hot và ordinal, chuẩn hóa vs standardization","Các loại biểu đồ Seaborn","Tăng cường ảnh, patching, tiền xử lý âm thanh"]},
+2:{core:["Gradient: ý nghĩa hình học và cách tính","Quy tắc Bayes qua bài toán xét nghiệm"],exp:["Chuỗi Markov","Phân phối thường gặp","Đạo hàm riêng nhiều biến, ma trận Jacobian cơ bản"]},
+3:{core:["Mỗi thuật toán: ý tưởng, hàm mất mát, siêu tham số chính, khi nào hỏng","Bias–variance và overfitting","Chọn độ đo, đọc ma trận nhầm lẫn và ROC"],exp:["SVM và kernel","DBSCAN, spectral, hierarchical","t-SNE, UMAP","GMM, EM","Gaussian process","LIME, Shapley"]},
+4:{core:["Gradient descent và backpropagation bằng ví dụ tay","Hàm kích hoạt và hàm mất mát: chọn thế nào","Đọc đường cong loss"],exp:["Adam, AdamW, momentum","Khởi tạo trọng số, Batch Norm","Dropout, weight decay, early stopping","Learning rate scheduler"]},
+5:{core:["Embedding: từ ID đến vector","Attention: ma trận Q, K, V","Cấu trúc khối Transformer"],exp:["Word2vec, GloVe","Mạng hồi tiếp RNN, LSTM","Autoencoder","PEFT, LoRA"]},
+6:{core:["Phép tích chập, pooling và ý nghĩa của các tầng","Transfer learning: đóng băng và tinh chỉnh"],exp:["YOLO, SSD, DETR","U-Net","GAN","Diffusion","CLIP","Học tự giám sát"]},
+7:{core:["Pipeline NLP: baseline TF-IDF trước, mô hình lớn sau","Mô hình ngôn ngữ: sinh văn bản và đo lường","Cách dùng mô hình qua API an toàn"],exp:["Seq2Seq và dịch máy","Parsing, CYK, PCFG","Truy xuất thông tin","HuBERT, Whisper, Qwen-Audio, Voxtral"]},
+8:{core:["MDP, return và phương trình Bellman","Q-learning: vì sao cập nhật như vậy","Khám phá vs khai thác"],exp:["TD và bootstrapping","DQN: replay, target network","REINFORCE","Bandit"]},
+9:{core:["Không gian trạng thái và BFS/DFS/UCS","A* và heuristic admissible","Minimax và alpha-beta"],exp:["Tabu search, simulated annealing, genetic","Monte Carlo tree search","CSP","PDDL và lập kế hoạch"]},
+10:{core:["Logic mệnh đề, suy diễn tiến/lùi","Mạng Bayes: cấu trúc, d-separation, truy vấn"],exp:["Description logic, ontology","Prolog, ASP","HMM và Viterbi","Lý thuyết trò chơi"]},
+11:{core:["Khung phân tích đạo đức: thiên lệch, công bằng, riêng tư","Thành phần của tác tử và robot"],exp:["Động học robot, định vị, lập bản đồ","Hệ đa tác tử, đấu giá, bỏ phiếu","Explainability trong thực tế","Quy định và quyền dữ liệu"]},
+12:{core:["Chiến lược làm đề: phân bổ thời gian, chọn bài, baseline trước","Cách ghi sổ lỗi"],exp:["Mỗi học sinh chọn 1 chủ đề yếu, ôn rồi dạy lại cả lớp"]}
+};
+for(const k in EXTRA)Object.assign(TEACH[k],EXTRA[k]);
+const MKEY="roadmap-mg-v1";
+let mg=JSON.parse(localStorage.getItem(MKEY)||"null")||{prep:{"0-0":1,"0-1":1,"1-0":1,"1-1":1,"3-0":1,"4-0":1},meta:{}};
+const saveMg=()=>localStorage.setItem(MKEY,JSON.stringify(mg));
+if(!mg.v2){mg.v2=1;mg.notes=mg.notes||{};["0-1","0-2","0-4","0-5","0-6"].forEach(k=>mg.prep[k]=1);if(mg.meta[0])mg.meta[0].n=3;saveMg()}
+const meta=id=>mg.meta[id]||(mg.meta[id]={n:TEACH[id].n,owner:"",due:"",note:""});
+const prepPct=id=>Math.round(100*PREP.filter((_,i)=>mg.prep[id+"-"+i]).length/PREP.length);
+function teach(p){
+  const t=TEACH[p.id];if(!t)return"";
+  const ul=a=>"<ul>"+a.map(x=>`<li>${x}</li>`).join("")+"</ul>";
+  return `<details class="sub"><summary>Thiết kế dạy học · ${meta(p.id).n} buổi · chuẩn bị ${prepPct(p.id)}%</summary>
+   <div class="tg"><div><h4>Chuẩn đầu ra</h4>${ul(t.g)}</div>
+   <div><h4>Nguồn tham khảo</h4><ul>${t.s.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a> <span class="note">${s[2]}</span></li>`).join("")}</ul></div></div>
+   <div class="tg"><div class="ph3"><h4>Giảng trên lớp (phần lõi)</h4>${ul(t.core)}</div><div class="ph3"><h4>Giao tự tìm hiểu (phần mở rộng, nhóm trình bày)</h4>${ul(t.exp)}</div></div>
+   <div class="tg3"><div class="ph3"><h4>Trước buổi (khởi động và chuẩn bị phần được giao)</h4>${ul(PRE_DEFAULT)}</div><div class="ph3"><h4>Hoạt động trên lớp</h4>${ul(t.cls)}</div><div class="ph3"><h4>Sau buổi</h4>${ul(t.post)}</div></div>
+   <p class="note"><b>Đánh giá:</b> ${t.as}</p>
+   <h4>Chuẩn bị bài giảng <span id="pp-${p.id}" class="note">${prepPct(p.id)}%</span></h4>
+   ${PREP.map((x,i)=>`<label class="tp"><input type="checkbox" data-p="${p.id}-${i}" ${mg.prep[p.id+"-"+i]?"checked":""}><span class="n">${x}</span></label>`).join("")}</details>${docBlock(p)}`;
+}
+/* ---------- DOC ---------- */
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function inl(t){
+  t=esc(t);const cs=[];
+  t=t.replace(/`([^`]+)`/g,(m,c)=>{cs.push(c);return "\u0000"+(cs.length-1)+"\u0000"});
+  t=t.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*\s][^*]*)\*/g,"<i>$1</i>");
+  t=t.replace(/(^|[\s(])_([^_]+)_(?=[\s).,]|$)/g,"$1<i>$2</i>");
+  t=t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,u)=>`<a href="${u}" target="_blank" rel="noopener">${a}</a>`);
+  return t.replace(/\u0000(\d+)\u0000/g,(m,i)=>`<code>${cs[i]}</code>`);
+}
+function md2html(src){
+  const L=(src||"").split("\n");let o="",i=0;
+  while(i<L.length){
+    let l=L[i];
+    if(/^```/.test(l)){let c=[];i++;while(i<L.length&&!/^```/.test(L[i]))c.push(L[i++]);i++;o+=`<pre><code>${esc(c.join("\n"))}</code></pre>`;continue}
+    if(/^\s*$/.test(l)){i++;continue}
+    let m=l.match(/^(#{2,4})\s+(.*)/);if(m){o+=`<h${m[1].length+2>5?5:m[1].length+2}>${inl(m[2])}</h${m[1].length+2>5?5:m[1].length+2}>`;i++;continue}
+    if(/^>/.test(l)){let c=[];while(i<L.length&&/^>/.test(L[i]))c.push(L[i++].replace(/^>\s?/,""));o+=`<blockquote>${inl(c.join(" "))}</blockquote>`;continue}
+    if(/^\|/.test(l)){let r=[];while(i<L.length&&/^\|/.test(L[i]))r.push(L[i++]);
+      const cells=x=>x.replace(/^\||\|\s*$/g,"").split("|").map(s=>s.trim());
+      o+="<table>"+r.filter(x=>!/^\|[\s:|-]+\|?\s*$/.test(x)).map((x,k)=>"<tr>"+cells(x).map(c=>k?`<td>${inl(c)}</td>`:`<th>${inl(c)}</th>`).join("")+"</tr>").join("")+"</table>";continue}
+    if(/^\s*(-|\d+\.)\s/.test(l)){const ord=/^\s*\d+\./.test(l);let it=[];
+      while(i<L.length&&/^\s*(-|\d+\.)\s/.test(L[i]))it.push(L[i++].replace(/^\s*(-|\d+\.)\s/,""));
+      o+=(ord?"<ol>":"<ul>")+it.map(x=>`<li>${inl(x.replace(/^\[ \]\s*/,"☐ ").replace(/^\[x\]\s*/i,"☑ "))}</li>`).join("")+(ord?"</ol>":"</ul>");continue}
+    let p=[];while(i<L.length&&!/^\s*$/.test(L[i])&&!/^(```|#|>|\||\s*(-|\d+\.)\s)/.test(L[i]))p.push(L[i++]);
+    o+=`<p>${inl(p.join(" "))}</p>`;
+  }
+  return o;
+}
+const DOCTABS=[["taught","Đã dạy"],["sources","Nguồn"],["practice","Bài tập"],["home","Tự học ở nhà"],["notes","Ghi chú của tôi"]];
+function docBlock(p){
+  const d=(window.DOCS||{})[p.id]||{};mg.notes=mg.notes||{};
+  const has=k=>d[k]&&!/^_Chưa có/.test(d[k].trim());
+  const panel=([k,l],j)=>`<div class="dp" data-dp="${p.id}:${k}" ${j?"hidden":""}>`+(k==="notes"
+    ?`<p class="note">Ghi chú riêng của bạn cho giai đoạn này (lưu trong trình duyệt, có trong file xuất JSON).</p><textarea data-note="${p.id}" placeholder="Hôm nay dạy gì, học sinh vướng ở đâu, lần sau cần chỉnh gì...">${esc(mg.notes[p.id]||"")}</textarea>`
+    :md2html(d[k]||"_Chưa có nội dung._"))+"</div>";
+  const filled=DOCTABS.slice(0,4).filter(([k])=>has(k)).length;
+  return `<details class="doc"><summary>Tài liệu (Doc) · ${filled}/4 mục đã có nội dung</summary>
+   <div class="dt">${DOCTABS.map(([k,l],j)=>`<button class="chip ${j?"":"on"}" data-dt="${p.id}:${k}">${l}${k!=="notes"&&has(k)?" ●":""}</button>`).join("")}</div>
+   ${DOCTABS.map(panel).join("")}
+   <p><a href="wiki.html#/gd${p.id}/index" target="_blank">Mở các bài viết của giai đoạn này trên AI Wiki ↗</a></p>
+   <p class="note">Soạn tài liệu giảng dạy trong <code>roadmap/docs/p${p.id}.md</code>, rồi chạy <code>python3 roadmap/docs/build_docs.py</code>.</p></details>`;
+}
+function mng(){
+  const rows=PH.map(p=>{const m=meta(p.id);return `<tr><td><b>${p.id}. ${p.t}</b><div class="note">${p.w}</div></td>
+   <td><input class="sm" type="number" min="1" max="20" data-m="${p.id}:n" value="${m.n}"></td>
+   <td><input class="md" data-m="${p.id}:owner" placeholder="Tên" value="${m.owner}"></td>
+   <td><input class="md" type="date" data-m="${p.id}:due" value="${m.due}"></td>
+   ${PREP.map((x,i)=>`<td class="c"><input type="checkbox" title="${x}" data-p="${p.id}-${i}" ${mg.prep[p.id+"-"+i]?"checked":""}></td>`).join("")}
+   <td class="c"><b id="mp-${p.id}">${prepPct(p.id)}%</b></td></tr>`}).join("");
+  const tot=PH.reduce((a,p)=>a+meta(p.id).n,0);
+  const dn=Object.values(mg.prep).filter(Boolean).length,all=PH.length*PREP.length;
+  $("#mng").innerHTML=`<div class="card"><h3>Tiến độ biên soạn: ${dn}/${all} hạng mục (${Math.round(100*dn/all)}%) · tổng ${tot} buổi</h3>
+   <div class="bar"><button class="chip" id="exp">Xuất JSON (sao lưu)</button><label class="chip">Nhập JSON<input type="file" id="imp" accept=".json" hidden></label><span class="note">Dữ liệu lưu trong trình duyệt này, nên xuất file để sao lưu hoặc chuyển máy.</span></div>
+   <div style="overflow:auto"><table class="mt"><tr><th>Giai đoạn</th><th>Buổi</th><th>Phụ trách</th><th>Hạn</th>${PREP.map((x,i)=>`<th class="c" title="${x}">${i+1}</th>`).join("")}<th class="c">%</th></tr>${rows}</table></div>
+   <ol class="note">${PREP.map(x=>`<li>${x}</li>`).join("")}</ol></div>
+  <div class="grid2"><div class="card"><h3>Mô hình một buổi học (120 phút): vừa giảng vừa tự tìm hiểu</h3><table>
+   <tr><th>Khi nào</th><th>Làm gì</th><th>Thời lượng</th></tr>
+   <tr><td>Trước buổi</td><td>Chạy thử demo, ghi 2 câu hỏi; mỗi nhóm chuẩn bị 1 trang tóm tắt phần mở rộng được giao</td><td>30–40 phút</td></tr>
+   <tr><td>0–10</td><td>Khởi động: 3 câu quiz ngắn, chữa ngay</td><td>10 phút</td></tr>
+   <tr><td>10–40</td><td><b>Giảng phần lõi</b> (khái niệm khó, hay hiểu sai) kèm live-coding</td><td>30 phút</td></tr>
+   <tr><td>40–70</td><td>Thực hành theo cặp trên bài lõi, giáo viên đi hỗ trợ</td><td>30 phút</td></tr>
+   <tr><td>70–95</td><td><b>Nhóm dạy lại phần mở rộng</b> (5 phút mỗi nhóm), cả lớp hỏi, giáo viên chốt và sửa chỗ sai</td><td>25 phút</td></tr>
+   <tr><td>95–115</td><td>Debug clinic và nối kiến thức với buổi sau</td><td>20 phút</td></tr>
+   <tr><td>115–120</td><td>Exit ticket: 1 điều đã hiểu, 1 điều chưa hiểu</td><td>5 phút</td></tr>
+   <tr><td>Sau buổi</td><td>Bài tập tự chấm 3 tầng, thẻ ôn tập, mini-challenge mỗi ngày 15 phút</td><td>60 phút</td></tr></table>
+   <p class="note"><b>Tỷ lệ:</b> giảng khoảng 25%, thực hành khoảng 45%, học sinh tự dạy và hỏi đáp khoảng 30%.</p>
+   <h4>Nên giảng hay giao tự học?</h4><table>
+   <tr><th>Giảng trên lớp</th><th>Giao tự tìm hiểu</th></tr>
+   <tr><td>Khái niệm là nền cho các buổi sau<br>Phần học sinh hay hiểu sai<br>Cần trực giác toán học<br>Cần xem giáo viên "nghĩ" và gỡ lỗi</td><td>Có tài liệu tốt và ví dụ chạy được<br>Biến thể hoặc mở rộng của phần lõi<br>Tra cứu cú pháp, API<br>Phần các nhóm có thể chia nhau</td></tr></table></div>
+  <div class="card"><h3>Giữ học sinh tự học ở nhà</h3><ul>
+   <li><b>Mỗi giờ tự học có sản phẩm:</b> tóm tắt 1 trang, bài có test tự chấm hoặc bài trình bày, không chỉ "xem video".</li>
+   <li><b>Giờ lớp phụ thuộc giờ nhà:</b> mỗi nhóm có phần riêng phải dạy lại, nên không chuẩn bị là cả lớp thiếu một mảnh.</li><li><b>Phiếu hướng dẫn:</b> giao kèm câu hỏi dẫn dắt và nguồn cụ thể, tránh để học sinh tự tìm trong biển tài liệu.</li>
+   <li><b>Ôn ngắt quãng:</b> câu hỏi cũ lặp lại ở buổi 3 và 7 ngày sau.</li>
+   <li><b>Nhật ký thí nghiệm:</b> ghi lại việc đã thử, giúp tư duy khoa học.</li>
+   <li><b>Phản biện đồng đẳng:</b> chấm chéo bài mini-project theo thang cho trước.</li>
+   <li><b>Giờ hỏi đáp trực tuyến</b> mỗi tuần, ưu tiên câu hỏi gửi trước.</li>
+   <li><b>Tiến độ minh bạch:</b> bảng điểm cập nhật hằng tuần để phát hiện sớm người tụt lại.</li></ul></div></div>`;
+  $("#exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({done,mg},null,1)],{type:"application/json"}));a.download="roadmap-progress.json";a.click()};
+  $("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(d.done)done=d.done;if(d.mg)mg=d.mg;save();saveMg();render()}catch(x){alert("File không hợp lệ")}})};
+}
+
+/* ---------- Liên kết với AI Wiki ---------- */
+const WP=(window.WIKI&&window.WIKI.pages)||{};
+const nrm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").toLowerCase();
+function wikiFor(name){
+  const n=nrm(name);
+  for(const [path,pg] of Object.entries(WP)){
+    if((pg.topics||[]).some(k=>n.includes(nrm(k))))return path;
+  }
+  return null;
+}
+const wl=x=>{const w=wikiFor(x.n);return w?` <a class="wl" href="wiki.html#/${w}" title="Mở bài viết trên AI Wiki">📖 Wiki</a>`:""};
+const wikiCount=id=>Object.keys(WP).filter(k=>k.startsWith("gd"+id+"/")&&!k.endsWith("/index")).length;
+function gotoHash(){
+  const m=location.hash.match(/^#phase-(\d+)/);if(!m)return;
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t==="road"));
+  ["map","road","cmp","mng","all","about"].forEach(x=>$("#"+x).hidden=x!=="road");
+  const d=document.getElementById("phase-"+m[1]);if(d){d.open=true;d.scrollIntoView()}
+}
+/* ---------- Tiện ích ---------- */
+const $=s=>document.querySelector(s);
+const SAVE="roadmap-done-v1";
+let done=JSON.parse(localStorage.getItem(SAVE)||"{}");
+let filter="all";
+PH.forEach(p=>p.tp=p.tp.map((x,i)=>({k:p.id+"-"+i,n:x[0],o:x[1],a:x[2],p:p.id})));
+const ALL=PH.flatMap(p=>p.tp);
+const cls=x=>x.o&&x.a?"both":x.o?"ioai":x.a?"iaio":"none";
+const lab={T:"Theory",P:"Practice",B:"Both"};
+const match=x=>filter==="all"||(filter==="ioai"&&x.o)||(filter==="iaio"&&x.a)||(filter==="both"&&x.o&&x.a);
+const pct=l=>l.length?Math.round(100*l.filter(x=>done[x.k]).length/l.length):0;
+const save=()=>localStorage.setItem(SAVE,JSON.stringify(done));
+
+/* ---------- Thống kê ---------- */
+function stats(){
+  const io=ALL.filter(x=>x.o).length,ia=ALL.filter(x=>x.a).length,bo=ALL.filter(x=>x.o&&x.a).length;
+  $("#stats").innerHTML=[["13","giai đoạn"],["~43 tuần","dự kiến"],[ALL.length,"chủ đề"],[io,"thuộc IOAI"],[ia,"thuộc IAIO"],[bo,"chung cả hai"]]
+   .map(a=>`<div class="stat"><b>${a[0]}</b><span>${a[1]}</span></div>`).join("");
+}
+function overall(){
+  const p=pct(ALL);$("#ov").style.width=p+"%";
+  $("#ovt").textContent=`${ALL.filter(x=>done[x.k]).length}/${ALL.length} chủ đề (${p}%)`;
+}
+
+/* ---------- Tab lộ trình ---------- */
+function road(){
+  const open=[...document.querySelectorAll("#road details[open]")].map(d=>d.dataset.id);
+  let h=`<div class="bar">
+   ${[["all","Tất cả"],["ioai","Chỉ IOAI"],["iaio","Chỉ IAIO"],["both","Chung cả hai"]].map(([k,v])=>`<button class="chip ${filter===k?"on":""}" data-f="${k}">${v}</button>`).join("")}
+   <button class="chip reset" id="reset">Xóa tiến độ</button></div>
+   <div class="legend"><span><span class="b ioai">IOAI</span> có trong syllabus IOAI</span><span><span class="b iaio">IAIO</span> kèm ID đơn vị</span>
+   <span><span class="b T">Theory</span> <span class="b P">Practice</span> <span class="b B">Both</span> mức độ theo IOAI</span></div><div class="tl">`;
+  PH.forEach(p=>{
+    const l=p.tp.filter(match); if(!l.length) return;
+    const pc=pct(l);
+    h+=`<details class="ph" id="phase-${p.id}" data-id="${p.id}" style="--c:${p.c}" ${open.includes(String(p.id))||(!open.length&&p.id<=1)?"open":""}>
+     <summary><div><h3>${p.id}. ${p.t}</h3><div class="meta">${p.w} · ${l.length} chủ đề · <a class="wl" href="wiki.html#/gd${p.id}/index">📖 Wiki: ${wikiCount(p.id)?wikiCount(p.id)+" bài viết":"đang biên soạn"}</a></div></div><div class="pct">${pc}%</div><div class="pbar"><i style="width:${pc}%"></i></div></summary>
+     <div class="body"><p class="desc">${p.d}</p><span class="lesson ${p.lesson[1].startsWith("Đã")?"":"todo"}">${p.lesson[0]} — ${p.lesson[1]}</span>
+     ${l.map(x=>`<label class="tp ${done[x.k]?"done":""}"><input type="checkbox" data-k="${x.k}" ${done[x.k]?"checked":""}><span class="n">${x.n}${wl(x)}</span>
+       <span class="badges">${x.o?`<span class="b ioai">IOAI</span><span class="b ${x.o}">${lab[x.o]}</span>`:""}${x.a?`<span class="b iaio">IAIO #${x.a}</span>`:""}</span></label>`).join("")}
+     ${teach(p)}</div></details>`;
+  });
+  $("#road").innerHTML=h+"</div>";
+}
+
+/* ---------- Tab so sánh ---------- */
+function cmp(){
+  const rows=PH.map(p=>{const o=p.tp.filter(x=>x.o&&!x.a).length,b=p.tp.filter(x=>x.o&&x.a).length,a=p.tp.filter(x=>!x.o&&x.a).length,n=p.tp.filter(x=>!x.o&&!x.a).length;return{p,o,b,a,n,t:p.tp.length}});
+  const mx=Math.max(...rows.map(r=>r.t));
+  const bars=rows.map(r=>`<div class="row"><div>${r.p.id}. ${r.p.t}</div><div class="stack" style="width:${100*r.t/mx}%">
+    <i style="width:${100*r.o/r.t}%;background:var(--ioai)"></i><i style="width:${100*r.b/r.t}%;background:var(--both)"></i><i style="width:${100*r.a/r.t}%;background:var(--iaio)"></i><i style="width:${100*r.n/r.t}%;background:var(--mut);opacity:.4"></i></div><div>${r.t}</div></div>`).join("");
+  $("#cmp").innerHTML=`
+  <div class="card"><h3>Mỗi giai đoạn nghiêng về cuộc thi nào?</h3>
+   <div class="legend"><span><span class="lg" style="background:var(--ioai)"></span>Chỉ IOAI</span><span><span class="lg" style="background:var(--both)"></span>Chung</span><span><span class="lg" style="background:var(--iaio)"></span>Chỉ IAIO</span><span><span class="lg" style="background:var(--mut);opacity:.4"></span>Kỹ năng chung/luyện thi</span></div>${bars}</div>
+  <div class="grid2">
+   <div class="card"><h3>IOAI 2027: 5 mục</h3><table>
+    <tr><th>Mục</th><th>Trọng tâm</th></tr>
+    <tr><td>1. Nền tảng & ML cổ điển</td><td>Python, scikit-learn, PyTorch, supervised/unsupervised, đánh giá, Linux/Git/SSH</td></tr>
+    <tr><td>2. Neural Networks & DL</td><td>Backprop, MLP, Attention, Transformer, tối ưu, PEFT</td></tr>
+    <tr><td>3. Computer Vision</td><td>CNN, YOLO/DETR, U-Net, GAN, CLIP, Diffusion</td></tr>
+    <tr><td>4. NLP & Audio</td><td>Mô hình tiền huấn luyện, LLM API, Whisper, HuBERT</td></tr>
+    <tr><td>5. RL nhập môn (mới 2027)</td><td>MDP, V/Q, Q-learning, DQN, REINFORCE</td></tr></table>
+    <p class="note">Nhấn mạnh <b>thực hành</b> với thư viện. Chủ đề không liệt kê thì bị loại.</p></div>
+   <div class="card"><h3>IAIO 2027: 12 chương, 346 dòng đánh số</h3><table>
+    <tr><th>Chương</th><th>ID</th></tr>
+    <tr><td>Introduction</td><td>1–25</td></tr><tr><td>Search</td><td>26–67</td></tr><tr><td>Knowledge Representation</td><td>68–83</td></tr>
+    <tr><td>Machine Learning</td><td>84–192</td></tr><tr><td>Society, Ethics</td><td>193–215</td></tr><tr><td>Logical Reasoning</td><td>216–231</td></tr>
+    <tr><td>Probabilistic Reasoning</td><td>232–243</td></tr><tr><td>Planning</td><td>244–256</td></tr><tr><td>Agents</td><td>257–282</td></tr>
+    <tr><td>NLP</td><td>283–308</td></tr><tr><td>Robotics</td><td>309–333</td></tr><tr><td>Perception & CV</td><td>334–346</td></tr></table>
+    <p class="note">Rộng hơn, thiên về <b>kiến thức AI kinh điển</b>. Vòng lý thuyết chỉ ra đề theo các webinar; vòng thực hành có thể dùng mọi chủ đề.</p></div></div>
+  <div class="card"><h3>Lịch rút gọn (tính từ 12/2026)</h3>
+   <ul><li><b>IAIO 25/02–02/03/2027:</b> còn khoảng 12 tuần. Ưu tiên giai đoạn 0–4, rồi 9–10 (tìm kiếm, logic, xác suất) và webinar. Bỏ qua tạm CV/NLP/Audio nâng cao.</li>
+   <li><b>IOAI 2027:</b> theo các nguồn tôi tìm được thì tổ chức khoảng tháng 7 tại Singapore (chưa xác nhận chính thức), còn khoảng 31 tuần. Ưu tiên giai đoạn 0–8, bỏ tạm giai đoạn 9–11.</li>
+   <li>Kế hoạch đầy đủ 43 tuần chỉ phù hợp nếu bạn nhắm tới kỳ thi sau đó.</li></ul></div>
+  <div class="card"><h3>Chiến lược ưu tiên</h3><ol>
+   <li><b>Học chung trước</b> (giai đoạn 0–5): phủ phần lớn IOAI và khối ML của IAIO (chương Machine Learning chiếm 109/346 dòng đánh số).</li>
+   <li><b>Nhánh IOAI</b>: CV, NLP/Audio, RL nhập môn, luyện PyTorch và dùng mô hình tiền huấn luyện.</li>
+   <li><b>Nhánh IAIO</b>: Search, KRR/Logic, Xác suất, Planning, Agents. Ít dùng thư viện nên cần tự cài đặt thuật toán.</li>
+   <li><b>Hai nhánh gặp nhau</b> ở RL, Bayes và đạo đức dữ liệu, nên học một lần dùng cho cả hai.</li></ol></div>`;
+}
+
+/* ---------- Tab tra cứu ---------- */
+let q="";
+function all(){
+  $("#all").innerHTML=`<div class="bar"><input type="search" id="q" placeholder="Tìm chủ đề, ví dụ: SVM, Bayes, A*..." value="${q}">
+   ${[["all","Tất cả"],["ioai","IOAI"],["iaio","IAIO"],["both","Chung"]].map(([k,v])=>`<button class="chip ${filter===k?"on":""}" data-f="${k}">${v}</button>`).join("")}</div>
+   <div class="card"><table id="tb"></table></div>`;
+  rows();
+  $("#q").oninput=e=>{q=e.target.value;rows()};
+}
+function rows(){
+  const l=ALL.filter(x=>match(x)&&x.n.toLowerCase().includes(q.toLowerCase()));
+  $("#tb").innerHTML=`<tr><th>Chủ đề</th><th>Giai đoạn</th><th>IOAI</th><th>IAIO</th></tr>`+
+   l.map(x=>`<tr><td>${x.n}</td><td>${x.p}. ${PH[x.p].t}</td><td>${x.o?`<span class="b ${x.o}">${lab[x.o]}</span>`:"–"}</td><td>${x.a?`<span class="b iaio">#${x.a}</span>`:"–"}</td></tr>`).join("")
+   +`<tr><td colspan="4" class="note">${l.length} chủ đề</td></tr>`;
+}
+
+/* ---------- Tab nguồn ---------- */
+function about(){
+  $("#about").innerHTML=`<div class="card"><h3>Nguồn dữ liệu</h3><ul>
+  <li><a href="https://ioai-official.org/wp-content/uploads/2026/11/IOAI_Syllabus.pdf">IOAI 2027 Syllabus</a> (ioai-official.org)</li>
+  <li><a href="https://iaio-official.org/wp-content/uploads/2026/11/iaio_syllabus.pdf">IAIO Syllabus</a> (bản ngày 29/10/2026, iaio-official.org)</li>
+  <li><a href="https://iaio-official.org/">Trang chính IAIO</a>: IAIO 2027 tại Việt Nam, 25/02–02/03/2027.</li></ul></div>
+  <div class="card"><h3>Ghi chú quan trọng</h3><ul>
+  <li><b>IOAI</b> (International Olympiad in AI, ioai-official.org) và <b>IAIO</b> (International AI Olympiad, iaio-official.org) là <b>hai cuộc thi khác nhau</b>, có syllabus riêng.</li>
+  <li>Cột IAIO ghi <b>ID đơn vị</b> trong syllabus gốc để đối chiếu. Một số chủ đề IOAI không có ID tương ứng vì IAIO không liệt kê riêng (ví dụ Adam, Dropout, Batch Norm).</li>
+  <li>Việc gán chủ đề vào giai đoạn, số tuần và thứ tự là <b>đề xuất của tôi</b>, không phải của ban tổ chức. Bạn có thể chỉnh trong mảng <code>PH</code> ở đầu phần script.</li>
+  <li>Vòng lý thuyết IAIO chỉ ra đề theo nội dung webinar, vì vậy hãy đối chiếu thêm với lịch webinar chính thức.</li>
+  <li>Tiến độ tick được lưu trong localStorage của trình duyệt này.</li></ul></div>`;
+}
+
+
+/* ---------- Bản đồ động ---------- */
+const DONE_AT=()=>PH.filter(p=>pct(p.tp)===100).length;
+function mapPos(){
+  const xs=[110,300,490,680,870],ys=[80,215,350],P=[];
+  PH.forEach((p,i)=>{const r=Math.floor(i/5),c=i%5;P.push([r%2?xs[4-c]:xs[c],ys[r]])});
+  return P;
+}
+function mapView(){
+  const P=mapPos();let d=`M${P[0]}`;
+  for(let i=1;i<P.length;i++){
+    const a=P[i-1],b=P[i];
+    if(a[1]===b[1])d+=` L${b}`;
+    else{const dir=a[0]>500?1:-1;d+=` C${a[0]+dir*110},${a[1]} ${b[0]+dir*110},${b[1]} ${b}`}
+  }
+  const cur=PH.findIndex(p=>pct(p.tp)<100);
+  const nodes=PH.map((p,i)=>{
+    const pc=pct(p.tp),R=34,C=2*Math.PI*R,full=pc===100;
+    const w=p.t.length>26?p.t.slice(0,25)+"…":p.t;
+    return `<g transform="translate(${P[i]})"><g class="mn ${i===cur?"cur":""} ${full?"full":""}" data-ph="${p.id}" style="--c:${p.c};animation-delay:${i*70}ms">
+      <circle class="pulse" r="${R}"/><circle class="disc" r="${R}"/>
+      <circle class="ring" r="${R}" stroke="${p.c}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc/100)}"/>
+      <text class="id" y="1">${full?"✓":p.id}</text><text class="lb" y="${R+20}">${w}</text></g></g>`}).join("");
+  const nDone=DONE_AT(),pcAll=pct(ALL);
+  const first=ALL.length-ALL.filter(x=>done[x.k]).length;
+  $("#map").innerHTML=`<div class="hero"><h2>Hành trình chinh phục IOAI &amp; IAIO 2027</h2>
+   <p>${cur<0?"Bạn đã đi hết lộ trình! 🎉":`Đang ở Giai đoạn ${PH[cur].id}: ${PH[cur].t}`}</p>
+   <div class="cd"><div><b data-n="${pcAll}">0</b><span>% hoàn thành</span></div><div><b data-n="${nDone}">0</b><span>/13 giai đoạn xong</span></div><div><b data-n="${first}">0</b><span>chủ đề còn lại</span></div><div><b id="days">–</b><span>ngày tới ${EXAM.n}</span></div></div></div>
+   <div class="mapbox"><svg viewBox="0 0 980 420" id="msvg"><path class="mpath" d="${d}"/><path class="mprog" pathLength="1" style="--off:${1-(cur<0?1:(cur+pct(PH[cur].tp)/100)/(PH.length-1))}" d="${d}"/>${nodes}</svg><div class="tip" id="tip"></div>
+   <div class="maplg"><span>⭕ vòng màu = tiến độ chủ đề</span><span>💠 vòng nhấp nháy = giai đoạn bạn đang học</span><span>🖱️ rê chuột để xem, bấm để mở giai đoạn</span></div></div>`;
+  document.querySelectorAll("#map [data-n]").forEach(el=>{const t=+el.dataset.n,t0=performance.now();
+    (function f(n){const k=Math.min(1,(n-t0)/900);el.textContent=Math.round(t*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)});
+  const dd=Math.ceil((EXAM.d-Date.now())/864e5);$("#days").textContent=dd>0?dd:"–";
+}
+const EXAM={n:"kỳ thi IAIO (dự kiến 10/01/2027, chưa xác nhận)",d:new Date("2027-01-10")};
+EXAM.n="kỳ thi (dự kiến)";
+document.addEventListener("mouseover",e=>{
+  const g=e.target.closest&&e.target.closest("#map .mn"),t=$("#tip");if(!t)return;
+  if(!g){t.style.opacity=0;return}
+  const p=PH[+g.dataset.ph],l=p.tp,n=l.filter(x=>done[x.k]).length,r=g.getBoundingClientRect(),b=$(".mapbox").getBoundingClientRect();
+  t.innerHTML=`<b>${p.id}. ${p.t}</b><br>${p.w} · ${n}/${l.length} chủ đề (${pct(l)}%)`;
+  t.style.left=Math.min(r.left-b.left,b.width-270)+"px";t.style.top=(r.top-b.top-64)+"px";t.style.opacity=1;
+});
+document.addEventListener("click",e=>{
+  const g=e.target.closest&&e.target.closest("#map .mn");if(!g)return;
+  location.hash="#phase-"+g.dataset.ph;gotoHash();
+});
+/* ---------- Pháo giấy khi hoàn thành giai đoạn ---------- */
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=document.createElement("canvas");c.className="conf";c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);
+  const x=c.getContext("2d"),cl=["#2563eb","#d9480f","#7c3aed","#16a34a","#ca8a04","#0891b2"];
+  const ps=Array.from({length:120},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-2,s:4+Math.random()*5,c:cl[Math.random()*6|0],r:Math.random()*6}));
+  let f=0;(function a(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.4;p.r+=.2;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});
+    if(++f<110)requestAnimationFrame(a);else c.remove()})();
+}
+/* ---------- Giao diện sáng/tối ---------- */
+(function(){const t=localStorage.getItem("roadmap-theme");if(t)document.documentElement.dataset.theme=t;
+  $("#theme").onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");
+    const n=cur==="dark"?"light":"dark";document.documentElement.dataset.theme=n;localStorage.setItem("roadmap-theme",n)}})();
+/* ---------- Sự kiện ---------- */
+function render(){mapView();road();cmp();mng();all();about();overall()}
+document.addEventListener("click",e=>{
+  const dt=e.target.closest("[data-dt]");
+  if(dt){const [id,k]=dt.dataset.dt.split(":"),box=dt.closest(".doc");
+    box.querySelectorAll("[data-dt]").forEach(b=>b.classList.toggle("on",b===dt));
+    box.querySelectorAll("[data-dp]").forEach(x=>x.hidden=x.dataset.dp!==id+":"+k);return}
+  const f=e.target.closest("[data-f]");if(f){filter=f.dataset.f;road();all();return}
+  if(e.target.id==="reset"&&confirm("Xóa toàn bộ tiến độ?")){done={};save();render()}
+});
+document.addEventListener("input",e=>{
+  const nid=e.target.dataset&&e.target.dataset.note;
+  if(nid!==undefined){mg.notes=mg.notes||{};mg.notes[nid]=e.target.value;saveMg();return}
+  const m=e.target.dataset&&e.target.dataset.m;if(!m)return;
+  const [id,f]=m.split(":");const o=meta(id);o[f]=f==="n"?(+e.target.value||1):e.target.value;saveMg();
+});
+document.addEventListener("change",e=>{
+  const pk=e.target.dataset&&e.target.dataset.p;
+  if(pk){mg.prep[pk]=e.target.checked?1:0;saveMg();const id=pk.split("-")[0];
+    document.querySelectorAll(`[data-p^="${id}-"]`).forEach(c=>c.checked=!!mg.prep[c.dataset.p]);
+    const el=$("#pp-"+id),mp=$("#mp-"+id);if(el)el.textContent=prepPct(id)+"%";if(mp)mp.textContent=prepPct(id)+"%";return}
+  const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+  const ph=+k.split("-")[0],was=pct(PH[ph].tp)===100;done[k]=e.target.checked;if(!done[k])delete done[k];save();road();overall();mapView();
+  if(!was&&pct(PH[ph].tp)===100)confetti();
+});
+$("#tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b===e.target));
+  ["map","road","cmp","mng","all","about"].forEach(s=>$("#"+s).hidden=s!==t)};
+stats();render();gotoHash();window.addEventListener('hashchange',gotoHash);
+</script>
+</body>
+</html>
