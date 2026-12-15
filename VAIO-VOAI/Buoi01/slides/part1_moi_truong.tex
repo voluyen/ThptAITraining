@@ -1,0 +1,103 @@
+% ======================= PHẦN 1: MÔI TRƯỜNG VÀ TRA CỨU OFFLINE =======================
+\section{Môi trường}
+
+\begin{frame}[fragile]{Môi trường làm bài: thư mục và seed}
+\begin{columns}[T]
+\column{0.42\textwidth}
+\textbf{Cấu trúc thư mục} (dùng cả ngày thi)
+\begin{minted}[fontsize=\footnotesize]{text}
+Buoi01/
+|-- data/         # KHÔNG sửa
+|   |-- financial_inclusion/
+|   `-- yield_estimation/
+|-- code/         # bài làm
+`-- submissions/  # file nộp
+    `-- fi_rf_cv0.8868.csv
+\end{minted}
+\begin{itemize}
+  \item Tên file nộp \textbf{kèm điểm CV}: chọn bản cuối nhanh
+  \item Mở sổ \textbf{nhật ký lỗi}: mỗi lỗi một dòng, ghi cách sửa
+\end{itemize}
+\column{0.54\textwidth}
+\textbf{Ô đầu tiên của mọi notebook}
+\begin{minted}{python}
+import numpy as np, pandas as pd
+from pathlib import Path
+
+SEED = 2026              # chạy lại ra đúng số cũ
+np.random.seed(SEED)
+DATA = Path("../data")
+SUB_DIR = Path("../submissions")
+SUB_DIR.mkdir(exist_ok=True)
+\end{minted}
+\begin{itemize}
+  \item Truyền \code{random\_state=SEED} cho \textbf{mọi} model và \code{KFold}
+  \item Ngày thi không có internet, không có AI: mọi thắc mắc về hàm đều tra trong \textbf{docstring} (hai slide sau)
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tra cứu offline: sáu cách hỏi Python}
+\begin{center}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{4.4cm}}
+\toprule
+Gõ & Python trả về & Dùng khi \\
+\midrule
+\code{pd.read\_} rồi \textbf{Tab} & các tên bắt đầu bằng \code{read\_} & nhớ mang máng tên hàm \\
+\code{SimpleImputer(} rồi \textbf{Shift+Tab} & chữ ký, đầu docstring & xem nhanh tham số, mặc định \\
+\code{SimpleImputer?} & \textbf{docstring đầy đủ} & đọc kỹ một tham số \\
+\code{SimpleImputer??} & mã nguồn & xem hàm làm gì bên trong \\
+\code{help(SimpleImputer)} & docstring đầy đủ & chạy cả ngoài Jupyter \\
+\code{dir(pd.DataFrame)} & mọi thuộc tính, phương thức & tìm phương thức của đối tượng \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small \code{?}, \code{??} chỉ chạy trong Jupyter/IPython. VS Code: di chuột lên tên hàm thay cho Shift+Tab.}
+\end{frame}
+
+\begin{frame}[fragile]{Đọc docstring: mọi hàm sklearn, pandas có chung một bố cục}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\textbf{Kết quả của} \code{SimpleImputer?} (rút gọn)
+\begin{minted}{text}
+Init signature:
+SimpleImputer(*, missing_values=nan,
+    strategy='mean', fill_value=None,
+    copy=True, add_indicator=False, ...)
+Docstring:
+Univariate imputer for completing missing values
+Parameters
+----------
+strategy : str or Callable, default='mean'
+    - If "median", ... Can only be used with
+      numeric data.
+    - If "most_frequent", ... Can be used with
+      strings or numeric data.
+add_indicator : bool, default=False
+    If True, a MissingIndicator transform ...
+Attributes: statistics_ ...
+See Also:   KNNImputer, IterativeImputer
+Examples:   >>> SimpleImputer(strategy='mean')
+\end{minted}
+\column{0.40\textwidth}
+\textbf{Đọc theo thứ tự}
+\begin{enumerate}
+  \item \textbf{Init signature}: tham số, mặc định
+  \item \textbf{Parameters}: giá trị được phép
+  \item \textbf{Attributes}: học được khi \code{fit}
+  \item \textbf{See Also}: hàm gần giống
+  \item \textbf{Examples}: code mẫu
+\end{enumerate}
+\textbf{Attributes là gì?} Tên có đuôi \code{\_}, chỉ có \textbf{sau} \code{fit}:
+\begin{minted}[fontsize=\footnotesize]{python}
+imp = SimpleImputer(
+        strategy="median")
+imp.statistics_    # lỗi: chưa fit
+imp.fit(X_so)      # 2 cột số
+imp.statistics_    # [3., 35.]
+\end{minted}
+{\small Trung vị từng cột, học từ train.}
+\end{columns}
+\end{frame}

@@ -1,0 +1,219 @@
+% ======================= PHẦN 6: LUYỆN TẬP TRÊN NITRO AI JUDGE =======================
+\section{Luyện tập}
+
+\begin{frame}{Đọc đề bài thuật toán: trả lời trước khi viết code}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Mô hình}
+\begin{enumerate}\small
+  \item \textbf{Trạng thái} gồm những gì? Có bao nhiêu trạng thái?
+  \item Hành động nào hợp lệ? Đâm tường, vào vật cản, vi phạm luật thì sao?
+  \item Chi phí / phần thưởng tính khi \textbf{vào} hay khi \textbf{rời} trạng thái? Trạng thái kết thúc nhận gì?
+  \item Có ngẫu nhiên không? Xác suất, $\gamma$ cho chính xác bao nhiêu?
+  \item Toạ độ, chỉ số bắt đầu từ 0 hay 1? (hàng, cột) hay (x, y)? Đánh số ô theo hàng hay theo cột?
+\end{enumerate}
+\column{0.46\textwidth}
+\textbf{Đáp án và cách chấm}
+\begin{enumerate}\small\setcounter{enumi}{5}
+  \item \code{answer} ghi dạng gì: số, chuỗi toạ độ, tên người thắng?
+  \item Một đáp án duy nhất hay chấp nhận nhiều đáp án (nhiều đường cùng tối ưu)?
+  \item Sai số chấp nhận, ngưỡng điểm từng subtask
+  \item Dữ liệu tải về là \textbf{dữ liệu chấm} hay chỉ là \textbf{ví dụ}, còn chấm trên test ẩn?
+  \item Đề chỗ nào chưa rõ? Ghi lại cách hiểu, thử cả hai cách trên ví dụ nhỏ
+\end{enumerate}
+\end{columns}
+\vspace{6pt}
+{\small File nộp vẫn theo dạng chung của Nitro: \code{subtaskID,datapointID,answer}; chuỗi có dấu phẩy phải nằm trong ngoặc kép (\code{to\_csv(index=False)} tự làm).}
+\end{frame}
+
+\begin{frame}{Năm bài luyện tập}
+\begin{center}
+\includegraphics[width=0.56\textwidth]{bac_thang_5_bai}
+\end{center}
+\vspace{-8pt}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{cl>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{5.6cm}}
+\toprule
+Bài & Tên & Cuộc thi trên Nitro & Vì sao khó hơn bài trước \\
+\midrule
+1 & Grid-Based Pathfinding & Cram School Christmas Training Special & lưới cho sẵn, chỉ cần BFS và chi phí \\
+2 & ANPC & ROAI 2025, vòng địa phương & trạng thái phải tự định nghĩa, luật an toàn phức tạp \\
+3 & Markov Maze & Algolymp PreONIA XI-XII 2026 & kết quả hành động ngẫu nhiên; đáp án là số thực và chính sách \\
+4 & Vector War & PreIAIO (Nitro) & có đối thủ; ba mức kết quả, ghi nhớ trạng thái \\
+5 & The Stochastic Rift & CEOAI 2026 Practice Round 1 & không biết $P$, $R$; chỉ có log thưa, nhiễu \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+% ----------------------- Bài 1 -----------------------
+\begin{frame}{Bài 1 · Grid-Based Pathfinding}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}\small
+  \item Bản đồ lưới $N\times M$ ($N, M \le 20$) trong \code{grid.csv}: \code{-1} là ô bị chặn, \code{0..9} là chi phí đi vào ô; đi 4 hướng
+  \item Ba dòng đầu file: $N, M$; ô xuất phát S; ô đích T
+  \item \textbf{Subtask 1} (30 điểm): số bước ít nhất từ S tới T, bỏ qua chi phí; \code{-1} nếu không có đường
+  \item \textbf{Subtask 2} (70 điểm): tổng chi phí nhỏ nhất (cộng chi phí các ô bước vào, không tính ô S) và \textbf{một} đường đạt chi phí đó, dạng \code{"(r1,c1) (r2,c2) ..."}
+  \item Lưới trong Train Data chỉ là ví dụ; chấm trên lưới ẩn
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}\small
+  \item Đọc CSV có các dòng dài khác nhau (module \code{csv})
+  \item BFS, hàng đợi \code{deque}
+  \item UCS / Dijkstra, \code{heapq}; chi phí không âm
+  \item A* và heuristic chấp nhận được khi có ô chi phí 0
+  \item Truy vết đường đi bằng \code{cha}; kiểm tra một đường đi
+  \item Trường hợp không có đường
+  \item Ghi chuỗi có dấu phẩy vào CSV
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/christmas-special-2025/2/view}}
+\end{frame}
+
+% ----------------------- Bài 2 -----------------------
+\begin{frame}{Bài 2 · ANPC: Agenția Națională de Protecție a Cercetătorilor}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề} (có bản tiếng Anh ở giữa trang)
+\begin{itemize}\small
+  \item $n$ cặp (nhà nghiên cứu, vệ sĩ riêng) ở bờ trái, cần sang bờ phải; $3 \le n \le 8$
+  \item Thuyền chở tối đa 2 người, cần ít nhất 1 người chèo; giữa sông có một đảo, \textbf{bắt buộc dừng ở đảo}
+  \item Luật: một nhà nghiên cứu \textbf{không bao giờ} được ở cùng vệ sĩ của người khác nếu vệ sĩ của mình không có mặt
+  \item \textbf{Subtask 1} (20 điểm): số lần di chuyển ít nhất với $n = 3$
+  \item \textbf{Subtask 2} (80 điểm): số lần di chuyển ít nhất với $n = 4, \dots, 8$; so với giá trị nhỏ nhất thật
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}\small
+  \item Bài toán tìm kiếm trên trạng thái trừu tượng
+  \item Biểu diễn trạng thái bằng tuple hoặc bitmask
+  \item Hàm kiểm tra trạng thái hợp lệ
+  \item BFS: số bước ít nhất
+  \item Đếm số trạng thái; đối xứng để giảm số trạng thái
+  \item Đề chưa rõ chỗ nào (``một lần di chuyển'', luật trên thuyền)? Thử từng cách hiểu với $n$ nhỏ
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/roai-2025/oaia/3/view}}
+\end{frame}
+
+% ----------------------- Bài 3 -----------------------
+\begin{frame}{Bài 3 · Markov Maze}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}\small
+  \item Mê cung $6\times6$, ô đánh số 0--35 theo hàng; robot bắt đầu ở ô 0, đích ở ô 35; \code{test\_data.csv} cho loại từng ô (thường, vật cản, xuất phát, đích)
+  \item Đi đúng hướng 0,8; lệch 90° theo chiều kim đồng hồ 0,1; ngược chiều 0,1; đâm biên hoặc vật cản thì đứng yên
+  \item Vào đích: $+1$; mọi bước khác: $-0{,}01$; $\gamma = 0{,}9$
+  \item \textbf{Subtask 1} (50 điểm): $V(s)$ cho mọi ô; chấm MSE; MSE $\le 0{,}001$: 50 điểm, MSE $> 0{,}25$: 0
+  \item \textbf{Subtask 2} (50 điểm): hành động tối ưu (0 lên, 1 phải, 2 xuống, 3 trái) cho các ô không phải vật cản, đích; accuracy $\ge 0{,}95$: 50 điểm
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}\small
+  \item MDP, xác suất chuyển có trượt
+  \item Phương trình Bellman, value iteration, điều kiện dừng
+  \item Rút chính sách bằng \code{argmax}
+  \item Số ô $\leftrightarrow$ (hàng, cột): \code{divmod}
+  \item Xoay hướng: $(a \pm 1) \bmod 4$
+  \item Phần thưởng tính lúc vào ô; trạng thái kết thúc
+  \item MSE, accuracy; đọc \code{sample\_output} để biết ô nào phải có dòng
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/algolymp/preonia-xi-xii-2026/1/view}}
+\end{frame}
+
+% ----------------------- Bài 4 -----------------------
+\begin{frame}{Bài 4 · Vector War}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}\small
+  \item Drone bắt đầu ở gốc toạ độ; Alice (người 0, đi trước) và Bob (người 1) lần lượt chọn \textbf{một} vector trong kho chung, cộng vào vị trí drone; vector đã dùng bị bỏ khỏi kho
+  \item Điểm mỗi lượt: khoảng cách Manhattan tới đích \textbf{giảm} bao nhiêu (có thể âm)
+  \item Ra ngoài biên $B$: người vừa đi \textbf{thua ngay}; đáp đúng đích: người vừa đi \textbf{thắng ngay}; hết vector: ai nhiều điểm hơn thắng, bằng nhau thì hòa
+  \item Cả hai chơi tối ưu: ưu tiên thắng ngay, rồi thắng điểm, rồi hòa
+  \item Mỗi ván in \code{PLAYER 0}, \code{PLAYER 1} hoặc \code{TIE}; chấm accuracy, điểm tỷ lệ thuận
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}\small
+  \item Cây trò chơi, minimax, negamax
+  \item Ghi nhớ trạng thái (\code{lru\_cache}), trạng thái hashable
+  \item Bitmask cho tập vector đã dùng
+  \item Kết quả nhiều mức ưu tiên
+  \item Cắt tỉa alpha-beta
+  \item Đếm số trạng thái, ước lượng thời gian chạy
+  \item Tự tính tay ván 1--2 vector để kiểm tra
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/nitro/pre-iaio-2026/2/view}}
+\end{frame}
+
+% ----------------------- Bài 5 -----------------------
+\begin{frame}{Bài 5 · The Stochastic Rift}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}\small
+  \item Một MDP: trạng thái $0..N-1$, 4 hành động, $\gamma = 0{,}99$; $P$ \textbf{không biết} và rất ngẫu nhiên, phần thưởng có nhiễu
+  \item Chỉ có \code{sector\_logs.csv}: khoảng 6\,000 dòng $(s, a, r, s')$ đã xáo trộn, thưa so với số trạng thái; cùng một $(s, a)$ có thể cho kết quả rất khác nhau
+  \item \code{env.py} có hàm \code{step()}; đề cảnh báo: tin hoàn toàn thống kê thô hoặc code mô phỏng chỉ đạt mức baseline
+  \item Ước lượng $V^*(s)$ cho các trạng thái trong \code{query\_states.csv}; chấm MSE
+  \item Điểm $= 100 \bigl(\tfrac{4000 - \text{MSE}}{4000 - 205}\bigr)^4$, tối đa khi MSE $\le 205$; chạy dưới 30 phút, 1 lõi CPU
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}\small
+  \item Phương trình Bellman tối ưu, value iteration
+  \item $\gamma = 0{,}99$: tầm nhìn khoảng $1/(1-\gamma) = 100$ bước, hội tụ chậm
+  \item Ước lượng $\hat P$, $\hat R$ bằng đếm; học dựa trên mô hình
+  \item Dữ liệu thưa: cặp ít mẫu, cặp chưa từng thấy
+  \item Phần thưởng nhiễu, giá trị ngoại lai: trung bình, trung vị
+  \item Trạng thái kết thúc (đọc \code{env.py})
+  \item Điểm mũ 4: giảm MSE ở gần ngưỡng tốt lợi hơn nhiều
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/ceoai/ceoai-2026-practice-1/1/view}}
+\end{frame}
+
+% ----------------------- Kiểm tra -----------------------
+\begin{frame}{Tự kiểm tra khi không có cổng chấm từng bước}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Ví dụ nhỏ tính tay}
+\begin{itemize}\small
+  \item Lưới $2\times2$, mê cung 1 hàng, trò chơi 1 vector, mạng Bayes 2 biến
+  \item Viết thành \code{assert}: chạy lại sau mỗi lần sửa code
+\end{itemize}
+\textbf{Hai cách tính, một đáp án}
+\begin{itemize}\small
+  \item UCS và A*: cùng chi phí
+  \item Value iteration và Q-learning: chính sách gần giống
+  \item Liệt kê và Monte Carlo: chênh nhỏ, giảm khi tăng mẫu
+  \item Minimax có và không có alpha-beta: giống hệt
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Tính chất phải đúng}
+\begin{itemize}\small
+  \item Đường đi hợp lệ, chi phí cộng lại khớp
+  \item Mỗi hàng ma trận chuyển cộng lại bằng 1
+  \item Bảng $V$ thỏa phương trình Bellman (kiểm tra vài ô)
+  \item Phân phối xác suất cộng lại bằng 1
+\end{itemize}
+\textbf{Thời gian}
+\begin{itemize}\small
+  \item Đo trên đầu vào nhỏ, tăng dần kích thước, xem thời gian tăng nhanh cỡ nào trước khi chạy đầu vào lớn nhất
+\end{itemize}
+\end{columns}
+\end{frame}

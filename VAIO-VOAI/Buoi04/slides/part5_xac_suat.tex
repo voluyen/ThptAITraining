@@ -1,0 +1,230 @@
+% ======================= PHẦN 5: SUY LUẬN XÁC SUẤT =======================
+\section{Suy luận xác suất}
+
+\begin{frame}{Xác suất có điều kiện và công thức Bayes}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\[
+P(A \mid B) = \frac{P(A, B)}{P(B)} = \frac{P(B \mid A)\, P(A)}{P(B)}
+\]
+\begin{itemize}\small
+  \item $P(A)$: \textbf{tiên nghiệm}, niềm tin trước khi có bằng chứng
+  \item $P(B \mid A)$: \textbf{khả năng} thấy bằng chứng $B$ nếu $A$ đúng
+  \item $P(A \mid B)$: \textbf{hậu nghiệm}, niềm tin sau khi thấy $B$
+  \item Mẫu số: $P(B) = \sum_a P(B \mid a)\,P(a)$ (cộng qua mọi khả năng)
+\end{itemize}
+\textbf{Mẹo}: tính tử số cho mọi khả năng rồi \textbf{chuẩn hóa} (chia cho tổng), khỏi tính $P(B)$ riêng.
+\column{0.46\textwidth}
+\textbf{Ví dụ}: hành lang 5 ô, 3 ô có cửa. Cảm biến báo ``cửa'' với xác suất 0,9 nếu có cửa, 0,2 nếu không. Robot đứng ở một ô ngẫu nhiên, cảm biến báo ``cửa''.
+\[
+P(\text{cửa} \mid \text{báo cửa}) = \frac{0{,}9 \cdot 0{,}6}{0{,}9 \cdot 0{,}6 + 0{,}2 \cdot 0{,}4}
+\]
+\[
+= \frac{0{,}54}{0{,}62} \approx 0{,}871
+\]
+{\small Cảm biến đúng 90\% nhưng niềm tin chỉ 87\%: phải tính cả khả năng báo nhầm ở ô không có cửa.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Mạng Bayes}
+\begin{columns}[T]
+\column{0.46\textwidth}
+\begin{itemize}\small
+  \item Đồ thị có hướng, không chu trình; mỗi nút là một biến ngẫu nhiên
+  \item Mỗi nút có \textbf{bảng xác suất có điều kiện} theo các nút cha
+  \item Phân phối chung $=$ tích các bảng:
+\end{itemize}
+\[
+P(M, T, U) = P(M)\,P(T \mid M)\,P(U \mid T, M)
+\]
+\begin{center}
+\begin{tikzpicture}[node distance=7mm and 2mm, every node/.style={font=\small},
+  bn/.style={draw, rounded corners, minimum width=16mm, minimum height=6mm}]
+\node[bn] (M) {Mưa (M)};
+\node[bn, below left=of M] (T) {Tưới (T)};
+\node[bn, below right=of T] (U) {Cỏ ướt (U)};
+\draw[-{Latex}] (M) -- (T);
+\draw[-{Latex}] (M) -- (U);
+\draw[-{Latex}] (T) -- (U);
+\end{tikzpicture}
+\end{center}
+\column{0.50\textwidth}
+\small
+$P(M) = 0{,}2$ \qquad
+\begin{tabular}{cc}
+\toprule
+$M$ & $P(T \mid M)$ \\
+\midrule
+đúng & 0,01 \\
+sai & 0,4 \\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+$T$ & $M$ & $P(U \mid T, M)$ \\
+\midrule
+đúng & đúng & 0,99 \\
+đúng & sai & 0,9 \\
+sai & đúng & 0,8 \\
+sai & sai & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\scriptsize Bảng chỉ ghi xác suất ``đúng''; xác suất ``sai'' $= 1 -$ giá trị trong bảng.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Suy luận bằng liệt kê}
+\begin{columns}[T]
+\column{0.54\textwidth}
+Câu hỏi: cỏ ướt, xác suất trời mưa là bao nhiêu?
+\begin{minted}{python}
+P_M = 0.2
+P_T = {True: 0.01, False: 0.4}       # P(T | M)
+P_U = {(True, True): 0.99,           # P(U | T, M)
+       (True, False): 0.9,
+       (False, True): 0.8,
+       (False, False): 0.0}
+
+def p_chung(m, t, u):
+    p = P_M if m else 1 - P_M
+    p *= P_T[m] if t else 1 - P_T[m]
+    pu = P_U[(t, m)]
+    return p * (pu if u else 1 - pu)
+
+B = (True, False)
+tu  = sum(p_chung(True, t, True) for t in B)
+mau = sum(p_chung(m, t, True) for m in B for t in B)
+tu / mau       # 0.3577
+\end{minted}
+\column{0.42\textwidth}
+\[
+P(M \mid U) = \frac{\sum_{t} P(M, t, U)}{\sum_{m, t} P(m, t, U)}
+\]
+\begin{itemize}\small
+  \item Cộng phân phối chung qua mọi biến \textbf{không được hỏi và không quan sát} (ở đây: $T$)
+  \item Kết quả: tử 0,1604; mẫu $P(U) = 0{,}4484$; $P(M \mid U) \approx 0{,}358$
+  \item \textbf{Chính xác}, nhưng số phép cộng tăng theo $2^{\text{số biến ẩn}}$
+\end{itemize}
+\textbf{Kiểm tra}: $\sum_{m,t,u} P(m, t, u) = 1$; mọi xác suất trong $[0, 1]$.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Lấy mẫu Monte Carlo}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+rng = random.Random(0)
+giu = co_mua = 0
+for _ in range(100_000):
+    m = rng.random() < P_M       # cha trước,
+    t = rng.random() < P_T[m]    # con sau
+    u = rng.random() < P_U[(t, m)]
+    if u:                        # khớp bằng chứng
+        giu += 1
+        co_mua += m
+co_mua / giu     # 0.3592 (giữ 44 607 mẫu)
+\end{minted}
+\textbf{Lấy mẫu loại bỏ} (rejection sampling): sinh mẫu đầy đủ, \textbf{bỏ} mẫu không khớp bằng chứng, đếm tỷ lệ trong số còn lại.
+\column{0.44\textwidth}
+\begin{itemize}\small
+  \item Sinh biến theo thứ tự cha trước, con sau
+  \item Sai số giảm theo $1/\sqrt{N}$: gấp 100 lần số mẫu, sai số nhỏ đi khoảng 10 lần
+  \item Ví dụ: liệt kê 0,3577, Monte Carlo 0,3592; chênh 0,0015
+  \item Bằng chứng hiếm (ví dụ $P(\text{bằng chứng}) = 0{,}001$): gần như mọi mẫu bị bỏ $\Rightarrow$ cần rất nhiều mẫu
+\end{itemize}
+{\small \textbf{Likelihood weighting}: cố định biến bằng chứng, nhân trọng số mẫu với xác suất của bằng chứng; không bỏ mẫu nào.}
+\vspace{2pt}
+
+{\small Cố định seed để chạy lại ra cùng số.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Mô hình Markov ẩn (HMM): robot trên hành lang}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{itemize}\small
+  \item \textbf{Trạng thái ẩn} $X_t$: ô robot đang đứng (không nhìn thấy trực tiếp)
+  \item \textbf{Quan sát} $Z_t$: cảm biến báo ``cửa'' hoặc ``tường''
+  \item \textbf{Ma trận chuyển} $A_{ij} = P(X_{t+1} = j \mid X_t = i)$: robot định đi sang phải 1 ô; đi được với xác suất 0,8, đứng yên 0,2; ô cuối thì đứng yên
+  \item \textbf{Xác suất quan sát} $B_j(z) = P(Z_t = z \mid X_t = j)$: báo ``cửa'' 0,9 nếu ô có cửa, 0,2 nếu không
+  \item Ban đầu: không biết robot ở đâu, mỗi ô $1/5$
+\end{itemize}
+\column{0.48\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=0.9, every node/.style={font=\scriptsize}]
+  \foreach \i in {0,...,4} {
+    \draw (\i,0) rectangle ++(1,1);
+    \node[gray] at (\i+0.5,-0.3) {ô \i};
+  }
+  \foreach \i in {0,2,4} \fill[structure!35] (\i+0.3,0.15) rectangle ++(0.4,0.7);
+  \node at (2.5,1.35) {ô tô màu: có cửa};
+\end{tikzpicture}
+
+\vspace{8pt}
+\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{lc}
+\toprule
+Câu hỏi & Thuật toán \\
+\midrule
+Bây giờ robot ở đâu? & tiến (forward) \\
+Đường đi có khả năng nhất? & Viterbi \\
+Lúc trước robot ở đâu? & tiến--lùi \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Thuật toán forward: cập nhật niềm tin từng bước}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\[
+\alpha_t \propto \bigl(\alpha_{t-1} A\bigr) \odot B(z_t)
+\]
+\begin{minted}{python}
+CUA = [1, 0, 1, 0, 1]
+A = np.zeros((5, 5))
+for i in range(4):
+    A[i, i], A[i, i + 1] = 0.2, 0.8
+A[4, 4] = 1.0
+
+def B(z):
+    p = {1: 0.9, 0: 0.2}      # P(báo cửa | ô)
+    return np.array([p[c] if z == "cua"
+                     else 1 - p[c] for c in CUA])
+
+alpha = np.full(5, 0.2) * B("cua")
+alpha /= alpha.sum()
+for z in ["tuong", "cua"]:
+    alpha = (alpha @ A) * B(z)   # dự đoán, cập nhật
+    alpha /= alpha.sum()         # chuẩn hóa
+\end{minted}
+\column{0.42\textwidth}
+\begin{itemize}\small
+  \item \textbf{Dự đoán}: \code{alpha @ A} dời niềm tin theo chuyển động
+  \item \textbf{Cập nhật}: nhân từng phần tử với xác suất quan sát, rồi chuẩn hóa (Bayes)
+  \item Chuẩn hóa mỗi bước còn tránh số quá nhỏ khi chuỗi dài
+\end{itemize}
+\vspace{2pt}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lccccc}
+\toprule
+Thấy & ô 0 & ô 1 & ô 2 & ô 3 & ô 4 \\
+\midrule
+cửa & 0,290 & 0,065 & 0,290 & 0,065 & 0,290 \\
+tường & 0,013 & 0,443 & 0,025 & 0,443 & 0,077 \\
+cửa & 0,003 & 0,026 & \textbf{0,428} & 0,029 & \textbf{0,514} \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small \textbf{Kiểm tra}: mỗi hàng cộng lại bằng 1; mỗi hàng của $A$ cộng lại bằng 1.}
+\end{columns}
+\end{frame}

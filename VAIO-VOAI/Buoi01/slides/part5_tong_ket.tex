@@ -1,0 +1,279 @@
+% ======================= PHẦN 5: TỔNG KẾT, KIẾN THỨC CHO BÀI TỰ HỌC =======================
+% ----------------------- Kiến thức mới cho bài tự học -----------------------
+\section{Kiến thức cho bài tự học}
+
+\begin{frame}{Kiến thức mới cho bài tự học}
+\vspace{2pt}
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{7.4cm}l}
+\toprule
+Kỹ thuật & Giải quyết vấn đề gì & Dùng ở bài \\
+\midrule
+Hold-out hay chia K lần & tách một lần cho nhanh, hay K lần cho ổn định & mọi bài \\
+\code{TimeSeriesSplit} & test là giai đoạn \textbf{sau} train & CO\textsubscript{2} \\
+\code{GroupKFold} & test là nhóm mới (địa điểm, người chưa gặp) & CO\textsubscript{2} \\
+\code{cross\_val\_predict} & cần dự đoán trung thực cho \textbf{mọi} dòng train & Financial Inclusion \\
+Chỉ số theo nhóm & trung bình che mất nhóm bị dự đoán kém & Financial Inclusion \\
+Ngưỡng, \code{class\_weight} & lớp dương hiếm, recall thấp & Financial Inclusion \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{6pt}
+\begin{block}{Nguyên tắc chung khi chia validation}
+Tách validation \textbf{giống cách đề tách test}; nếu không, điểm validation đẹp nhưng điểm thật thấp.
+\end{block}
+\end{frame}
+
+\begin{frame}{Chọn cách chia validation theo cách đề tách test}
+\begin{center}
+\includegraphics[width=0.84\textwidth]{chon_cach_chia}
+\end{center}
+\vspace{2pt}
+\begin{itemize}
+  \item Đề nói rõ: test thuộc \textbf{năm sau}, \textbf{tháng sau} $\Rightarrow$ thời gian; test là \textbf{địa điểm, người chưa có trong train} $\Rightarrow$ nhóm
+  \item Đề không nói: tự suy ra bằng cách so train với test (slide sau)
+  \item Mỗi cách có hai dạng: \textbf{hold-out} (tách một lần) hoặc \textbf{chia K lần} (cross-validation)
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Đề không nói cách tách test: so train với test}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+# 1. Thời gian: test có nằm sau train không?
+print(train["date"].min(), train["date"].max())
+print(test["date"].min(),  test["date"].max())
+
+# 2. Nhóm: dòng test thuộc nhóm mới chiếm bao nhiêu?
+moi = ~test["location"].isin(train["location"])
+print(moi.mean())     # 0: không có nhóm mới
+\end{minted}
+{\small \code{date}, \code{location}: thay bằng cột ngày, cột nhóm của đề (địa điểm, người, cửa hàng\dots)}
+\column{0.44\textwidth}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}l}
+\toprule
+Quan sát & Cách chia \\
+\midrule
+Ngày test đều sau ngày cuối của train & theo thời gian \\
+Phần lớn dòng test thuộc nhóm mới & theo nhóm \\
+Ngày đan xen, nhóm đều có trong train & ngẫu nhiên \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{columns}
+\vspace{4pt}
+\begin{block}{Kiểm tra lại ở lần nộp đầu}
+So điểm nộp với điểm validation. Lệch nhiều hơn độ dao động giữa các fold (hoặc giữa các seed hold-out) $\Rightarrow$ cách chia chưa giống đề: xem lại hai phép so ở trên.
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Hold-out hay chia K lần?}
+\begin{columns}[T]
+\column{0.53\textwidth}
+\textbf{Hold-out}: tách train \textbf{một lần} thành phần học và phần validation.
+\begin{minted}{python}
+from sklearn.model_selection import train_test_split
+X_hoc, X_val, y_hoc, y_val = train_test_split(
+    X, y, test_size=0.2, stratify=y,
+    random_state=SEED)   # stratify: giữ tỷ lệ nhãn
+pipe.fit(X_hoc, y_hoc)
+accuracy_score(y_val, pipe.predict(X_val))
+
+# theo thời gian: 20% cuối làm validation
+train = train.sort_values("date")
+cat = int(len(train) * 0.8)
+hoc, val = train.iloc[:cat], train.iloc[cat:]
+\end{minted}
+{\small Theo nhóm: \code{GroupShuffleSplit(n\_splits=1, test\_size=0.2)}, truyền \code{groups} như \code{GroupKFold}. Bản cuối vẫn fit lại trên \textbf{toàn bộ} train.}
+\column{0.44\textwidth}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.25cm}>{\raggedright\arraybackslash}p{2.15cm}>{\raggedright\arraybackslash}p{2.15cm}}
+\toprule
+ & Hold-out & K lần \\
+\midrule
+Số lần fit & 1 & K \\
+Kết quả & một điểm & trung bình, độ lệch \\
+Hợp khi & dữ liệu lớn, mô hình chậm & dữ liệu nhỏ, vừa \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Financial Inclusion, RF leaf=3}
+\begin{itemize}
+  \item Hold-out 80/20, 10 seed: 0,877--0,890
+  \item CV 5 fold: 0,887 (lệch fold 0,003)
+  \item Một lần hold-out lệch hơn 0,01 tùy may rủi: lặp vài seed để biết độ dao động
+\end{itemize}}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{\code{TimeSeriesSplit}: học quá khứ, chấm tương lai}
+\begin{columns}[T]
+\column{0.40\textwidth}
+\begin{center}
+\includegraphics[width=0.92\linewidth]{time_series_split}
+\end{center}
+\column{0.56\textwidth}
+\textbf{Là gì:} chia dữ liệu \textbf{theo thứ tự dòng}; lần $k$ học $k$ khối đầu, chấm khối $k+1$.
+\begin{minted}{python}
+from sklearn.model_selection import TimeSeriesSplit
+tss = TimeSeriesSplit(n_splits=4)
+for hoc, cham in tss.split(range(12)):
+    print(hoc, cham)
+# [0 1 2 3] [4 5]
+# [0 1 2 3 4 5] [6 7]
+# [0 1 2 3 4 5 6 7] [8 9]
+# [0 1 2 3 4 5 6 7 8 9] [10 11]
+\end{minted}
+\begin{itemize}
+  \item \textbf{Sắp xếp theo ngày trước}: hàm chỉ nhìn thứ tự dòng
+  \item Không xáo; lần đầu học ít nên điểm thấp: xem từng fold
+  \item \code{gap=k}: bỏ $k$ dòng giữa học và chấm
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{\code{GroupKFold}: mỗi nhóm nằm trọn trong một fold}
+\begin{columns}[T]
+\column{0.40\textwidth}
+\begin{center}
+\includegraphics[width=0.92\linewidth]{group_k_fold}
+\end{center}
+\column{0.56\textwidth}
+\textbf{Vì sao cần:} chia ngẫu nhiên thì cùng một địa điểm có ở cả phần học lẫn phần chấm. Mô hình ``nhớ'' địa điểm, CV đẹp hơn thật.
+\begin{minted}{python}
+from sklearn.model_selection import GroupKFold
+cross_val_score(pipe, X, y, cv=GroupKFold(n_splits=5),
+                groups=train["location"],
+                scoring="neg_root_mean_squared_error")
+\end{minted}
+\begin{itemize}
+  \item \code{groups} truyền vào \code{cross\_val\_score}, không vào \code{GroupKFold}
+  \item Mặc định \code{shuffle=False}: fold cố định, chạy lại ra đúng số cũ
+  \item Phân loại, cần giữ tỷ lệ nhãn: \code{StratifiedGroupKFold}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{\code{cross\_val\_predict} và chỉ số theo nhóm}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\textbf{Là gì:} mỗi dòng train được dự đoán bởi mô hình \textbf{chưa học} dòng đó (dự đoán out-of-fold).
+\begin{minted}{python}
+from sklearn.model_selection import cross_val_predict
+from sklearn.metrics import recall_score
+p_oof = cross_val_predict(pipe, X, y, cv=cv,
+            method="predict_proba")[:, 1]
+y_oof = (p_oof >= 0.5).astype(int)
+nhom = train.groupby("location_type").groups
+for g, idx in nhom.items():
+    print(g, len(idx),
+          recall_score(y[idx], y_oof[idx]))
+\end{minted}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+RF, Financial Inclusion & Accuracy & Recall \\
+\midrule
+\code{fit(X, y)} rồi \code{predict(X)} & 0,906 & 0,411 \\
+\code{cross\_val\_predict} & 0,887 & 0,323 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\column{0.42\textwidth}
+\textbf{Vì sao cần chỉ số theo nhóm}
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+Nhóm & Có TK & Bắt được & Recall \\
+\midrule
+A & 5 & 4 & 0,8 \\
+B & 5 & 2 & 0,4 \\
+\midrule
+Chung & 10 & 6 & 0,6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small Ví dụ minh họa: recall chung 0,6 che mất nhóm B chỉ 0,4.}
+\begin{itemize}
+  \item Chấm trên chính dữ liệu đã học: quá lạc quan (bảng trái)
+  \item Luôn ghi \textbf{số mẫu} mỗi nhóm: nhóm nhỏ thì chênh lệch dễ do ngẫu nhiên
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Ngưỡng phân loại và \code{class\_weight}}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\code{predict()} $=$ \code{predict\_proba()} $\ge 0{,}5$. Lớp dương hiếm (14\%) thì xác suất ít khi vượt 0,5 $\Rightarrow$ bỏ sót nhiều.
+\begin{minted}{python}
+for t in [0.5, 0.4, 0.3, 0.2]:
+    y_t = (p_oof >= t).astype(int)
+    print(t, accuracy_score(y, y_t),
+          f1_score(y, y_t))
+
+RandomForestClassifier(300, min_samples_leaf=3,
+    class_weight="balanced", random_state=SEED)
+\end{minted}
+\begin{itemize}
+  \item \code{class\_weight="balanced"}: sai ở lớp hiếm bị phạt nặng hơn khi học
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{RF, Financial Inclusion, out-of-fold}
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Ngưỡng & Acc. & P & R & F1 \\
+\midrule
+0,5 & 0,887 & 0,72 & 0,32 & 0,45 \\
+0,4 & 0,885 & 0,63 & 0,44 & 0,52 \\
+0,3 & 0,870 & 0,54 & 0,56 & 0,55 \\
+0,2 & 0,828 & 0,43 & 0,70 & 0,53 \\
+\midrule
+\code{balanced} & 0,837 & 0,45 & 0,66 & 0,53 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Hạ ngưỡng: recall tăng, precision giảm
+  \item Chọn ngưỡng theo \textbf{metric của đề}: accuracy thì giữ 0,5
+  \item Chọn ngưỡng trên dự đoán OOF, \textbf{không} trên test
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\section{Tổng kết}
+
+\begin{frame}{Tự học và bài nộp trước Buổi 2}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{enumerate}
+  \item Gõ lại pipeline Buổi 1 trên notebook trắng, \textbf{không mở ghi chép}; lặp lại đến khi không còn bước bị kẹt
+  \item \textbf{CO\textsubscript{2} Prediction}: so CV chia ngẫu nhiên, \code{TimeSeriesSplit}, \code{GroupKFold}
+  \item \textbf{Sai số theo nhóm} trên Financial Inclusion: recall, F1 theo giới tính, nông thôn/thành thị; thử ngưỡng riêng
+  \item Luyện tra cứu offline: \code{?}, \code{help()}, đọc phần Parameters
+  \item Ghi \textbf{nhật ký lỗi}
+\end{enumerate}
+\column{0.40\textwidth}
+\begin{block}{Nộp trước Buổi 2}
+\begin{itemize}
+  \item CO\textsubscript{2}: điểm CV của \textbf{ba} cách chia
+  \item Bảng recall, F1, số mẫu theo nhóm (Financial Inclusion) + nhận xét
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ba điều cần nhớ}
+\begin{center}
+\includegraphics[width=0.95\textwidth]{ba_dieu_can_nho}
+\end{center}
+\end{frame}

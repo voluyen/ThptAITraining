@@ -17,3 +17,6 @@
 
 # macOS
 .DS_Store
+
+# Cache minted cua LaTeX
+_minted/

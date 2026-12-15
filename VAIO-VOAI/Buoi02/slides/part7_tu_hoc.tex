@@ -1,0 +1,171 @@
+% ======================= PHẦN 7: KIẾN THỨC CHO BÀI TỰ HỌC, TỔNG KẾT =======================
+\section{Kiến thức cho bài tự học}
+
+\begin{frame}{Kiến thức mới cho bài tự học}
+\vspace{2pt}
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{2.6cm}}
+\toprule
+Kỹ thuật & Giải quyết vấn đề gì & Dùng ở \\
+\midrule
+Hàm \code{run\_cv} & một hàm dùng chung cho mọi mô hình: OOF, dự đoán test, điểm từng fold & mọi bài \\
+Elbow, silhouette & chọn số cụm $k$ khi không có nhãn & notebook phân cụm \\
+GMM, DBSCAN & cụm không tròn, cụm có kích thước khác nhau, điểm nhiễu & notebook phân cụm \\
+Vẽ cụm trên PCA 2D & nhìn dữ liệu nhiều cột trên mặt phẳng & notebook phân cụm \\
+Mô tả cụm & đặt tên, giải thích từng cụm & notebook phân cụm \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]{Hàm dùng chung \code{run\_cv}}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\textbf{Đặc tả} (em tự viết phần thân hàm):
+\begin{minted}{python}
+def run_cv(model, X, y, X_test, folds,
+           metric, proba=False):
+    """Trả về (oof, pred_test, diem_fold).
+
+    oof:       dự đoán cho mọi dòng X,
+               mỗi dòng do mô hình không học
+               dòng đó dự đoán
+    pred_test: trung bình dự đoán X_test
+               của các fold
+    diem_fold: list điểm metric từng fold
+    proba:     True -> dùng predict_proba[:, 1]
+    """
+\end{minted}
+\column{0.44\textwidth}
+\textbf{Kiểm tra hàm đúng chưa}
+\begin{itemize}
+  \item \code{metric(y, oof)} xấp xỉ trung bình \code{diem\_fold}
+  \item Không còn ô nào của \code{oof} bằng giá trị khởi tạo
+  \item Chạy hai lần cùng seed: kết quả giống hệt
+  \item Đổi mô hình (LR, RF, boosting, Pipeline TF-IDF) không phải sửa hàm
+\end{itemize}
+\textbf{Dùng lại}: OOF của các mô hình $\to$ chọn trọng số ensemble.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Chọn số cụm: elbow và silhouette}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.6cm, xlabel={$k$}, ylabel={inertia},
+  xmin=0.5, xmax=8.5, xtick={1,...,8}, grid=major, grid style={gray!20},
+  label style={font=\small}, tick label style={font=\scriptsize}]
+\addplot[structure, thick, mark=*, mark size=1.3pt] coordinates {
+(1,2314)(2,1659)(3,1278)(4,1175)(5,1112)(6,1056)(7,989)(8,932)};
+\draw[neutral, dashed] (axis cs:3,900) -- (axis cs:3,2400);
+\end{axis}
+\end{tikzpicture}
+{\scriptsize Bộ Wine (sklearn, 178 mẫu, 13 cột, đã chuẩn hóa).}
+\column{0.46\textwidth}
+\textbf{Elbow}: vẽ inertia theo $k$; chọn chỗ đường cong ``gãy'' (thêm cụm không giảm nhiều nữa). Ở đây: $k=3$.
+
+\vspace{4pt}
+\textbf{Silhouette} của một điểm:
+\[
+s = \frac{b - a}{\max(a, b)}
+\]
+{\small $a$: khoảng cách TB tới điểm cùng cụm; $b$: tới cụm gần nhất khác. $s$ gần 1: đúng cụm; gần 0: ở ranh giới; âm: có lẽ sai cụm.}
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+$k$ & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+silhouette & 0,26 & \textbf{0,29} & 0,26 & 0,24 & 0,21 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{columns}
+\end{frame}
+
+\begin{frame}{GMM và DBSCAN: khi K-means không hợp}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{GMM} (\code{GaussianMixture})
+\begin{itemize}
+  \item Mỗi cụm là một phân phối chuẩn, có thể dẹt, nghiêng
+  \item Mỗi điểm có \textbf{xác suất} thuộc từng cụm (\code{predict\_proba})
+  \item Chọn số cụm bằng \code{bic()}: càng nhỏ càng tốt
+  \item Tham số: \code{n\_components}, \code{covariance\_type}
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{DBSCAN}
+\begin{itemize}
+  \item Cụm là vùng \textbf{dày đặc}; hình dạng bất kỳ
+  \item Không cần chọn số cụm; điểm lẻ loi có nhãn \code{-1} (nhiễu)
+  \item \code{eps}: bán kính lân cận; \code{min\_samples}: số điểm tối thiểu để thành vùng dày
+  \item Nhạy với \code{eps}; phải chuẩn hóa trước
+\end{itemize}
+\end{columns}
+\vspace{6pt}
+\textbf{So ba cách} trên cùng dữ liệu: số cụm, số điểm nhiễu, silhouette, hình vẽ trên PCA 2D.
+\end{frame}
+
+\begin{frame}[fragile]{Vẽ và mô tả các cụm}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+Z = StandardScaler().fit_transform(X)
+nhan = KMeans(3, n_init=10,
+              random_state=SEED).fit_predict(Z)
+P = PCA(2, random_state=SEED).fit_transform(Z)
+plt.scatter(P[:, 0], P[:, 1], c=nhan, s=8)
+plt.xlabel("PC1"); plt.ylabel("PC2")
+
+# mô tả: trung bình từng cột theo cụm
+X.assign(cum=nhan).groupby("cum").mean()
+pd.Series(nhan).value_counts()
+\end{minted}
+\column{0.44\textwidth}
+\begin{itemize}
+  \item PCA 2D chỉ để \textbf{nhìn}; K-means vẫn chạy trên đủ các cột
+  \item Mô tả cụm bằng \textbf{cột gốc} (chưa chuẩn hóa) để đọc được đơn vị
+  \item Mỗi cụm: cột nào khác hẳn trung bình chung? Đặt tên ngắn, ví dụ ``khách chi nhiều, mua ít lần''
+  \item Ghi kích thước từng cụm: cụm quá nhỏ có thể là nhiễu
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\section{Tổng kết}
+
+\begin{frame}{Tự học và bài nộp}
+\small
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{enumerate}
+  \item Viết hàm \code{run\_cv} theo đặc tả; dùng cho mọi bài sau
+  \item Làm tiếp \textbf{5 bài trên Nitro} theo thứ tự; mỗi bài một log thí nghiệm
+  \item \textbf{Thi mini}: một bài dữ liệu bảng của Kaggle Playground Series, tự giới hạn thời gian và \textbf{5 lần nộp}
+  \item Notebook \textbf{phân cụm} trên dữ liệu không nhãn: elbow, silhouette, vẽ trên PCA 2D, mô tả cụm; tùy chọn: so với GMM, DBSCAN
+  \item Gõ lại baseline TF-IDF từ trí nhớ trên một bộ nhỏ
+  \item Chạy thử thư viện boosting khi đã \textbf{ngắt mạng}; luyện cả phương án chỉ dùng sklearn
+  \item Bổ sung vào template: tạo đặc trưng, boosting, OOF/ensemble, cụm/PCA, TF-IDF
+\end{enumerate}
+\column{0.40\textwidth}
+\begin{block}{Bài nộp}
+\begin{itemize}
+  \item Log thí nghiệm bài thi mini, bản nộp đã chọn và lý do chọn
+  \item Notebook phân cụm
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ba điều cần nhớ}
+\vfill
+\large
+\begin{enumerate}
+  \item \textbf{Mọi bước học từ dữ liệu nằm trong fold}: chuẩn hóa, PCA, K-means, TF-IDF, target encoding, early stopping
+  \vspace{6pt}
+  \item \textbf{Đo rồi mới giữ}: mỗi thay đổi một dòng log; chỉ giữ khi CV tốt lên rõ hơn độ lệch giữa các fold
+  \vspace{6pt}
+  \item \textbf{Tin CV hơn bảng xếp hạng}: nộp baseline sớm, nộp ít, chọn bản cuối theo CV
+\end{enumerate}
+\vfill
+\end{frame}

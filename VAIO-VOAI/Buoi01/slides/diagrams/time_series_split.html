@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TimeSeriesSplit: học quá khứ, chấm tương lai</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #f5f5f5; color: #2d3142;
+           min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 0.66rem; font-weight: 500;
+               letter-spacing: 0.18em; text-transform: uppercase; color: #4f5d75; margin-bottom: 0.5rem; }
+    h1 { font-family: 'Instrument Serif', 'Noto Serif', serif; font-size: 2rem; font-weight: 400;
+         letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Grid · Diagram Design</p>
+    <h1>TimeSeriesSplit: học quá khứ, chấm tương lai</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 280 252" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="time-series-split-title time-series-split-desc">
+        <title id="time-series-split-title">TimeSeriesSplit: học quá khứ, chấm tương lai</title>
+        <desc id="time-series-split-desc">Bốn lần chia theo thời gian; mỗi lần học trên các khoảng thời gian đầu và chấm trên khoảng kế tiếp, phần sau đó chưa dùng.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+<text x="52" y="24" fill="#2d3142" font-size="12" font-family="'Geist Mono', ui-monospace, monospace">TimeSeriesSplit(n_splits=4)</text>
+<text x="44" y="55" fill="#4f5d75" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="end">Lần 1</text>
+<rect x="52" y="36" width="32" height="28" fill="#f5f5f5"/>
+<rect x="52" y="36" width="32" height="28" rx="2" fill="rgba(45,49,66,0.08)" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<rect x="88" y="36" width="32" height="28" fill="#f5f5f5"/>
+<rect x="88" y="36" width="32" height="28" rx="2" fill="#4f5d75"/>
+<rect x="124" y="36" width="32" height="28" fill="#f5f5f5"/>
+<rect x="124" y="36" width="32" height="28" rx="2" fill="none" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" stroke-dasharray="4,3"/>
+<rect x="160" y="36" width="32" height="28" fill="#f5f5f5"/>
+<rect x="160" y="36" width="32" height="28" rx="2" fill="none" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" stroke-dasharray="4,3"/>
+<rect x="196" y="36" width="32" height="28" fill="#f5f5f5"/>
+<rect x="196" y="36" width="32" height="28" rx="2" fill="none" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" stroke-dasharray="4,3"/>
+<rect x="232" y="36" width="32" height="28" fill="#f5f5f5"/>
+<rect x="232" y="36" width="32" height="28" rx="2" fill="none" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="44" y="87" fill="#4f5d75" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="end">Lần 2</text>
+<rect x="52" y="68" width="32" height="28" fill="#f5f5f5"/>
+<rect x="52" y="68" width="32" height="28" rx="2" fill="rgba(45,49,66,0.08)" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<rect x="88" y="68" width="32" height="28" fill="#f5f5f5"/>
+<rect x="88" y="68" width="32" height="28" rx="2" fill="rgba(45,49,66,0.08)" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<rect x="124" y="68" width="32" height="28" fill="#f5f5f5"/>
+<rect x="124" y="68" width="32" height="28" rx="2" fill="#4f5d75"/>
+<rect x="160" y="68" width="32" height="28" fill="#f5f5f5"/>
+<rect x="160" y="68" width="32" height="28" rx="2" fill="none" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" stroke-dasharray="4,3"/>
+<rect x="196" y="68" width="32" height="28" fill="#f5f5f5"/>
+<rect x="196" y="68" width="32" height="28" rx="2" fill="none" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" stroke-dasharray="4,3"/>
+<rect x="232" y="68" width="32" height="28" fill="#f5f5f5"/>
+<rect x="232" y="68" width="32" height="28" rx="2" fill="none" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="44" y="119" fill="#4f5d75" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="end">Lần 3</text>
+<rect x="52" y="100" width="32" height="28" fill="#f5f5f5"/>
+<rect x="52" y="100" width="32" height="28" rx="2" fill="rgba(45,49,66,0.08)" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<rect x="88" y="100" width="32" height="28" fill="#f5f5f5"/>
+<rect x="88" y="100" width="32" height="28" rx="2" fill="rgba(45,49,66,0.08)" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<rect x="124" y="100" width="32" height="28" fill="#f5f5f5"/>
+<rect x="124" y="100" width="32" height="28" rx="2" fill="rgba(45,49,66,0.08)" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<rect x="160" y="100" width="32" height="28" fill="#f5f5f5"/>
+<rect x="160" y="100" width="32" height="28" rx="2" fill="#4f5d75"/>
+<rect x="196" y="100" width="32" height="28" fill="#f5f5f5"/>
+<rect x="196" y="100" width="32" height="28" rx="2" fill="none" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" stroke-dasharray="4,3"/>
+<rect x="232" y="100" width="32" height="28" fill="#f5f5f5"/>
+<rect x="232" y="100" width="32" height="28" rx="2" fill="none" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="44" y="151" fill="#4f5d75" font-size="12" font-family="'Geist', system-ui, sans-serif" text-anchor="end">Lần 4</text>
+<rect x="52" y="132" width="32" height="28" fill="#f5f5f5"/>
+<rect x="52" y="132" width="32" height="28" rx="2" fill="rgba(45,49,66,0.08)" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<rect x="88" y="132" width="32" height="28" fill="#f5f5f5"/>
+<rect x="88" y="132" width="32" height="28" rx="2" fill="rgba(45,49,66,0.08)" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<rect x="124" y="132" width="32" height="28" fill="#f5f5f5"/>
+<rect x="124" y="132" width="32" height="28" rx="2" fill="rgba(45,49,66,0.08)" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<rect x="160" y="132" width="32" height="28" fill="#f5f5f5"/>
+<rect x="160" y="132" width="32" height="28" rx="2" fill="rgba(45,49,66,0.08)" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<rect x="196" y="132" width="32" height="28" fill="#f5f5f5"/>
+<rect x="196" y="132" width="32" height="28" rx="2" fill="#4f5d75"/>
+<rect x="232" y="132" width="32" height="28" fill="#f5f5f5"/>
+<rect x="232" y="132" width="32" height="28" rx="2" fill="none" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" stroke-dasharray="4,3"/>
+<line x1="52" y1="180" x2="262" y2="180" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="116" y="188" width="80" height="16" rx="2" fill="#f5f5f5"/>
+<text x="156" y="200" fill="#5a6580" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">THỜI GIAN</text>
+<line x1="12" y1="216" x2="268" y2="216" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<rect x="12" y="226" width="12" height="12" rx="2" fill="rgba(45,49,66,0.08)" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<text x="30" y="236" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">HỌC</text>
+<rect x="80" y="226" width="12" height="12" rx="2" fill="#4f5d75"/>
+<text x="98" y="236" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">CHẤM</text>
+<rect x="160" y="226" width="12" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" stroke-dasharray="3,2"/>
+<text x="178" y="236" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">CHƯA DÙNG</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

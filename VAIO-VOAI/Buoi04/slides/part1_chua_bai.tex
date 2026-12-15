@@ -1,0 +1,33 @@
+% ======================= PHẦN 1: CHỮA BÀI TỰ HỌC =======================
+\section*{Chữa bài tự học}
+
+\begin{frame}{MNIST: hai phương án, tự kiểm tra}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lcccc}
+\toprule
+Phương án & Val acc. & Điểm nộp & Thời gian & Thiết bị \\
+\midrule
+CNN học từ đầu / fine-tune & \dots & \dots & \dots & CPU / GPU \\
+Trích đặc trưng + LogisticRegression & \dots & \dots & \dots & CPU / GPU \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{enumerate}\small
+  \item \textbf{Val và điểm nộp có gần nhau?} Lệch nhiều $\Rightarrow$ xem lại cách chia validation, thứ tự \code{ImageId}
+  \item \textbf{Thời gian đo những gì?} Ghi riêng: trích đặc trưng, huấn luyện, dự đoán test
+  \item \textbf{Ảnh $28\times28$ xám đưa vào mạng pretrained thế nào?} Phóng to, nhân 3 kênh, chuẩn hóa ImageNet
+\end{enumerate}
+\column{0.46\textwidth}
+\begin{enumerate}\small\setcounter{enumi}{3}
+  \item \textbf{Phương án nào hơn, hơn bao nhiêu?} So với mức dao động khi đổi seed
+  \item \textbf{Trong thời gian thi, chọn phương án nào?} Trả lời bằng bảng: điểm đổi được bao nhiêu phút chạy
+\end{enumerate}
+\begin{block}{Dùng lại ở bài thi}
+Bảng ``điểm -- thời gian'' giúp quyết định nhanh khi còn ít giờ.
+\end{block}
+\end{columns}
+\end{frame}

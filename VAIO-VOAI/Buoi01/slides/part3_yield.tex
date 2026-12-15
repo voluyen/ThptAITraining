@@ -1,0 +1,117 @@
+% ======================= PHẦN 3: HỌC VIÊN LÀM YIELD ESTIMATION =======================
+\section{Học viên làm: Yield Estimation}
+
+\begin{frame}{Đề bài Yield Estimation (hồi quy): tắt AI và internet}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\textbf{Dự đoán sản lượng lúa} \code{Yield} của mỗi nông hộ ở Bihar (Ấn Độ) từ hơn 40 biến canh tác.
+\begin{itemize}
+  \item Train 3\,096 dòng, test 774 dòng
+  \item Nộp: \code{ID, Yield} theo \code{sample\_submission}
+\end{itemize}
+\[
+\text{RMSE}=\sqrt{\frac{1}{n}\sum_{i=1}^{n}\left(y_i-\hat y_i\right)^2}
+\]
+\centering{\small càng nhỏ càng tốt}
+\column{0.44\textwidth}
+\textbf{Thứ tự làm}
+\begin{enumerate}
+  \item Đọc dữ liệu, kiểm tra nhanh
+  \item Cột ngày, pipeline tiền xử lý
+  \item CV: Dummy, Ridge, RF
+  \item Thử log-target
+  \item \textbf{File nộp hợp lệ}
+\end{enumerate}
+\vspace{4pt}
+{\small Mốc tham chiếu: \code{DummyRegressor} có RMSE CV $\approx$ 660.\\
+Kẹt ở một bước: bỏ bớt cột khó để đi tiếp. \textbf{File nộp quan trọng hơn mô hình đẹp.}}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Dữ liệu này khó hơn Financial Inclusion ở đâu?}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Thiếu rất nhiều}
+\begin{center}
+\small
+\begin{tabular}{lr}
+\toprule
+Cột & Tỷ lệ thiếu \\
+\midrule
+\code{2appDaysUrea}, \code{2tdUrea} & 70\% \\
+\code{CropOrgFYM} & 68\% \\
+\code{Ganaura} & 62\% \\
+\code{BasalUrea} & 44\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+$\Rightarrow$ \code{add\_indicator=True} rất có ích
+\column{0.48\textwidth}
+\textbf{Những điểm bất thường}
+\begin{itemize}
+  \item 5 cột \textbf{ngày} dạng chuỗi \code{"2022-07-20"} $\to$ đổi sang ngày trong năm
+  \item File gốc có 2 cột trùng tên; pandas đổi cột sau thành \code{MineralFertAppMethod.1}
+  \item 17 cột chữ, có cột hơn 100 giá trị $\to$ \code{OneHotEncoder(min\_frequency=10)}
+  \item 97 dòng có \code{Yield} $<20$: nghi sai đơn vị
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Nhãn lệch phải mạnh: nhìn phân phối trước khi chọn mô hình}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\centering\small \code{Yield} (thang gốc), skew $=9{,}8$
+\begin{tikzpicture}
+\begin{axis}[ybar, bar width=9pt, width=\linewidth, height=4.6cm,
+  symbolic x coords={0,250,500,750,1k,1.5k,2k,3k+}, xtick=data,
+  ymin=0, ymax=1450, ylabel={số hộ}, tick label style={font=\scriptsize},
+  label style={font=\scriptsize}, nodes near coords, every node near coord/.append style={font=\tiny},
+  enlarge x limits=0.08]
+  \addplot[fill=barfill, draw=barline] coordinates {(0,577) (250,1216) (500,531) (750,380) (1k,210) (1.5k,110) (2k,45) (3k+,27)};
+\end{axis}
+\end{tikzpicture}
+\column{0.48\textwidth}
+\centering\small $\log(1+\text{Yield})$, skew $=-1{,}9$
+\begin{tikzpicture}
+\begin{axis}[ybar, bar width=5pt, width=\linewidth, height=4.6cm,
+  xmin=0.9, xmax=10.1, ymin=0, ymax=1000, tick label style={font=\scriptsize},
+  xtick={2,4,6,8,10}]
+  \addplot[fill=barfill, draw=barline] coordinates {(1.25,0) (1.75,68) (2.25,29) (2.75,0) (3.25,0) (3.75,1) (4.25,25) (4.75,101) (5.25,342) (5.75,916) (6.25,728) (6.75,532) (7.25,268) (7.75,59) (8.25,19) (8.75,6) (9.25,0) (9.75,2)};
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+\vspace{2pt}
+\begin{itemize}
+  \item Trung vị 425 nhưng max 16\,800: vài hộ cực lớn chi phối RMSE
+  \item Sau log: phần chính gần đối xứng; cụm nhỏ bên trái là các dòng $\text{Yield}<20$
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Log-target: học trên \texorpdfstring{$\log(1+y)$}{log(1+y)}, dự đoán trên thang gốc}
+\[
+z=\log(1+y)\;\xrightarrow{\ \text{học}\ }\;\hat z\;\xrightarrow{\ \text{đảo}\ }\;\hat y=e^{\hat z}-1
+\]
+\begin{columns}[T]
+\column{0.58\textwidth}
+\begin{minted}[highlightlines={6}]{python}
+from sklearn.compose import TransformedTargetRegressor
+rf_log = TransformedTargetRegressor(
+    regressor=RandomForestRegressor(
+        n_estimators=200, min_samples_leaf=2,
+        random_state=SEED, n_jobs=-1),
+    func=np.log1p, inverse_func=np.expm1)
+
+pipe = Pipeline([("pre", pre), ("model", rf_log)])
+cv = KFold(5, shuffle=True, random_state=SEED)
+-cross_val_score(pipe, X, y, cv=cv,
+    scoring="neg_root_mean_squared_error")
+\end{minted}
+\column{0.38\textwidth}
+\begin{itemize}
+  \item Tự động \textbf{đảo log} khi \code{predict}
+  \item RMSE trong CV tính trên thang gốc, so trực tiếp với mô hình không log
+  \item \code{neg\_\dots}: sklearn trả về số âm, nhớ đổi dấu
+  \item Hồi quy: \code{KFold}, không phân tầng
+\end{itemize}
+\end{columns}
+\end{frame}

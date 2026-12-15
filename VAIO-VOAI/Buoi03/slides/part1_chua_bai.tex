@@ -1,0 +1,55 @@
+% ======================= PHẦN 1: CHỮA BÀI TỰ HỌC =======================
+\section*{Chữa bài tự học}
+
+\begin{frame}{Log thí nghiệm: tự kiểm tra bốn câu hỏi}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{clcccl}
+\toprule
+\# & Thay đổi & CV TB & Lệch fold & Giữ? & Nộp \\
+\midrule
+1 & baseline HistGradientBoosting & 0,842 & 0,006 & có & 0,838 \\
+2 & thêm 3 cột tỷ lệ & 0,846 & 0,007 & \alert{có?} & \\
+3 & thêm cụm K-means \textbf{và} đổi \code{learning\_rate} & 0,851 & 0,006 & \alert{?} & \\
+4 & target encoding cột \code{city} & 0,871 & 0,005 & có & \alert{0,829} \\
+\bottomrule
+\end{tabular}
+
+{\scriptsize Bảng ví dụ minh họa, không phải số liệu thật.}
+\end{center}
+\begin{enumerate}\small
+  \item \textbf{Mỗi dòng chỉ đổi một thứ?} Dòng 3 đổi hai thứ: không biết cái nào làm điểm tăng $\Rightarrow$ tách làm hai dòng
+  \item \textbf{Cải thiện lớn hơn độ lệch giữa các fold?} Dòng 2 tăng 0,004, nhỏ hơn độ lệch 0,007 $\Rightarrow$ chưa chắc là tốt lên thật
+  \item \textbf{CV và điểm nộp cùng chiều?} Dòng 4: CV tăng mạnh nhưng điểm nộp giảm $\Rightarrow$ nghi rò rỉ (target encoding tính ngoài fold?)
+  \item \textbf{Bản cuối có lý do bằng số?} Ghi rõ: chọn dòng nào, CV bao nhiêu, vì sao tin
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Notebook phân cụm: tự kiểm tra}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Câu hỏi} và \textbf{nếu chưa thì làm gì}
+\begin{enumerate}\small
+  \item Đã \textbf{chuẩn hóa} trước K-means chưa? \\
+        Chưa $\Rightarrow$ cột có đơn vị lớn (thu nhập) lấn át cột nhỏ (tuổi)
+  \item Elbow và silhouette \textbf{chọn cùng $k$} không? \\
+        Không $\Rightarrow$ ghi cả hai, chọn $k$ mà cụm \textbf{mô tả được}
+  \item Hình PCA 2D có bị hiểu thành ``cụm thật'' không? \\
+        PCA 2D chỉ để nhìn; hai cụm chồng nhau trên 2D vẫn có thể tách nhau ở nhiều chiều
+\end{enumerate}
+\column{0.46\textwidth}
+\begin{enumerate}\small\setcounter{enumi}{3}
+  \item Mô tả cụm bằng \textbf{cột gốc} (có đơn vị) chưa? \\
+        Bảng trung bình theo cụm, so với trung bình chung
+  \item Có ghi \textbf{kích thước từng cụm}? \\
+        Cụm rất nhỏ: nhiễu hoặc ngoại lai
+  \item Chạy lại với seed khác, cụm \textbf{có giữ nguyên}? \\
+        Thay đổi nhiều $\Rightarrow$ cấu trúc cụm yếu, đừng diễn giải quá
+\end{enumerate}
+\vspace{4pt}
+\begin{block}{Dùng lại ở buổi này}
+K-means và PCA chạy được trên \textbf{vector đặc trưng của ảnh, của câu}, không chỉ trên bảng.
+\end{block}
+\end{columns}
+\end{frame}

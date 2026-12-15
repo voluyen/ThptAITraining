@@ -1,0 +1,165 @@
+% ======================= PHẦN 3: HỌC KHÔNG GIÁM SÁT =======================
+\section{K-means và PCA làm đặc trưng}
+
+\begin{frame}{Học không giám sát: học khi không dùng nhãn}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Có giám sát} (đã làm): học quan hệ $X \to y$ từ các cặp có nhãn.
+
+\textbf{Không giám sát}: chỉ có $X$, tìm \textbf{cấu trúc} trong dữ liệu.
+\begin{itemize}
+  \item \textbf{Phân cụm} (K-means): gom các dòng giống nhau thành nhóm
+  \item \textbf{Giảm chiều} (PCA): tóm nhiều cột thành vài cột mới mà vẫn giữ phần lớn thông tin
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Ba cách dùng trong bài thi}
+\begin{enumerate}
+  \item \textbf{Làm đặc trưng} cho mô hình có giám sát: số cụm, khoảng cách tới tâm cụm, vài thành phần PCA
+  \item \textbf{Khám phá dữ liệu}: vẽ dữ liệu nhiều cột trên mặt phẳng 2 chiều
+  \item \textbf{Đề yêu cầu trực tiếp}: subtask ``chia dữ liệu thành $k$ nhóm'' hoặc ``tìm điểm bất thường''
+\end{enumerate}
+\end{columns}
+\end{frame}
+
+\begin{frame}{K-means hoạt động thế nào?}
+\begin{columns}[T]
+\column{0.42\textwidth}
+\begin{tikzpicture}[scale=0.9]
+\foreach \x/\y in {0.3/0.5,0.7/0.9,0.5/0.2,0.9/0.4,0.2/0.9,0.6/0.6}
+  \fill[structure!70] (\x,\y) circle (2pt);
+\foreach \x/\y in {2.8/2.6,3.2/2.9,3.0/2.3,3.5/2.6,2.7/3.0,3.3/2.2}
+  \fill[black!60] (\x,\y) circle (2pt);
+\foreach \x/\y in {3.0/0.3,3.4/0.7,2.8/0.8,3.6/0.2,3.2/0.0}
+  \fill[structure!35] (\x,\y) circle (2pt);
+\draw[thick] (0.53,0.58) +(-4pt,-4pt) -- +(4pt,4pt) +(-4pt,4pt) -- +(4pt,-4pt);
+\draw[thick] (3.08,2.6) +(-4pt,-4pt) -- +(4pt,4pt) +(-4pt,4pt) -- +(4pt,-4pt);
+\draw[thick] (3.2,0.4) +(-4pt,-4pt) -- +(4pt,4pt) +(-4pt,4pt) -- +(4pt,-4pt);
+\draw[->, neutral] (-0.2,-0.3) -- (4,-0.3) node[below left, font=\scriptsize] {cột 1 (đã chuẩn hóa)};
+\draw[->, neutral] (-0.2,-0.3) -- (-0.2,3.3) node[above right, font=\scriptsize] {cột 2};
+\end{tikzpicture}
+{\scriptsize Dấu $\times$: tâm cụm, $k=3$}
+\column{0.54\textwidth}
+\textbf{Thuật toán}
+\begin{enumerate}
+  \item Chọn $k$ tâm ban đầu
+  \item Gán mỗi điểm vào tâm \textbf{gần nhất}
+  \item Dời mỗi tâm về \textbf{trung bình} các điểm của nó
+  \item Lặp 2--3 đến khi tâm không đổi
+\end{enumerate}
+\textbf{Inertia} = tổng bình phương khoảng cách từ mỗi điểm tới tâm của nó; K-means tìm cách làm nó nhỏ nhất.
+
+\vspace{4pt}
+\textbf{Lưu ý}
+\begin{itemize}
+  \item Kết quả phụ thuộc tâm ban đầu: \code{n\_init=10} chạy 10 lần, giữ lần tốt nhất; cố định \code{random\_state}
+  \item Hợp với cụm ``tròn'', cỡ gần nhau; chỉ dùng cột số
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Vì sao phải chuẩn hóa trước K-means và PCA?}
+\begin{columns}[T]
+\column{0.50\textwidth}
+Hai người, đo bằng hai cột:
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & Thu nhập (đồng/tháng) & Tuổi \\
+\midrule
+An & 10\,000\,000 & 20 \\
+Bình & 10\,050\,000 & 60 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Khoảng cách $= \sqrt{50\,000^2 + 40^2} \approx 50\,000$: gần như chỉ do thu nhập, chênh 40 tuổi \textbf{không được tính}.
+\column{0.46\textwidth}
+\textbf{StandardScaler}: mỗi cột trừ trung bình, chia độ lệch chuẩn
+\[
+z = \frac{x - \bar{x}}{s}
+\]
+\begin{itemize}
+  \item Sau chuẩn hóa, mọi cột có trung bình 0, độ lệch chuẩn 1 $\Rightarrow$ đóng góp ngang nhau vào khoảng cách
+  \item PCA cũng vậy: không chuẩn hóa thì thành phần đầu chỉ là ``cột có đơn vị lớn nhất''
+  \item Cột lệch nhiều (thu nhập, giá): lấy \code{log1p} trước khi chuẩn hóa
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{PCA: giữ bao nhiêu thành phần?}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=5.3cm, xlabel={số thành phần}, ylabel={phương sai giải thích tích lũy},
+  xmin=0, xmax=21, ymin=0, ymax=1.05, ytick={0,0.5,0.8,0.95,1}, yticklabels={0,0{,}5,0{,}8,0{,}95,1},
+  xtick={1,5,10,16,20}, grid=major, grid style={gray!20}, label style={font=\small}, tick label style={font=\scriptsize}]
+\addplot[structure, thick, mark=*, mark size=1.2pt] coordinates {
+(1,0.2)(2,0.3)(3,0.375)(4,0.442)(5,0.507)(6,0.565)(7,0.617)(8,0.665)(9,0.71)(10,0.754)
+(11,0.796)(12,0.833)(13,0.868)(14,0.899)(15,0.928)(16,0.951)(17,0.97)(18,0.985)(19,0.999)(20,1.0)};
+\draw[neutral, dashed] (axis cs:0,0.95) -- (axis cs:16,0.95) -- (axis cs:16,0);
+\end{axis}
+\end{tikzpicture}
+{\scriptsize 20 cột số của Yield Estimation (train), điền thiếu bằng trung vị, đã chuẩn hóa.}
+\column{0.46\textwidth}
+\textbf{PCA} tìm các hướng mà dữ liệu \textbf{trải rộng nhất}; mỗi thành phần là một tổ hợp tuyến tính của các cột gốc.
+\begin{itemize}
+  \item \code{explained\_variance\_ratio\_}: phần thông tin (phương sai) mỗi thành phần giữ được
+  \item \code{PCA(n\_components=0.95)}: tự chọn số thành phần đủ giữ 95\%
+  \item Ở đây cần 16/20 thành phần cho 95\%: các cột ít trùng lặp, PCA khó thay thế cột gốc
+  \item Làm đặc trưng: \textbf{thêm} vài thành phần đầu vào cạnh cột gốc, không thay thế
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Đặt K-means và PCA vào Pipeline}
+\begin{center}
+\includegraphics[width=0.66\textwidth]{pipeline_cum}
+\end{center}
+\vspace{-6pt}
+\begin{minted}{python}
+from sklearn.pipeline import make_pipeline, make_union
+from sklearn.preprocessing import StandardScaler, FunctionTransformer
+from sklearn.decomposition import PCA
+from sklearn.cluster import KMeans
+cum = make_pipeline(StandardScaler(),
+          make_union(FunctionTransformer(),                     # giữ cột gốc
+                     PCA(n_components=5, random_state=SEED),
+                     KMeans(n_clusters=8, n_init=10, random_state=SEED)))
+model = make_pipeline(cum, HistGradientBoostingRegressor(random_state=SEED))
+\end{minted}
+{\footnotesize \code{KMeans} trong \code{make\_union} trả về $k$ cột \textbf{khoảng cách tới từng tâm}; \code{FunctionTransformer()} không đổi gì, dùng để giữ cột gốc.}
+\end{frame}
+
+\begin{frame}{Có nên giữ đặc trưng cụm và PCA?}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{So công bằng}: cùng mô hình, cùng \code{cv}, chỉ khác có / không có đặc trưng mới.
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Thí nghiệm & CV TB & Độ lệch fold \\
+\midrule
+gốc & \dots & \dots \\
++ PCA 5 & \dots & \dots \\
++ K-means 8 & \dots & \dots \\
++ cả hai & \dots & \dots \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small Điền bảng này trong log thí nghiệm.}
+\column{0.46\textwidth}
+\textbf{Quy tắc giữ}
+\begin{itemize}
+  \item Tốt lên \textbf{nhiều hơn độ lệch giữa các fold} $\Rightarrow$ giữ
+  \item Tốt lên ít hơn $\Rightarrow$ coi như không đổi, bỏ cho gọn
+\end{itemize}
+\textbf{Bẫy thường gặp}
+\begin{itemize}
+  \item Fit \code{KMeans} / \code{PCA} trên train + test hoặc trên toàn bộ train trước khi chia CV
+  \item Quên chuẩn hóa
+  \item Đưa cột id, cột nhãn vào K-means
+  \item Số cụm (\code{labels\_}) là \textbf{nhãn tên}, không phải số đo: nếu dùng thì one-hot
+\end{itemize}
+\end{columns}
+\end{frame}

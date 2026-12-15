@@ -1,0 +1,222 @@
+% ======================= PHẦN 5: LUYỆN TẬP TRÊN NITRO AI JUDGE =======================
+\section{Luyện tập}
+
+\begin{frame}[fragile]{Nitro AI Judge: nộp bài và tính điểm}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Nitro AI Judge} (\code{judge.nitro-ai.org}): nền tảng chấm tự động, đăng đề thi và đề luyện của nhiều kỳ olympiad AI.
+\begin{itemize}
+  \item Đăng ký tài khoản (\textbf{Sign Up}), mở cuộc thi, chọn bài; tải \textbf{Train Data}, \textbf{Test Data}, \textbf{Sample Output}
+  \item Nộp \textbf{một} file CSV kết quả (bắt buộc), có ô tải kèm mã nguồn
+\end{itemize}
+\textbf{Định dạng chung} của file kết quả:
+\begin{minted}{text}
+subtaskID,datapointID,answer
+1,1,42
+2,PAT_9050,Neurology
+2,PAT_9051,Cardiology
+\end{minted}
+{\footnotesize Mọi subtask chung một file; \code{datapointID} của mỗi subtask theo quy định riêng trong đề.}
+\column{0.46\textwidth}
+\textbf{Điểm từ metric:} nội suy tuyến tính giữa hai ngưỡng của đề
+\[
+\text{điểm} = a + (b-a)\,\frac{M - M_{\text{thấp}}}{M_{\text{cao}} - M_{\text{thấp}}}
+\]
+{\small $M$: metric đạt được; dưới $M_{\text{thấp}}$ được rất ít hoặc 0 điểm; từ $M_{\text{cao}}$ trở lên được tối đa.}
+
+\vspace{4pt}
+\textbf{Đọc đề, trả lời trước khi viết code:}
+\begin{enumerate}\footnotesize
+  \item Có mấy subtask, mỗi subtask bao nhiêu điểm?
+  \item Subtask nào chỉ cần pandas (đếm, trung bình)?
+  \item Metric và hai ngưỡng của subtask mô hình?
+  \item \code{datapointID} và \code{answer} của từng subtask ghi thế nào?
+\end{enumerate}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Năm bài luyện tập}
+\begin{center}
+\includegraphics[width=0.66\textwidth]{bac_thang_5_bai}
+\end{center}
+\vspace{-2pt}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{cl>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+Bài & Tên & Cuộc thi trên Nitro & Vì sao khó hơn bài trước \\
+\midrule
+1 & Gigel \& LLMs & Cram School Beginner 2 & một subtask, ngưỡng tối đa F1 0,8 \\
+2 & AutoValue & Cram School Intermediate 1 & cột chữ lộn xộn, nhiều giá trị \\
+3 & COVID-19 & Cram School Intermediate 2 & tweet nhiễu, nhiều lớp cảm xúc \\
+4 & Code Blue Protocol & Christmas Training Special & hai nhãn, văn bản + số, ngưỡng tối đa rất cao \\
+5 & Golden Card of the Codru & Republic of Moldova -- Simulation \#1 & nhãn nhiễu, khoảng điểm hẹp \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+% ----------------------- Bài 1 -----------------------
+\begin{frame}{Bài 1 · Gigel \& LLMs}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item Khoảng 2\,500 văn bản có nhãn \textbf{chủ đề} (thể thao, văn hóa\dots); dự đoán chủ đề cho văn bản test
+  \item Một subtask, 100 điểm
+  \item Metric: \textbf{F1}; F1 $<$ 0,56: 3 điểm; 0,56--0,8: tuyến tính 10--90; F1 $\ge$ 0,8: 100 điểm
+  \item Nộp sai định dạng: 0 điểm, không tính vào số lần nộp
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item Biểu diễn văn bản: túi từ, TF-IDF
+  \item Tách theo từ, theo ký tự; \code{ngram\_range}
+  \item Mô hình tuyến tính cho ma trận thưa
+  \item F1 nhiều lớp: macro, weighted, micro
+  \item \code{StratifiedKFold}: giữ tỷ lệ các lớp trong mỗi fold
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/cram-school-educational-2/2/view}}
+\end{frame}
+
+% ----------------------- Bài 2 -----------------------
+\begin{frame}{Bài 2 · AutoValue -- Predicting Car Prices}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item Tin rao bán xe: hãng, mẫu, năm, động cơ, số xi-lanh, nhiên liệu, số dặm, hộp số, phiên bản, kiểu thân, màu, dẫn động\dots
+  \item \textbf{Subtask 1} (20 điểm): trung bình giá theo số xi-lanh trên train; nộp giá trị lớn nhất
+  \item \textbf{Subtask 2} (80 điểm): dự đoán \code{price} cho test
+  \item Metric: $R^2 = 1 - \dfrac{\sum (y - \hat y)^2}{\sum (y - \bar y)^2}$
+\end{itemize}
+{\small $R^2=1$: đúng hoàn toàn; $R^2=0$: ngang với luôn đoán trung bình.}
+
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item \code{groupby} cho subtask thống kê
+  \item Tách số từ chuỗi: \code{str.extract}, regex, \code{pd.to\_numeric}
+  \item Cột chữ nhiều giá trị: tần suất, \textbf{target encoding trong fold}
+  \item Nhãn lệch phải: log-target, đảo log khi xuất
+  \item Gradient boosting, early stopping
+  \item Permutation importance để chọn cột
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/cram-school-training-1/3/view}}
+\end{frame}
+
+% ----------------------- Bài 3 -----------------------
+\begin{frame}{Bài 3 · COVID-19}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item Tweet đăng trong đại dịch COVID-19, mỗi tweet có nhãn \code{Sentiment}
+  \item \textbf{Subtask 1} (10 điểm): ngày có nhiều tweet nhất trong train
+  \item \textbf{Subtask 2} (90 điểm): dự đoán \code{Sentiment} cho test
+  \item Metric: \textbf{F1} (đề ghi theo thang 0--100); dưới 30: 5 điểm; 30--55: 20--70; 55--70: 70--85; từ 70: 90 điểm
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item Đọc ngày: \code{pd.to\_datetime}, \code{dt.date}, \code{value\_counts}
+  \item TF-IDF theo từ và theo ký tự, ghép hai biểu diễn
+  \item Văn bản mạng xã hội: chữ hoa, @tên, \#hashtag, đường link, biểu tượng cảm xúc; ảnh hưởng của \code{lowercase}, \code{token\_pattern}
+  \item LogisticRegression, LinearSVC; tham số \code{C}
+  \item F1 nhiều lớp, \code{classification\_report} trên OOF
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/intermediate-2/2/view}}
+\end{frame}
+
+% ----------------------- Bài 4 -----------------------
+\begin{frame}{Bài 4 · Code Blue Protocol -- AI Triage System}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item 12\,000 bệnh nhân train, 3\,000 test: mô tả triệu chứng (văn bản tự do, có lỗi gõ) + tuổi, nhịp tim, huyết áp tâm thu, SpO\textsubscript{2}, nhiệt độ
+  \item \textbf{Subtask 1} (40 điểm): khoa khám từ mô tả triệu chứng; \textbf{accuracy} 0,70 $\to$ 0,995
+  \item \textbf{Subtask 2} (60 điểm): mức khẩn cấp 0/1/2 từ mọi cột; \textbf{F1 macro} 0,65 $\to$ 0,985
+  \item Đề có ví dụ: mô tả ``đau ngực dữ dội'' nhưng sinh hiệu ổn định vẫn chỉ ở mức 0 hoặc 1
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item TF-IDF theo ký tự: bền với lỗi gõ
+  \item \code{ColumnTransformer} ghép văn bản và cột số (bẫy \code{"text"} / \code{["text"]})
+  \item Xác suất OOF của mô hình văn bản làm đặc trưng cho mô hình khác
+  \item Tạo đặc trưng từ cột số: ngưỡng, tỷ lệ, tương tác
+  \item Gradient boosting; F1 macro và lớp hiếm
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/christmas-special-2025/3/view}}
+\end{frame}
+
+% ----------------------- Bài 5 -----------------------
+\begin{frame}{Bài 5 · The Golden Card of the Codru}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item Mỗi dòng là một thẻ thanh toán, các cột đã gộp sẵn từ lịch sử giao dịch và thông tin cửa hàng; nhãn là \textbf{điểm trung thành} (số thực)
+  \item \textbf{Subtask 1} (10 điểm): đếm số thẻ theo 4 khoảng nhãn
+  \item \textbf{Subtask 2} (20 điểm): đếm số thẻ theo 4 khoảng \code{hist\_transactions\_count}
+  \item \textbf{Subtask 3} (70 điểm): dự đoán điểm trung thành; \textbf{RMSE} 4 $\to$ 3,665 (càng nhỏ càng tốt)
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item Đếm theo khoảng: \code{pd.cut}, chú ý dấu $<$ và $\le$ ở biên
+  \item RMSE bình phương sai số: \textbf{rất nhạy với giá trị ngoại lai}; xem phân phối nhãn trước
+  \item Gradient boosting, early stopping, các tham số chống overfit
+  \item Đặc trưng tỷ lệ, thống kê theo nhóm, ngày giờ
+  \item K-means, PCA làm đặc trưng
+  \item OOF, ensemble; so cải thiện với độ lệch giữa các fold
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/rm-olimpiada-ai/simulation-1/2/view}}
+\end{frame}
+
+% ----------------------- Log thí nghiệm -----------------------
+\begin{frame}{Log thí nghiệm: mỗi thay đổi một dòng}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{clcccl}
+\toprule
+\# & Thay đổi (chỉ \textbf{một} so với dòng được giữ gần nhất) & CV TB & Lệch fold & Giữ? & Nộp \\
+\midrule
+1 & baseline: TF-IDF từ (1,1) + LR & \dots & \dots & có & điểm \dots \\
+2 & \code{ngram\_range=(1, 2)} & \dots & \dots & \dots & \\
+3 & thêm TF-IDF ký tự (2,5) & \dots & \dots & \dots & \\
+4 & \code{C=4} & \dots & \dots & \dots & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{4pt}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Quy tắc}
+\begin{itemize}
+  \item Đổi \textbf{một thứ} mỗi lần, cùng \code{cv}, cùng seed
+  \item Giữ khi CV tốt lên \textbf{rõ hơn} độ lệch giữa các fold
+  \item Ghi cả thí nghiệm thất bại: tránh thử lại
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Vì sao cần?}
+\begin{itemize}
+  \item Biết điểm tốt nhất đến từ cấu hình nào để tái tạo
+  \item Cột ``Nộp'' giúp so CV với điểm trên cổng nộp: lệch nhiều $\Rightarrow$ cách chia CV chưa giống đề
+\end{itemize}
+\end{columns}
+\end{frame}

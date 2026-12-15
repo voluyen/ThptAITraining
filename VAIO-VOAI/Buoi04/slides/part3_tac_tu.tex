@@ -1,0 +1,254 @@
+% ======================= PHẦN 3: TÁC TỬ VÀ HỌC TĂNG CƯỜNG =======================
+\section{Tác tử và học tăng cường}
+
+% Lưới MDP 4x4: ô 5 vật cản, ô 7 hố (-1), ô 15 đích (+1). Tham số: nội dung từng ô (16 giá trị, theo hàng)
+\newcommand{\luoimdp}[2][0.78]{%
+\begin{tikzpicture}[scale=#1, every node/.style={font=\scriptsize}]
+  \foreach \v [count=\i from 0] in {#2} {
+    \pgfmathtruncatemacro{\r}{\i/4}
+    \pgfmathtruncatemacro{\c}{\i-4*\r}
+    \ifnum\i=5 \fill[gray!55] (\c,-\r) rectangle ++(1,-1); \fi
+    \node at (\c+0.5,-\r-0.5) {\v};
+  }
+  \draw[step=1, gray!60] (0,0) grid (4,-4);
+  \draw[thick, structure] (3,-3) rectangle (4,-4);
+  \draw[thick, black, dashed] (3,-1) rectangle (4,-2);
+\end{tikzpicture}}
+
+\begin{frame}{Tác tử, môi trường, phần thưởng}
+\begin{center}
+\includegraphics[width=0.74\textwidth]{tac_tu}
+\end{center}
+\vspace{-4pt}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{itemize}\small
+  \item \textbf{Tác tử} (agent): bên ra quyết định
+  \item \textbf{Môi trường}: mọi thứ còn lại; nhận hành động, trả trạng thái mới và \textbf{phần thưởng} $r$ (một con số)
+  \item \textbf{Tập} (episode): một lượt chơi từ đầu tới khi kết thúc
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Tổng phần thưởng có chiết khấu}
+\[
+G = r_1 + \gamma r_2 + \gamma^2 r_3 + \dots
+\]
+{\small $\gamma = 0{,}9$: phần thưởng sau 10 bước chỉ còn $0{,}9^{10} \approx 0{,}35$ giá trị $\Rightarrow$ tác tử thích tới đích sớm.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Bandit nhiều tay: khám phá hay khai thác?}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{minted}{python}
+def chon_eps(q, eps, rng):
+    if rng.random() < eps:       # khám phá
+        return rng.randrange(len(q))
+    return int(np.argmax(q))     # khai thác
+
+def chon_ucb(q, n, t, c=2.0):
+    if 0 in n:                   # tay chưa thử
+        return n.index(0)
+    diem = [q[i] + math.sqrt(c * math.log(t) / n[i])
+            for i in range(len(q))]
+    return int(np.argmax(diem))
+
+# kéo tay a, nhận phần thưởng r:
+n[a] += 1
+q[a] += (r - q[a]) / n[a]   # trung bình cộng dồn
+\end{minted}
+\column{0.46\textwidth}
+\begin{itemize}\small
+  \item $K$ máy (tay), mỗi máy thắng với xác suất \textbf{chưa biết}; chỉ có một trạng thái
+  \item $q_a$: phần thưởng trung bình đã thấy của tay $a$; $n_a$: số lần đã kéo
+  \item \textbf{$\varepsilon$-greedy}: xác suất $\varepsilon$ chọn ngẫu nhiên, còn lại chọn tay có $q$ lớn nhất
+  \item \textbf{UCB}: cộng thêm ``phần thưởng cho sự chưa chắc chắn'' $\sqrt{c \ln t / n_a}$; tay ít được thử có phần cộng lớn
+\end{itemize}
+\textbf{Ví dụ}: 3 tay, xác suất thật 0,2 / 0,5 / 0,7; 2\,000 lượt. $\varepsilon = 0{,}1$ kéo tay 3 \textbf{1\,787} lần; UCB kéo \textbf{1\,746} lần.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Quá trình quyết định Markov (MDP)}
+\begin{columns}[T]
+\column{0.56\textwidth}
+MDP gồm $\langle S, A, P, R, \gamma \rangle$:
+\begin{itemize}\small
+  \item $S$: tập trạng thái; $A$: tập hành động
+  \item $P(s' \mid s, a)$: xác suất tới $s'$ khi làm $a$ ở $s$
+  \item $R$: phần thưởng; $\gamma$: hệ số chiết khấu
+  \item \textbf{Markov}: bước tiếp theo chỉ phụ thuộc trạng thái hiện tại, không phụ thuộc đường đã đi
+\end{itemize}
+\textbf{Lưới ví dụ $4\times4$} (ô đánh số 0--15 theo hàng)
+\begin{itemize}\small
+  \item Ô 5 là vật cản; ô 15 là đích ($+1$); ô 7 là hố ($-1$); vào đích hoặc hố thì kết thúc
+  \item Mỗi bước khác: $-0{,}04$; $\gamma = 0{,}9$
+  \item \textbf{Trượt}: 0,8 đi đúng hướng, 0,1 lệch sang mỗi bên (vuông góc); đâm tường hoặc vật cản thì đứng yên
+\end{itemize}
+\column{0.40\textwidth}
+\begin{center}
+\luoimdp[0.82]{0,1,2,3,4,5,6,7{\tiny\,(hố)},8,9,10,11,12,13,14,15{\tiny\,(đích)}}
+
+\vspace{6pt}
+\begin{tikzpicture}[scale=0.6, every node/.style={font=\scriptsize}]
+  \draw[->, thick] (0,0) -- (0,1.2) node[above] {0,8};
+  \draw[->] (0,0) -- (-1.2,0) node[left] {0,1};
+  \draw[->] (0,0) -- (1.2,0) node[right] {0,1};
+  \fill (0,0) circle (2pt);
+  \node[below, font=\tiny] at (0,-0.1) {định đi lên};
+\end{tikzpicture}
+\end{center}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Giá trị trạng thái và phương trình Bellman}
+\textbf{Giá trị tối ưu} $V^*(s)$: tổng phần thưởng có chiết khấu kỳ vọng nếu bắt đầu ở $s$ và luôn chọn hành động tốt nhất.
+\[
+V^*(s) = \max_{a} \sum_{s'} P(s' \mid s, a)\,\bigl[R(s, a, s') + \gamma\, V^*(s')\bigr]
+\]
+\[
+\pi^*(s) = \operatorname*{arg\,max}_{a} \sum_{s'} P(s' \mid s, a)\,\bigl[R(s, a, s') + \gamma\, V^*(s')\bigr]
+\]
+\begin{columns}[T]
+\column{0.45\textwidth}
+\begin{itemize}\small
+  \item Đọc: ``giá trị ô này $=$ hành động tốt nhất của (phần thưởng bước này $+$ $\gamma\times$ giá trị ô tới), lấy trung bình theo xác suất''
+  \item Trạng thái kết thúc: $V = 0$ (phần thưởng đã nhận khi bước vào)
+  \item Biểu thức trong $\max$ gọi là $Q^*(s, a)$: giá trị của cặp (trạng thái, hành động)
+\end{itemize}
+\column{0.53\textwidth}
+\textbf{Kiểm tra một ô} (ô 14, hành động sang phải), với $V(10) = 0{,}787$, $V(14) = 0{,}948$:
+\begin{itemize}\small
+  \item 0,8: vào đích: $1 + 0{,}9 \cdot 0 = 1$
+  \item 0,1: lệch xuống, đâm tường, ở lại 14: $-0{,}04 + 0{,}9 \cdot 0{,}948$
+  \item 0,1: lệch lên ô 10: $-0{,}04 + 0{,}9 \cdot 0{,}787$
+\end{itemize}
+{\small Tổng: $0{,}8 + 0{,}0813 + 0{,}0668 = 0{,}948$ $= V(14)$: bảng giá trị thỏa phương trình.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Value iteration}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{minted}{python}
+def q_sa(V, s, a, g=0.9):
+    return sum(p * (phan_thuong(s2) + g * V[s2])
+               for p, s2 in chuyen(s, a))
+
+def value_iteration(g=0.9, tol=1e-8):
+    V = np.zeros(16)
+    while True:
+        V_moi = V.copy()
+        for s in O_THUONG:   # trừ vật cản, kết thúc
+            V_moi[s] = max(q_sa(V, s, a, g)
+                           for a in range(4))
+        if np.abs(V_moi - V).max() < tol:
+            return V_moi
+        V = V_moi
+
+V = value_iteration()
+pi = {s: int(np.argmax([q_sa(V, s, a)
+                        for a in range(4)]))
+      for s in O_THUONG}
+\end{minted}
+\column{0.40\textwidth}
+\begin{itemize}\small
+  \item Bắt đầu $V = 0$; mỗi vòng áp phương trình Bellman cho \textbf{mọi} trạng thái
+  \item Dừng khi thay đổi lớn nhất nhỏ hơn \code{tol}; lưới ví dụ hội tụ sau 29 vòng
+  \item \code{chuyen(s, a)}: danh sách \code{(xác suất, ô tới)}; tổng xác suất phải bằng 1
+  \item \code{O\_THUONG}: các ô không phải vật cản, không phải trạng thái kết thúc
+  \item $\gamma < 1$: luôn hội tụ, không phụ thuộc giá trị khởi đầu
+\end{itemize}
+{\small \textbf{Bẫy}: phần thưởng tính khi \textbf{vào} hay khi \textbf{rời} ô? Đâm tường có bị trừ? Gom vào một hàm \code{phan\_thuong}.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Kết quả trên lưới ví dụ}
+\begin{columns}[T]
+\column{0.40\textwidth}
+\centering
+\textbf{Bảng giá trị} $V^*$\\[4pt]
+\luoimdp[0.95]{0.306,0.243,0.333,0.114,0.411,,0.473,$-1$,0.524,0.655,0.787,0.948,0.618,0.771,0.948,$+1$}
+\column{0.30\textwidth}
+\centering
+\textbf{Chính sách} $\pi^*$\\[4pt]
+\luoimdp[0.95]{$\downarrow$,$\rightarrow$,$\downarrow$,$\leftarrow$,$\downarrow$,,$\downarrow$,$-1$,$\rightarrow$,$\rightarrow$,$\downarrow$,$\downarrow$,$\rightarrow$,$\rightarrow$,$\rightarrow$,$+1$}
+\column{0.26\textwidth}
+\small
+\textbf{Đọc kết quả}
+\begin{itemize}
+  \item Ô 3 ngay trên hố: chọn \textbf{sang trái}, tránh xa hố dù đích ở phía dưới
+  \item Ô 6 bên trái hố: đi \textbf{xuống}; nếu đi sang phải, 0,8 rơi vào hố; đi xuống chỉ 0,1 lệch vào hố
+\end{itemize}
+\end{columns}
+\vspace{6pt}
+\textbf{Kiểm tra hợp lý}: giá trị tăng dần khi lại gần đích; ô cạnh hố có giá trị thấp; mũi tên không bao giờ chỉ thẳng vào hố hoặc vật cản (trừ khi mọi hướng khác đều tệ hơn).
+\end{frame}
+
+\begin{frame}[fragile]{Q-learning: học khi không biết $P$}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+Q = np.zeros((16, 4))
+for tap in range(20000):
+    s = 0
+    for _ in range(100):
+        if rng.random() < eps:
+            a = rng.randrange(4)
+        else:
+            a = int(Q[s].argmax())
+        s2, r, ket = moi_truong.buoc(s, a)
+        muc_tieu = r if ket else r + g * Q[s2].max()
+        Q[s, a] += alpha * (muc_tieu - Q[s, a])
+        s = s2
+        if ket:
+            break
+\end{minted}
+\[
+Q(s,a) \leftarrow Q(s,a) + \alpha\,\bigl[r + \gamma \max_{a'} Q(s', a') - Q(s,a)\bigr]
+\]
+\column{0.44\textwidth}
+\begin{itemize}\small
+  \item Không cần bảng $P$: chỉ cần \textbf{thử} trong môi trường và quan sát $(s, a, r, s')$
+  \item $\alpha$: tốc độ học (0,1); $\varepsilon$: tỷ lệ khám phá
+  \item Trạng thái kết thúc: mục tiêu chỉ là $r$
+  \item Chính sách: \code{Q[s].argmax()}
+\end{itemize}
+\textbf{So với value iteration} trên cùng lưới (20\,000 tập, seed 0): chính sách khớp \textbf{12/13} ô; giá trị chỉ xấp xỉ.
+
+\vspace{2pt}
+{\small Biết đủ $P$ và $R$: dùng value iteration (chính xác, nhanh). Chỉ có môi trường để thử: Q-learning.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Ước lượng mô hình từ dữ liệu đã ghi}
+\begin{columns}[T]
+\column{0.52\textwidth}
+Dữ liệu là các dòng $(s, a, r, s')$ đã ghi sẵn:
+\begin{minted}{python}
+from collections import Counter, defaultdict
+dem = Counter((s, a, s2) for s, a, r, s2 in log)
+n_sa = Counter((s, a) for s, a, r, s2 in log)
+P_hat = {(s, a, s2): k / n_sa[(s, a)]
+         for (s, a, s2), k in dem.items()}
+
+tong_r = defaultdict(float)
+for s, a, r, s2 in log:
+    tong_r[(s, a, s2)] += r
+R_hat = {k: tong_r[k] / dem[k]
+         for k in dem}
+\end{minted}
+\[
+\hat P(s' \mid s, a) = \frac{N(s, a, s')}{N(s, a)}
+\]
+\column{0.44\textwidth}
+\begin{itemize}\small
+  \item Đếm tần suất: ước lượng hợp lý cực đại (maximum likelihood)
+  \item Có $\hat P$, $\hat R$ rồi thì dùng value iteration như khi biết mô hình (\textbf{học dựa trên mô hình})
+  \item \textbf{Ví dụ}: 3\,000 dòng ngẫu nhiên trên lưới $4\times4$: cặp (ô 0, sang phải) có 49 lần, $\hat P = 0{,}837$ (thật: 0,8)
+\end{itemize}
+\textbf{Câu hỏi khi dữ liệu thưa}
+\begin{itemize}\small
+  \item Cặp $(s, a)$ chỉ có 1--2 lần: ước lượng tin được bao nhiêu? (sai số chuẩn $\approx \sqrt{p(1-p)/N}$)
+  \item Cặp \textbf{chưa từng xuất hiện}: giả định gì?
+\end{itemize}
+\end{columns}
+\end{frame}

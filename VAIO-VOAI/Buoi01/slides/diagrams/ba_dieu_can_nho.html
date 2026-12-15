@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ba điều cần nhớ: Pipeline, CV, file nộp đúng</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #f5f5f5; color: #2d3142;
+           min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 0.66rem; font-weight: 500;
+               letter-spacing: 0.18em; text-transform: uppercase; color: #4f5d75; margin-bottom: 0.5rem; }
+    h1 { font-family: 'Instrument Serif', 'Noto Serif', serif; font-size: 2rem; font-weight: 400;
+         letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 640px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Steps · Diagram Design</p>
+    <h1>Ba điều cần nhớ: Pipeline, CV, file nộp đúng</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 640 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ba-dieu-can-nho-title ba-dieu-can-nho-desc">
+        <title id="ba-dieu-can-nho-title">Ba điều cần nhớ: Pipeline, CV, file nộp đúng</title>
+        <desc id="ba-dieu-can-nho-desc">Ba bước theo thứ tự: đặt mọi bước có fit trong Pipeline, đo bằng validation tách giống cách đề tách test (không rõ thì so train với test), và kiểm tra file nộp đúng cột, kiểu, thang, ghép theo ID.</desc>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+<g aria-hidden="true">
+<rect x="20" y="72" width="200" height="40" fill="rgba(45,49,66,0.05)" data-role="rail" data-step="pipeline" data-index="1"/>
+<rect x="220" y="72" width="200" height="40" fill="rgba(45,49,66,0.09)" data-role="rail" data-step="cv" data-index="2"/>
+<rect x="420" y="72" width="200" height="40" fill="rgba(45,49,66,0.05)" data-role="rail" data-step="id" data-index="3"/>
+</g>
+<g font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="600" letter-spacing="0.14em" text-anchor="middle">
+<text x="120" y="24" fill="#4f5d75" data-role="number" data-step="pipeline">01</text>
+<text x="320" y="24" fill="#4f5d75" data-role="number" data-step="cv">02</text>
+<text x="520" y="24" fill="#4f5d75" data-role="number" data-step="id">03</text>
+</g>
+<line x1="120" y1="32" x2="120" y2="60" stroke="#bfc0c0" stroke-width="1"/>
+<line x1="320" y1="32" x2="320" y2="60" stroke="#bfc0c0" stroke-width="1"/>
+<line x1="520" y1="32" x2="520" y2="60" stroke="#bfc0c0" stroke-width="1"/>
+<g aria-hidden="true" fill="#f5f5f5" stroke-width="1">
+<circle cx="120" cy="92" r="28" stroke="#2d3142" data-role="medallion" data-step="pipeline"/>
+<circle cx="320" cy="92" r="28" stroke="#2d3142" data-role="medallion" data-step="cv"/>
+<circle cx="520" cy="92" r="28" stroke="#2d3142" data-role="medallion" data-step="id"/>
+</g>
+<g transform="translate(108,80)" aria-hidden="true" fill="none" stroke="#2d3142" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M5 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M7 8l0 8" /> <path d="M7 8a4 4 0 0 0 4 4h4" /></g>
+<text x="120" y="148" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Pipeline</text>
+<g transform="translate(308,80)" aria-hidden="true" fill="none" stroke="#2d3142" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8.04l-12.122 12.124a2.857 2.857 0 1 1 -4.041 -4.04l12.122 -12.124" /> <path d="M7 13h8" /> <path d="M19 15l1.5 1.6a2 2 0 1 1 -3 0l1.5 -1.6" /> <path d="M15 3l6 6" /></g>
+<text x="320" y="148" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Đo trước, nộp sau</text>
+<g transform="translate(508,80)" aria-hidden="true" fill="none" stroke="#2d3142" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4" /> <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /></g>
+<text x="520" y="148" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">File nộp đúng</text>
+<text x="120" y="170" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Mọi bước có fit</text>
+<text x="120" y="186" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">nằm trong Pipeline;</text>
+<text x="120" y="202" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">test chỉ transform,</text>
+<text x="120" y="218" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">predict</text>
+<text x="520" y="170" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Đúng cột, kiểu, thang</text>
+<text x="520" y="186" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">như sample;</text>
+<text x="520" y="202" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ghép theo ID;</text>
+<text x="520" y="218" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">đọc lại rồi mới nộp</text>
+<text x="320" y="170" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Tách validation như</text>
+<text x="320" y="186" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">đề tách test (không rõ:</text>
+<text x="320" y="202" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">so train với test);</text>
+<text x="320" y="218" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">giữ thay đổi hơn rõ</text>
+<text x="320" y="234" fill="#4f5d75" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">độ dao động điểm</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

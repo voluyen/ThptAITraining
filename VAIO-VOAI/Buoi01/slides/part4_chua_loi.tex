@@ -1,0 +1,154 @@
+% ======================= PHẦN 4: CHỮA LỖI =======================
+\section{Chữa lỗi}
+
+\begin{frame}{Kết quả tham khảo bài Yield}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\vspace{4pt}
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+Mô hình & RMSE CV & Test ẩn \\
+\midrule
+\textcolor{neutral}{Dummy (đoán trung bình)} & \textcolor{neutral}{660} & \textcolor{neutral}{539} \\
+Ridge($\alpha$=10) & 489 & \\
+RandomForest & 500 & \\
+\textbf{RandomForest + log} & \textbf{465} & \textbf{310} \\
+RF + log, quên đảo & & \alert{787} \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small RMSE từng fold của RF + log: 594, 205, 632, 638, 254.}
+\column{0.42\textwidth}
+\textbf{Vì sao test ẩn (310) thấp hơn CV (465)?}
+\begin{itemize}
+  \item Hai hộ cực lớn (16\,800 và 14\,400) nằm trong \textbf{train}
+  \item Fold nào chứa chúng thì RMSE cao
+  \item RMSE rất nhạy với ngoại lệ: dùng CV để so sánh tương đối giữa các mô hình, không để đoán chính xác điểm
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Lỗi 1: fit scaler/encoder trên cả train lẫn test (rò rỉ dữ liệu)}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\alert{\textbf{Sai}}
+\begin{minted}{python}
+full = pd.concat([X, X_test])
+sc = StandardScaler().fit(full)  # thấy test
+X_s = sc.transform(X)
+cross_val_score(model, X_s, y)   # lạc quan
+\end{minted}
+\begin{itemize}
+  \item Thống kê (trung bình, độ lệch, danh mục) lấy cả từ test và fold chấm
+  \item Điểm CV đẹp hơn thật, chọn sai mô hình
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Đúng}
+\begin{minted}{python}
+pipe = Pipeline([("pre", pre),
+                 ("model", model)])
+cross_val_score(pipe, X, y, cv=cv)
+pipe.fit(X, y)          # chỉ train
+pipe.predict(X_test)    # chỉ transform
+\end{minted}
+\begin{itemize}
+  \item Mọi bước có \code{fit} nằm \textbf{trong} Pipeline
+  \item Test chỉ đi qua \code{transform} và \code{predict}
+\end{itemize}
+\end{columns}
+\vspace{4pt}
+\centering\small Cùng quy tắc cho mọi bước học từ dữ liệu, kể cả target encoding, PCA, K-means.
+\end{frame}
+
+\begin{frame}[fragile]{Lỗi 2--3: sai thứ tự hoặc thiếu ID, sai kiểu cột dự đoán}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Lỗi 2: ID}
+\begin{minted}{python}
+# Sai: dán theo vị trí  -> 0.808
+pd.DataFrame({"ID": sample["ID"], "y": pred})
+# Sai: thừa cột index
+sub.to_csv("sub.csv")   # thiếu index=False
+# Đúng: ghép theo ID    -> 0.889
+sample[["ID"]].merge(pred_df, on="ID",
+                     how="left")
+\end{minted}
+\column{0.48\textwidth}
+\textbf{Lỗi 3: kiểu dự đoán}
+\begin{minted}{python}
+best.predict_proba(X_test)[:, 1]  # xác suất
+# cham_diem.py -> FILE KHÔNG HỢP LỆ:
+#   bank_account chỉ được nhận 0 hoặc 1
+\end{minted}
+\begin{itemize}
+  \item Đề cần \textbf{0/1} hay \textbf{xác suất}? Đọc kỹ metric
+  \item Nhãn \code{"Yes"/"No"} hay \code{1/0}? Xem \code{sample}
+  \item Ra \code{1.0} thay vì \code{1}? Ép \code{.astype(int)} nếu đề cần số nguyên
+\end{itemize}
+\end{columns}
+\vspace{4pt}
+\begin{alertblock}{Thói quen}
+Mở file nộp bằng \code{pd.read\_csv} và so với \code{sample} \textbf{trước mỗi lần nộp}: cột, số dòng, ID, kiểu, NaN.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{Lỗi 4: log nhãn nhưng quên đảo log khi xuất kết quả}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{minted}{python}
+m.fit(X, np.log1p(y))       # tự log nhãn
+pred = m.predict(X_test)    # vẫn ở thang log!
+# đúng: pred = np.expm1(m.predict(X_test))
+\end{minted}
+\vspace{4pt}
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+ & Trung vị dự đoán & RMSE test \\
+\midrule
+Quên đảo & $\approx 6$ & 787 \\
+Đúng & $\approx 430$ & 310 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\column{0.46\textwidth}
+\begin{itemize}
+  \item Quên đảo còn tệ hơn đoán trung bình (RMSE $\approx$ 540 trên test)
+  \item Phát hiện nhanh: \code{sub["Yield"].describe()}, so với \code{train["Yield"].describe()}
+  \item Cách an toàn: \code{TransformedTargetRegressor} tự đảo
+\end{itemize}
+\vspace{4pt}
+\textbf{Bẫy phụ:} Ridge + log có fold RMSE hơn 48\,000: ngoại suy $\hat z$ lớn thì $e^{\hat z}$ bùng nổ. Kẹp dự đoán bằng \code{np.clip}.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Checklist trước mỗi lần nộp}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{center}
+\small
+\begin{tabular}{cl}
+\toprule
+& Kiểm tra \\
+\midrule
+1 & Tên và thứ tự cột giống \code{sample} \\
+2 & Số dòng $=$ \code{len(sample)} \\
+3 & Tập ID trùng \code{sample}, \textbf{ghép bằng merge} \\
+4 & Không NaN, không âm (nếu vô lý) \\
+5 & Đúng kiểu: 0/1, nhãn chữ hay xác suất \\
+6 & Đúng thang: đã đảo log/chuẩn hóa nhãn \\
+7 & \code{to\_csv(..., index=False)}, tên có điểm CV \\
+\bottomrule
+\end{tabular}
+\end{center}
+\column{0.41\textwidth}
+\begin{exampleblock}{Kiểm nhanh}
+Đọc lại file vừa lưu bằng \code{pd.read\_csv}, xem \code{shape}, \code{head()}, \code{isna().sum()}, \code{describe()} và so với \code{sample}.
+\end{exampleblock}
+\vspace{4pt}
+Mục 7: \textbf{một lần nhìn tên file}.
+\end{columns}
+\end{frame}

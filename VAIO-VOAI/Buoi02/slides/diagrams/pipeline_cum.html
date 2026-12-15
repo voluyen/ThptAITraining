@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>K-means và PCA làm đặc trưng, đặt trong Pipeline</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #f5f5f5; color: #2d3142;
+           min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .eyebrow { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 0.66rem; font-weight: 500;
+               letter-spacing: 0.18em; text-transform: uppercase; color: #4f5d75; margin-bottom: 0.5rem; }
+    h1 { font-family: 'Instrument Serif', 'Noto Serif', serif; font-size: 2rem; font-weight: 400;
+         letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 280px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Diagram Design</p>
+    <h1>K-means và PCA làm đặc trưng, đặt trong Pipeline</h1>
+    <div class="diagram-container">
+<svg viewBox="0 0 660 196" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pipeline-cum-title pipeline-cum-desc">
+<title id="pipeline-cum-title">K-means và PCA làm đặc trưng, đặt trong Pipeline</title>
+<desc id="pipeline-cum-desc">Cột số được chuẩn hóa, rồi tách hai nhánh PCA và K-means; kết quả nối với cột gốc trước khi vào mô hình.</desc>
+<defs>
+  <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+  <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+  <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<rect x="12" y="70" width="92" height="50" rx="6" fill="#f5f5f5"/>
+<rect x="12" y="70" width="92" height="50" rx="6" fill="rgba(45,49,66,0.08)" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<text x="58.0" y="92.0" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Cột số</text>
+<text x="58.0" y="109.0" fill="#4f5d75" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">X</text>
+<rect x="128" y="70" width="104" height="50" rx="6" fill="#f5f5f5"/>
+<rect x="128" y="70" width="104" height="50" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="180.0" y="92.0" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Chuẩn hóa</text>
+<text x="180.0" y="109.0" fill="#4f5d75" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">STANDARDSCALER</text>
+<line x1="104" y1="95" x2="126" y2="95" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="272" y="14" width="150" height="50" rx="6" fill="#f5f5f5"/>
+<rect x="272" y="14" width="150" height="50" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="347.0" y="36.0" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">PCA</text>
+<text x="347.0" y="53.0" fill="#4f5d75" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">→ VÀI THÀNH PHẦN</text>
+<rect x="272" y="126" width="150" height="50" rx="6" fill="#f5f5f5"/>
+<rect x="272" y="126" width="150" height="50" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="347.0" y="148.0" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">K-means</text>
+<text x="347.0" y="165.0" fill="#4f5d75" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">→ K KHOẢNG CÁCH</text>
+<path d="M232 95 L252 95 L252 39 L270 39" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M252 95 L252 151 L270 151" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="462" y="70" width="92" height="50" rx="6" fill="#f5f5f5"/>
+<rect x="462" y="70" width="92" height="50" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="508.0" y="92.0" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Nối cột</text>
+<text x="508.0" y="109.0" fill="#4f5d75" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">+ CỘT GỐC</text>
+<path d="M422 39 L442 39 L442 88 L460 88" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M422 151 L442 151 L442 102 L460 102" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="578" y="70" width="70" height="50" rx="6" fill="#f5f5f5"/>
+<rect x="578" y="70" width="70" height="50" rx="6" fill="#4f5d75" stroke="#4f5d75" stroke-width="1"/>
+<text x="613.0" y="99.9" fill="#ffffff" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Mô hình</text>
+<line x1="554" y1="95" x2="576" y2="95" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="120" y="4" width="312" height="186" rx="8" fill="none" stroke="#bf4520" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="126" y="186" fill="#bf4520" font-size="11.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">fit chỉ trên phần học của từng fold</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,213 @@
+% ======================= PHẦN 4: VĂN BẢN CƠ BẢN =======================
+\section{Baseline văn bản: TF-IDF}
+
+\begin{frame}{Biến văn bản thành bảng số}
+\begin{center}
+\includegraphics[width=0.88\textwidth]{tfidf}
+\end{center}
+\begin{itemize}
+  \item Mô hình chỉ nhận số: mỗi văn bản phải thành \textbf{một dòng số} có cùng số cột
+  \item \textbf{Túi từ} (bag of words): mỗi cột là một từ; ô = số lần từ đó xuất hiện. Bỏ qua thứ tự từ
+  \item \textbf{TF-IDF}: túi từ có trọng số, từ xuất hiện ở quá nhiều văn bản (``là'', ``và'') bị giảm trọng số
+\end{itemize}
+\end{frame}
+
+\begin{frame}{TF-IDF tính thế nào?}
+\begin{columns}[T]
+\column{0.50\textwidth}
+Với từ $t$ trong văn bản $d$, trên $n$ văn bản:
+\begin{itemize}
+  \item $\text{tf}(t,d)$: số lần $t$ xuất hiện trong $d$
+  \item $\text{df}(t)$: số văn bản chứa $t$
+  \item $\text{idf}(t) = \ln\dfrac{1+n}{1+\text{df}(t)} + 1$
+  \item $w(t,d) = \text{tf}(t,d)\cdot\text{idf}(t)$, rồi chia mỗi dòng cho độ dài của nó (chuẩn hóa L2)
+\end{itemize}
+{\small Công thức mặc định của \code{TfidfVectorizer} trong sklearn.}
+\column{0.46\textwidth}
+\textbf{Ví dụ:} 3 văn bản
+\begin{center}
+\small
+\begin{tabular}{l}
+d1: ``pin yếu quá'' \\
+d2: ``pin tốt'' \\
+d3: ``giao hàng nhanh'' \\
+\end{tabular}
+
+\vspace{4pt}
+\begin{tabular}{lccc}
+\toprule
+Từ & df & idf & $w$ trong d1 \\
+\midrule
+pin & 2 & 1,29 & 0,47 \\
+yếu & 1 & 1,69 & 0,62 \\
+quá & 1 & 1,69 & 0,62 \\
+\bottomrule
+\end{tabular}
+\end{center}
+``pin'' có ở 2 văn bản nên nhẹ hơn ``yếu'': từ hiếm mang nhiều thông tin hơn về văn bản.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tách theo từ hay theo ký tự?}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Theo từ} (\code{analyzer="word"})
+\begin{itemize}
+  \item \code{ngram\_range=(1, 2)}: thêm cặp từ liền nhau, ví dụ ``không tốt'' khác ``tốt''
+  \item Tiếng Việt: ``điện thoại'' bị tách thành ``điện'', ``thoại''; cặp từ (2-gram) giữ lại được phần nào
+\end{itemize}
+\textbf{Theo ký tự} (\code{analyzer="char\_wb"})
+\begin{itemize}
+  \item Cắt chuỗi $n$ ký tự trong từng từ, ví dụ \code{ngram\_range=(2, 5)}
+  \item Bền với \textbf{lỗi chính tả}, viết tắt, viết không dấu: ``tốt'', ``tôt'', ``tot'' vẫn chung nhiều chuỗi con
+  \item Không cần công cụ tách từ tiếng Việt
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Ghép cả hai}
+\begin{center}
+\small
+\begin{tabular}{lc}
+\toprule
+Biểu diễn & Số cột \\
+\midrule
+từ (1,2) & vừa \\
+ký tự (2,5) & rất nhiều \\
+từ + ký tự & tổng hai bên \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Ghép bằng \code{make\_union(tfidf\_tu, tfidf\_kt)}
+  \item Thử riêng từng loại trước, rồi mới ghép; đo bằng CV
+  \item Nhiều cột không sao: mô hình tuyến tính xử lý tốt ma trận thưa
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Các tham số của \code{TfidfVectorizer}}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{6.0cm}}
+\toprule
+Tham số & Mặc định & Ý nghĩa, khi nào đổi \\
+\midrule
+\code{lowercase} & \code{True} & đổi về chữ thường; tắt nếu CHỮ HOA mang cảm xúc \\
+\code{ngram\_range} & \code{(1, 1)} & độ dài cụm từ hoặc chuỗi ký tự \\
+\code{min\_df} & 1 & bỏ từ xuất hiện ở ít hơn \code{min\_df} văn bản (lỗi gõ, tên riêng) \\
+\code{max\_df} & 1.0 & bỏ từ có ở quá nhiều văn bản, ví dụ 0.9 \\
+\code{max\_features} & \code{None} & chỉ giữ số cột nhiều nhất này, theo tần suất \\
+\code{sublinear\_tf} & \code{False} & \code{True}: dùng $1+\ln(\text{tf})$, từ lặp 10 lần không nặng gấp 10 \\
+\code{token\_pattern} & từ $\ge 2$ ký tự & mặc định \textbf{bỏ từ 1 ký tự} và dấu câu, kể cả ``:)'' \\
+\code{strip\_accents} & \code{None} & \code{"unicode"} \textbf{xóa dấu tiếng Việt}: chỉ dùng khi chủ ý \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2pt}
+Sau khi fit: \code{vec.get\_feature\_names\_out()} xem các cột; \code{X.shape} xem số cột. Tra đủ tham số bằng \code{TfidfVectorizer?}
+\end{frame}
+
+\begin{frame}[fragile]{Mô hình cho ma trận TF-IDF}
+\small
+\begin{columns}[T]
+\column{0.53\textwidth}
+\begin{minted}{python}
+from sklearn.feature_extraction.text import (
+    TfidfVectorizer)
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import LinearSVC
+
+model = make_pipeline(
+    TfidfVectorizer(ngram_range=(1, 2), min_df=2,
+                    sublinear_tf=True),
+    LogisticRegression(C=4, max_iter=2000))
+cv = StratifiedKFold(5, shuffle=True,
+                     random_state=SEED)
+s = cross_val_score(model, train["text"], y,
+                    cv=cv, scoring="f1_macro")
+\end{minted}
+\column{0.43\textwidth}
+\textbf{Vì sao mô hình tuyến tính?}
+\begin{itemize}
+  \item Hàng chục nghìn cột, phần lớn bằng 0: mô hình tuyến tính học nhanh và ít overfit
+  \item Cây và boosting kém trên ma trận thưa rất rộng
+\end{itemize}
+\textbf{Ba lựa chọn}
+\begin{itemize}
+  \item \code{LogisticRegression}: có \code{predict\_proba}; \code{C} lớn = ít điều chuẩn
+  \item \code{LinearSVC}: thường mạnh hơn một chút, \textbf{không} có xác suất
+  \item \code{ComplementNB}: rất nhanh, làm mốc
+\end{itemize}
+\end{columns}
+\vspace{2pt}
+{\footnotesize \code{TfidfVectorizer} nằm \textbf{trong} Pipeline: mỗi fold xây từ điển và idf chỉ từ phần học. Đầu vào là \textbf{một cột chữ} (\code{train["text"]}), không phải bảng.}
+\end{frame}
+
+\begin{frame}[fragile]{Văn bản và cột số trong cùng một mô hình}
+\small
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{minted}{python}
+pre = ColumnTransformer([
+    ("txt", TfidfVectorizer(sublinear_tf=True),
+            "text"),              # tên cột: chuỗi
+    ("num", StandardScaler(), cot_so),  # danh sách
+])
+model = make_pipeline(pre,
+            LogisticRegression(max_iter=2000))
+
+# đặc trưng thống kê từ văn bản
+s = df["text"]
+df["so_tu"]     = s.str.split().str.len()
+df["so_ky_tu"]  = s.str.len()
+df["ty_le_hoa"] = (s.str.count(r"[A-Z]")
+                   / df["so_ky_tu"].clip(lower=1))
+df["so_cham_than"] = s.str.count("!")
+\end{minted}
+\column{0.40\textwidth}
+\begin{alertblock}{Bẫy: \code{"text"} hay \code{["text"]}?}
+\code{TfidfVectorizer} cần \textbf{một dãy chuỗi}. Trong \code{ColumnTransformer} phải ghi tên cột là \textbf{chuỗi} \code{"text"}; ghi \code{["text"]} thì nó nhận bảng 1 cột, coi \textbf{tên cột} là văn bản duy nhất: ra 1 dòng thay vì $n$ dòng.
+\end{alertblock}
+\begin{itemize}
+  \item Cột số phải chuẩn hóa: cùng thang với cột TF-IDF (giá trị 0--1)
+  \item Cách khác: lấy \textbf{xác suất OOF} của mô hình văn bản làm một cột cho mô hình boosting trên cột số
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Metric cho phân loại nhiều lớp}
+\begin{columns}[T]
+\column{0.50\textwidth}
+Nhắc lại: với \textbf{một lớp} $c$,
+\begin{itemize}
+  \item precision$_c$: trong số đoán là $c$, bao nhiêu đúng
+  \item recall$_c$: trong số thật là $c$, bắt được bao nhiêu
+  \item $F1_c$: trung bình điều hòa của hai số trên
+\end{itemize}
+\textbf{Gộp nhiều lớp:}
+\begin{itemize}
+  \item \textbf{macro}: trung bình $F1_c$, mỗi lớp như nhau
+  \item \textbf{weighted}: trung bình có trọng số theo số mẫu mỗi lớp
+  \item \textbf{micro}: gộp mọi dự đoán; với bài một nhãn thì bằng accuracy
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Ví dụ:} lớp nhỏ chiếm 10\%, mô hình bỏ qua hẳn lớp đó
+\begin{center}
+\small
+\begin{tabular}{lc}
+\toprule
+Metric & Ảnh hưởng \\
+\midrule
+accuracy & mất tối đa 0,10 \\
+F1 weighted & mất ít \\
+F1 macro & mất trọn $1/\text{số lớp}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Đọc đề: metric là gì, gộp kiểu nào; CV dùng \textbf{đúng} metric đó (\code{scoring="f1\_macro"})
+  \item Metric macro mà có lớp hiếm: thử \code{class\_weight="balanced"}
+  \item Xem \code{classification\_report} trên OOF để biết lớp nào kém
+\end{itemize}
+\end{columns}
+\end{frame}

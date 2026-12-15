@@ -1,0 +1,84 @@
+% ======================= PHẦN 7: CHIẾN THUẬT BÀI THI DÀI =======================
+\section{Chiến thuật bài thi 5 giờ}
+
+\begin{frame}{Phân bổ thời gian cho bài thi 5 giờ}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{5.2cm}}
+\toprule
+Giai đoạn & Việc cần làm \\
+\midrule
+0:00--0:20 & Đọc hết đề, metric, định dạng nộp; xem nhanh dữ liệu \\
+0:20--1:00 & Baseline đơn giản, \textbf{nộp lần đầu} để có bản an toàn \\
+1:00--3:30 & Cải thiện từng bước, ghi log, nộp khi điểm kiểm tra tốt lên rõ \\
+3:30--4:30 & Ensemble, chọn bản cuối \\
+4:30--5:00 & Kiểm tra file, nộp bản cuối; \textbf{không thử ý tưởng mới} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\column{0.40\textwidth}
+\textbf{Vì sao chia như vậy?}
+\begin{itemize}\small
+  \item Bản nộp đầu tiên kiểm tra luôn định dạng file: lỗi định dạng mất trọn điểm
+  \item Phần lớn thời gian dành cho cải thiện có đo đạc
+  \item Nửa giờ cuối hay mắc lỗi vội: chỉ kiểm tra và nộp
+\end{itemize}
+\textbf{Đề có nhiều bài}: đọc hết đề trước, ghi điểm tối đa và ước lượng thời gian của từng subtask, rồi mới chọn thứ tự làm.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Chọn việc theo điểm trên thời gian}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Làm trước}
+\begin{itemize}\small
+  \item Subtask chỉ cần đếm, tính trung bình, BFS: điểm chắc, ít thời gian
+  \item Bài cài đặt thuật toán đề mô tả rõ (value iteration, Dijkstra): có đáp án chuẩn, làm đúng là đủ điểm
+  \item Baseline của mọi bài dự đoán trước khi tối ưu một bài
+\end{itemize}
+\textbf{Khi nào dừng tối ưu một bài?}
+\begin{itemize}\small
+  \item Đã đạt ngưỡng điểm tối đa của subtask
+  \item Ba lần thử liền không tốt lên quá mức dao động của validation
+  \item Ý tưởng tiếp theo cần lâu mà không chắc có lợi
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Bị kẹt}
+\begin{itemize}\small
+  \item Kẹt một lỗi quá lâu: ghi lại, chuyển bài khác, quay lại sau
+  \item Thu nhỏ đầu vào tới mức tính tay được, so từng bước
+  \item In ra trạng thái trung gian (hàng đợi, bảng $V$, niềm tin) thay vì đoán
+\end{itemize}
+\begin{block}{Trước khi viết code}
+Đọc kỹ metric và định dạng file nộp; viết sẵn hàm ghi file và nộp thử một bản giả lập đúng định dạng.
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Danh sách kiểm tra file nộp}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Cấu trúc}
+\begin{enumerate}\small
+  \item Đúng tên cột, đúng thứ tự cột theo \code{sample\_output}
+  \item Không có cột chỉ số thừa (\code{index=False})
+  \item Đủ mọi cặp (\code{subtaskID}, \code{datapointID}), không trùng, không thừa
+  \item Không có ô trống, không có \code{NaN}
+\end{enumerate}
+\column{0.46\textwidth}
+\textbf{Nội dung}
+\begin{enumerate}\small\setcounter{enumi}{4}
+  \item Kiểu giá trị đúng: số nguyên, số thực, chuỗi
+  \item Chuỗi có dấu phẩy nằm trong ngoặc kép
+  \item Chỉ số đúng quy ước của đề (từ 0 hay 1)
+  \item Mở file vừa ghi bằng \code{pd.read\_csv}, so số dòng với \code{sample\_output}
+\end{enumerate}
+\end{columns}
+\vspace{8pt}
+\begin{block}{Bài thuật toán}
+Chạy lại toàn bộ notebook từ đầu (\textbf{Restart \& Run All}) trước khi nộp bản cuối: biến cũ còn trong bộ nhớ có thể che lỗi.
+\end{block}
+\end{frame}

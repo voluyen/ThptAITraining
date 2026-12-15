@@ -1,0 +1,132 @@
+% ======================= PHẦN 5: ÂM THANH =======================
+\section{Âm thanh}
+
+\begin{frame}[fragile]{Âm thanh số: một dãy số theo thời gian}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+from scipy.io import wavfile
+sr, data = wavfile.read("a.wav")
+sr, data.shape, data.dtype   # 48000 (720000,) int16
+x = data.astype(np.float32) / 32768  # về -1..1
+if x.ndim == 2:              # stereo -> mono
+    x = x.mean(axis=1)
+
+import torchaudio.functional as AF
+w = torch.from_numpy(x).unsqueeze(0)   # 1 x số mẫu
+w16 = AF.resample(w, sr, 16000)        # 1 x 240000
+\end{minted}
+\column{0.44\textwidth}
+\begin{itemize}\small
+  \item \textbf{Dạng sóng} (waveform): biên độ đo đều đặn theo thời gian
+  \item \textbf{Tần số lấy mẫu} \code{sr}: số mẫu mỗi giây. 15 giây ở 48 kHz $=$ 720\,000 số
+  \item Thời lượng $=$ số mẫu $/$ \code{sr}
+  \item \code{int16}: số nguyên $-32768..32767$; chia 32768 để về khoảng $[-1, 1]$
+  \item \textbf{Resample} về 16 kHz: ít số hơn 3 lần, vẫn đủ cho giọng nói
+\end{itemize}
+{\small Nghe thử trong Jupyter: \code{IPython.display.Audio(x, rate=sr)}.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ảnh phổ: nhìn âm thanh như một bức ảnh}
+\begin{center}
+\includegraphics[width=0.90\textwidth]{am_thanh}
+\end{center}
+\vspace{-4pt}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{itemize}\small
+  \item \textbf{STFT}: cắt sóng thành các khung ngắn \code{n\_fft} mẫu, trượt mỗi lần \code{hop\_length} mẫu; mỗi khung tính năng lượng theo từng tần số
+  \item Kết quả: trục ngang thời gian, trục dọc tần số
+\end{itemize}
+\column{0.46\textwidth}
+\begin{itemize}\small
+  \item \textbf{Thang mel}: gom tần số thành \code{n\_mels} dải, dày ở tần số thấp như tai người
+  \item \textbf{Log (dB)}: tai cảm nhận theo tỷ lệ; log làm khác biệt nhỏ ở vùng nhỏ vẫn thấy được
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Ảnh phổ mel trong code}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+import torchaudio.transforms as AT
+import torch.nn.functional as Fn
+
+mel = AT.MelSpectrogram(sample_rate=16000,
+        n_fft=1024, hop_length=256, n_mels=64)
+to_db = AT.AmplitudeToDB()
+
+S = to_db(mel(w16))          # 1 x 64 x số khung
+S = (S - S.mean()) / (S.std() + 1e-6)
+
+# độ dài cố định: cắt hoặc đệm số mẫu trước
+N = 16000 * 2                # 2 giây
+w = w16[:, :N]
+w = Fn.pad(w, (0, N - w.shape[1]))
+\end{minted}
+{\small Không có torchaudio: \code{scipy.signal.spectrogram(x, sr, nperseg=1024)} rồi \code{10 * np.log10(Sxx + 1e-10)}.}
+\column{0.42\textwidth}
+\begin{itemize}\small
+  \item Ảnh phổ $1\times$ \code{n\_mels} $\times$ số khung: đưa vào CNN như ảnh xám 1 kênh
+  \item Mô hình pretrained ImageNet cần 3 kênh: \code{S.repeat(3, 1, 1)}
+  \item Mọi mẫu trong batch phải cùng số khung $\Rightarrow$ cắt / đệm sóng về cùng độ dài
+  \item Đặt các phép biến đổi này trong \code{\_\_getitem\_\_} của \code{Dataset}, hoặc tính trước một lần rồi lưu
+\end{itemize}
+\textbf{Độ phân giải}: mỗi khung cách nhau \code{hop}/\code{sr} giây (256/16000 = 16 ms).
+\end{columns}
+\end{frame}
+
+\begin{frame}{Một file dài chứa nhiều sự kiện}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Cửa sổ trượt} (sliding window)
+\begin{itemize}\small
+  \item Cắt file thành các đoạn ngắn có độ dài cố định, có thể chồng lên nhau
+  \item Mỗi đoạn là một mẫu: phân loại riêng, rồi ghép kết quả theo thứ tự thời gian
+\end{itemize}
+\textbf{Đặc trưng theo khung} để biết đoạn nào có gì
+\begin{itemize}\small
+  \item \textbf{Năng lượng RMS}: $\sqrt{\tfrac{1}{n}\sum x_i^2}$ của mỗi khung; thấp $\Rightarrow$ im lặng
+  \item \textbf{Độ phẳng phổ} (spectral flatness): trung bình nhân / trung bình cộng của phổ công suất; gần 1 $\Rightarrow$ giống nhiễu trắng (năng lượng trải đều mọi tần số), gần 0 $\Rightarrow$ có âm sắc (giọng nói, nhạc)
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Gán nhãn theo thời gian}
+\begin{itemize}\small
+  \item Biết vị trí sự kiện trong train $\Rightarrow$ cắt đúng đoạn, học như bài phân loại thường
+  \item Chỉ biết chuỗi nhãn, không biết vị trí: mô hình dự đoán nhãn cho \textbf{từng khung}, học bằng \textbf{CTC loss} (\code{nn.CTCLoss}), hàm loss tự xét mọi cách căn chuỗi nhãn với các khung
+\end{itemize}
+\textbf{So hai chuỗi}: khoảng cách chỉnh sửa (số lần thêm, xóa, thay ký tự), hoặc \code{difflib.SequenceMatcher(None, a, b).ratio()}.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tăng cường dữ liệu cho âm thanh}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Trên dạng sóng}
+\begin{itemize}\small
+  \item Thêm nhiễu với tỷ lệ tín hiệu/nhiễu (SNR) ngẫu nhiên
+  \item Dịch thời gian (\code{torch.roll}), đổi âm lượng
+  \item Trộn hai đoạn của cùng lớp
+\end{itemize}
+\begin{minted}{python}
+def them_nhieu(w, snr_db):
+    p_s = w.pow(2).mean()
+    p_n = p_s / 10 ** (snr_db / 10)
+    return w + torch.randn_like(w) * p_n.sqrt()
+\end{minted}
+\column{0.46\textwidth}
+\textbf{Trên ảnh phổ} (SpecAugment)
+\begin{minted}{python}
+aug = nn.Sequential(
+    AT.FrequencyMasking(freq_mask_param=8),
+    AT.TimeMasking(time_mask_param=20))
+S_aug = aug(S)   # che ngẫu nhiên vài dải
+\end{minted}
+\begin{itemize}\small
+  \item Che một dải tần số hoặc một đoạn thời gian: mô hình không dựa vào một chỗ duy nhất
+  \item Như với ảnh: chỉ cho tập học, và phải giữ nhãn (không che mất toàn bộ sự kiện)
+\end{itemize}
+\end{columns}
+\end{frame}

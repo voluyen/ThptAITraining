@@ -1,0 +1,63 @@
+% ======================= MỞ ĐẦU =======================
+
+\begin{frame}{Mục tiêu buổi học}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\textbf{Sau buổi này, em tự làm được:}
+\begin{itemize}
+  \item Tự viết \textbf{vòng lặp huấn luyện PyTorch} cho ảnh: \code{Dataset}, \code{DataLoader}, train, validation, checkpoint, file nộp
+  \item Dùng \textbf{mô hình pretrained} (transfer learning) thay vì học từ đầu
+  \item Có \textbf{phương án không cần GPU}: trích đặc trưng một lần rồi dùng mô hình sklearn
+  \item Dùng \textbf{Transformer} cho văn bản: fine-tune hoặc lấy vector câu
+  \item Biến \textbf{âm thanh} thành ảnh phổ để dùng lại CNN
+\end{itemize}
+\column{0.44\textwidth}
+\textbf{Luyện tập:} 5 bài thật trên \textbf{Nitro AI Judge} (\code{judge.nitro-ai.org}), độ khó tăng dần
+\begin{itemize}
+  \item 3 bài ảnh
+  \item 1 bài văn bản (emoji và câu tiếng Anh)
+  \item 1 bài âm thanh
+\end{itemize}
+\vspace{4pt}
+\textbf{Cách làm:} một vòng lặp huấn luyện dùng chung; mỗi loại dữ liệu chỉ đổi phần \code{Dataset} và mô hình.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Bốn nhóm kỹ thuật: buổi này thêm gì?}
+\begin{center}
+\includegraphics[width=0.92\textwidth]{tong_quan}
+\end{center}
+\begin{itemize}
+  \item Khung bốn nhóm giữ nguyên; dữ liệu bây giờ là ảnh, văn bản, âm thanh thay vì bảng
+  \item Nguyên tắc không đổi: validation tách khỏi phần học; mọi thứ học từ dữ liệu (mean/std chuẩn hóa, ngưỡng, số epoch) chọn trên validation, không nhìn test
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Học sâu khác gì mô hình trên bảng?}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Mô hình trên bảng} (RF, boosting)
+\begin{itemize}
+  \item Em \textbf{tự tạo cột} (tỷ lệ, thống kê nhóm\dots)
+  \item Mô hình học cách kết hợp các cột
+  \item Huấn luyện vài giây đến vài phút trên CPU
+\end{itemize}
+\textbf{Học sâu} (mạng nơ-ron nhiều lớp)
+\begin{itemize}
+  \item Nhận dữ liệu thô: pixel, token, mẫu âm thanh
+  \item Các lớp đầu \textbf{tự học đặc trưng} (cạnh, kết cấu, hình dạng; nghĩa của từ)
+  \item Cần nhiều dữ liệu và tính toán; GPU nhanh hơn CPU hàng chục lần
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Từ vựng dùng suốt buổi}
+\begin{itemize}\small
+  \item \textbf{Tensor}: mảng nhiều chiều của PyTorch (giống \code{numpy.ndarray}, chạy được trên GPU)
+  \item \textbf{Batch}: nhóm $N$ mẫu xử lý cùng lúc
+  \item \textbf{Epoch}: một lượt nhìn hết tập train
+  \item \textbf{Logits}: điểm thô ở lớp cuối, một số cho mỗi lớp; chưa phải xác suất
+  \item \textbf{Loss}: con số đo mô hình sai bao nhiêu trên batch; huấn luyện là làm loss nhỏ đi
+  \item \textbf{Gradient}: hướng chỉnh từng trọng số để loss giảm
+  \item \textbf{Pretrained}: trọng số đã được huấn luyện sẵn trên bộ dữ liệu lớn
+\end{itemize}
+\end{columns}
+\end{frame}

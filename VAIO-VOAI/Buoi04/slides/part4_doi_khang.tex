@@ -1,0 +1,130 @@
+% ======================= PHẦN 4: TÌM KIẾM ĐỐI KHÁNG =======================
+\section{Tìm kiếm đối kháng}
+
+\begin{frame}{Trò chơi hai người và cây trò chơi}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Phạm vi}: hai người đi lần lượt, cả hai thấy hết bàn cờ, không có may rủi, một người được thì người kia mất (\textbf{tổng bằng không})
+\begin{itemize}\small
+  \item \textbf{Cây trò chơi}: gốc là trạng thái hiện tại, mỗi nhánh là một nước đi, lá là ván đã kết thúc
+  \item Lá có \textbf{giá trị} theo góc nhìn người đi đầu (MAX): thắng $+1$, thua $-1$, hòa 0, hoặc chênh lệch điểm
+  \item MAX chọn nhánh lớn nhất; MIN (đối thủ) chọn nhánh nhỏ nhất
+\end{itemize}
+\[
+\text{minimax}(s) = \begin{cases}
+\text{giá trị lá} & s \text{ kết thúc}\\
+\max_{s'} \text{minimax}(s') & \text{lượt MAX}\\
+\min_{s'} \text{minimax}(s') & \text{lượt MIN}
+\end{cases}
+\]
+\column{0.46\textwidth}
+\begin{center}
+\begin{tikzpicture}[
+  level distance=12mm, every node/.style={font=\scriptsize},
+  level 1/.style={sibling distance=21mm}, level 2/.style={sibling distance=6.5mm},
+  mx/.style={draw, regular polygon, regular polygon sides=3, inner sep=1pt, minimum size=7mm},
+  mn/.style={draw, regular polygon, regular polygon sides=3, shape border rotate=180, inner sep=1pt, minimum size=7mm}]
+\node[mx] {3}
+  child {node[mn] {3} child {node {3}} child {node {12}} child {node {8}}}
+  child {node[mn] {2} child {node {2}} child {node {4}} child {node {6}}}
+  child {node[mn] {2} child {node {14}} child {node {5}} child {node {2}}};
+\end{tikzpicture}
+
+{\scriptsize Tam giác hướng lên: lượt MAX; hướng xuống: lượt MIN.\\ MIN của từng nhánh: 3, 2, 2; MAX chọn 3.}
+\end{center}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Minimax có ghi nhớ trạng thái}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\textbf{Ví dụ}: $n$ que, mỗi lượt lấy 1, 2 hoặc 3 que, ai lấy que cuối cùng thắng.
+\begin{minted}{python}
+from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def minimax(n, luot_max):
+    if n == 0:   # người vừa đi lấy que cuối
+        return -1 if luot_max else +1
+    kq = [minimax(n - k, not luot_max)
+          for k in (1, 2, 3) if k <= n]
+    return max(kq) if luot_max else min(kq)
+
+[minimax(n, True) for n in range(1, 10)]
+# [1, 1, 1, -1, 1, 1, 1, -1, 1]
+\end{minted}
+{\small Người đi đầu thua đúng khi $n$ chia hết cho 4.}
+\column{0.44\textwidth}
+\begin{itemize}\small
+  \item \textbf{Trạng thái} phải gồm \textbf{lượt của ai}, không chỉ bàn cờ
+  \item Cùng một trạng thái xuất hiện ở nhiều nhánh: \code{lru\_cache} nhớ kết quả, mỗi trạng thái chỉ tính một lần
+  \item Tham số của hàm có cache phải \textbf{hashable}: số, tuple, \code{frozenset}; không dùng list, dict
+  \item Tập vật đã dùng trong $n$ vật: \textbf{bitmask} (số nguyên $n$ bit, bit $i$ bật $=$ vật $i$ đã dùng) $\Rightarrow$ tối đa $2^n$ tập
+  \item Đệ quy sâu: \code{sys.setrecursionlimit(10**6)}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Cắt tỉa alpha-beta}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+def ab(s, alpha, beta, luot_max):
+    if ket_thuc(s):
+        return gia_tri(s)
+    if luot_max:
+        v = -math.inf
+        for s2 in nuoc_di(s):
+            v = max(v, ab(s2, alpha, beta, False))
+            alpha = max(alpha, v)
+            if alpha >= beta:
+                break    # MIN không cho tới đây
+        return v
+    v = math.inf
+    for s2 in nuoc_di(s):
+        v = min(v, ab(s2, alpha, beta, True))
+        beta = min(beta, v)
+        if alpha >= beta:
+            break        # MAX đã có nước tốt hơn
+    return v
+# gọi: ab(goc, -math.inf, math.inf, True)
+\end{minted}
+\column{0.44\textwidth}
+\begin{itemize}\small
+  \item $\alpha$: giá trị MAX \textbf{chắc chắn có được}; $\beta$: giá trị MIN chắc chắn ép được
+  \item $\alpha \ge \beta$: nhánh đang xét không thể ảnh hưởng kết quả $\Rightarrow$ bỏ phần còn lại
+  \item Kết quả \textbf{giống hệt} minimax, chỉ nhanh hơn
+\end{itemize}
+\textbf{Trên cây ở slide trước}: nhánh 2 gặp lá 2 $\le \alpha = 3$, bỏ lá 4 và 6. Chỉ xem \textbf{7/9} lá.
+\vspace{2pt}
+
+{\small Thứ tự nước đi tốt (nước hứa hẹn xét trước) cắt được nhiều hơn. Dùng cùng ghi nhớ trạng thái thì cẩn thận: giá trị bị cắt chỉ là chặn trên/dưới, không lưu như giá trị đúng.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Trò chơi có điểm cộng dồn và nhiều mức ưu tiên}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Điểm cộng dồn qua từng nước}: dùng dạng \textbf{negamax}
+\[
+V(s) = \max_{\text{nước } m} \bigl[\,\text{điểm}(m) - V(s_m)\,\bigr]
+\]
+\begin{itemize}\small
+  \item $V(s)$: chênh lệch điểm (người đang đi $-$ đối thủ) từ $s$ tới hết ván, khi cả hai chơi tối ưu
+  \item Đổi lượt thì đổi dấu: một hàm cho cả hai người
+  \item Khi chỉ cần chênh lệch điểm, trạng thái \textbf{không cần chứa điểm đã có}, chỉ cần phần còn lại của ván $\Rightarrow$ ít trạng thái hơn, ghi nhớ hiệu quả hơn
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Nhiều mức ưu tiên} (ví dụ: thắng ngay $>$ thắng điểm $>$ hòa $>$ thua)
+\begin{itemize}\small
+  \item Mã hóa kết quả thành một con số hoặc tuple so sánh được theo đúng thứ tự ưu tiên
+  \item Kiểm tra: đổi vai hai người, kết quả có đối xứng không?
+  \item Chênh lệch điểm lớn nhất và kết quả thắng/thua tốt nhất \textbf{có thể khác nhau}: tối ưu đúng đại lượng đề hỏi
+\end{itemize}
+\textbf{Ước lượng trước khi chạy}
+\begin{itemize}\small
+  \item Số trạng thái $\approx$ (số tập vật còn lại) $\times$ (các thông tin khác); ví dụ $2^{20} \approx 10^6$: được, $2^{40}$: không
+  \item Thử ván rất nhỏ, tính tay trước
+\end{itemize}
+\end{columns}
+\end{frame}

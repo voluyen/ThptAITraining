@@ -1,0 +1,54 @@
+% Font và theme theo bài RL/Q-Learning (Madrid + Latin Modern), 16:9 vì buổi này nhiều code.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{vietnamese}
+\setmainfont{lmroman10-regular.otf}[
+  BoldFont=lmroman10-bold.otf,
+  ItalicFont=lmroman10-italic.otf,
+  BoldItalicFont=lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[
+  BoldFont=lmsans10-bold.otf,
+  ItalicFont=lmsans10-oblique.otf,
+  BoldItalicFont=lmsans10-boldoblique.otf]
+% Font code phải có dấu tiếng Việt: ưu tiên JetBrains Mono, dự phòng Latin Modern Mono
+\IfFontExistsTF{JetBrainsMono Nerd Font Mono}{\setmonofont{JetBrainsMono Nerd Font Mono}[Scale=0.88,RawFeature={-calt;-liga}]}{%
+  \IfFontExistsTF{JetBrains Mono}{\setmonofont{JetBrains Mono}[Scale=0.88,RawFeature={-calt;-liga}]}{\setmonofont{lmmono10-regular.otf}}}
+
+\usepackage{amsmath,amssymb,booktabs,mathtools,graphicx,hyperref,tikz,array}
+\usepackage{colortbl,pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+% Màu: giữ bảng màu xanh mặc định của Madrid (đậm, rõ khi chia sẻ màn hình).
+% Chữ màu chỉ dùng rất hạn chế: \alert{} cho đúng vài chỗ sai/nguy hiểm.
+\definecolor{neutral}{gray}{0.45}
+\definecolor{codebg}{gray}{0.95}
+\definecolor{markbg}{HTML}{FFE8A3}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setlength{\parskip}{0.2em}
+
+% Code Python: minted (Pygments) vì listings đảo thứ tự chữ tiếng Việt có dấu dưới XeLaTeX.
+% TeX Live 2024+ có sẵn latexminted, không cần -shell-escape.
+\usepackage{minted}
+\setminted{fontsize=\scriptsize, breaklines, style=friendly, bgcolor=codebg,
+           tabsize=4, highlightcolor=markbg}
+\newcommand{\hlc}[1]{\colorbox{markbg}{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+% Sơ đồ vẽ bằng skill diagram-design (nguồn: diagrams/*.html, xuất PDF bằng diagrams/xuat_pdf.py)
+\graphicspath{{diagrams/}}
+
+% pgfplots (biểu đồ phân phối Yield)
+\colorlet{barfill}{structure!35}
+\colorlet{barline}{structure}
+
+\title[VAIO Buổi 1 · Dữ liệu bảng]{Dữ liệu bảng: từ dữ liệu thô đến file nộp}
+\subtitle{Ôn thực hành VAIO chung kết · Buổi 1/4}
+\author{Võ Luyện}
+\institute[Viện Chuyển đổi số]{Viện Chuyển đổi số\\Trường Đại học Công Thương Thành phố Hồ Chí Minh}
+\date{}

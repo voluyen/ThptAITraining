@@ -1,0 +1,166 @@
+% ======================= PHẦN 8: KIẾN THỨC CHO BÀI TỰ HỌC, TỔNG KẾT =======================
+\section{Kiến thức cho bài tự học}
+
+\begin{frame}{Kiến thức mới cho bài tự học}
+\vspace{2pt}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{3.2cm}}
+\toprule
+Kỹ thuật & Giải quyết vấn đề gì & Dùng ở \\
+\midrule
+Quay lui (backtracking) & tìm mọi cách gán thỏa ràng buộc, bỏ sớm nhánh vi phạm & N-hậu, Sudoku \\
+Simulated annealing & tìm lời giải tốt trong không gian quá lớn để duyệt hết & N-hậu, xếp lịch \\
+Suy diễn tiến (forward chaining) & từ sự kiện và luật ``nếu \dots thì \dots'', suy ra mọi kết luận & hệ chẩn đoán \\
+Minimax, alpha-beta & đã học ở buổi này & tic-tac-toe \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]{Quay lui: bài toán ràng buộc}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+def dem_n_hau(n):
+    cot, cheo1, cheo2 = set(), set(), set()
+    def dat(r):              # đặt hậu ở hàng r
+        if r == n:
+            return 1         # đủ n hậu
+        tong = 0
+        for c in range(n):
+            if (c in cot or r - c in cheo1
+                    or r + c in cheo2):
+                continue     # vi phạm: bỏ nhánh
+            cot.add(c); cheo1.add(r - c)
+            cheo2.add(r + c)
+            tong += dat(r + 1)
+            cot.remove(c); cheo1.remove(r - c)
+            cheo2.remove(r + c)      # quay lui
+        return tong
+    return dat(0)
+
+dem_n_hau(8)     # 92
+\end{minted}
+\column{0.42\textwidth}
+\textbf{Bài toán ràng buộc} (CSP): các \textbf{biến}, \textbf{miền giá trị} của từng biến, các \textbf{ràng buộc} giữa chúng
+\begin{itemize}\small
+  \item N-hậu: biến là cột của hậu ở mỗi hàng; ràng buộc: không chung cột, không chung đường chéo
+  \item Gán lần lượt từng biến; vi phạm thì bỏ ngay, không đi sâu hơn
+  \item \textbf{Quay lui}: gỡ lựa chọn vừa thử trước khi thử giá trị khác
+  \item Hai ô cùng đường chéo có cùng $r - c$ hoặc cùng $r + c$
+\end{itemize}
+{\small Sudoku: biến là ô trống, miền 1--9; chọn ô ít giá trị hợp lệ nhất trước.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Simulated annealing}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+def sa(n=8, T=2.0, lam=0.995, buoc=20000, seed=0):
+    rng = random.Random(seed)
+    h = [rng.randrange(n) for _ in range(n)]
+    e = xung_dot(h)        # số cặp hậu ăn nhau
+    for k in range(buoc):
+        if e == 0:
+            return h, k
+        h2 = h[:]
+        h2[rng.randrange(n)] = rng.randrange(n)
+        e2 = xung_dot(h2)
+        p = math.exp(-(e2 - e) / T)
+        if e2 <= e or rng.random() < p:
+            h, e = h2, e2  # nhận lời giải mới
+        T = max(T * lam, 1e-3)   # hạ nhiệt độ
+    return h, buoc
+\end{minted}
+\column{0.42\textwidth}
+\begin{itemize}\small
+  \item \textbf{Tìm kiếm cục bộ}: từ một lời giải, thử thay đổi nhỏ; giữ nếu tốt hơn
+  \item Chỉ nhận lời giải tốt hơn dễ kẹt ở \textbf{cực tiểu cục bộ}
+  \item SA nhận cả lời giải \textbf{tệ hơn} $\Delta$ với xác suất $e^{-\Delta/T}$
+  \item Nhiệt độ $T$ cao: nhận nhiều, khám phá rộng; $T$ giảm dần: chỉ còn cải thiện
+  \item Không đảm bảo tối ưu; chạy nhiều seed, giữ kết quả tốt nhất
+\end{itemize}
+{\small 8 hậu, 5 seed: tìm được lời giải sau 69--1\,793 bước.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Suy diễn tiến theo luật}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+LUAT = [({"khong_len_nguon"}, "loi_nguon"),
+        ({"quat_quay", "man_hinh_den"}, "loi_man_hinh"),
+        ({"loi_man_hinh", "co_tieng_bip"}, "loi_ram")]
+
+def suy_dien_tien(su_kien, luat):
+    biet, chuoi = set(su_kien), []
+    co_moi = True
+    while co_moi:        # tới khi không thêm được
+        co_moi = False
+        for dk, kl in luat:
+            if dk <= biet and kl not in biet:
+                biet.add(kl)
+                chuoi.append((dk, kl))
+                co_moi = True
+    return biet, chuoi
+
+suy_dien_tien({"quat_quay", "man_hinh_den",
+               "co_tieng_bip"}, LUAT)
+\end{minted}
+\column{0.42\textwidth}
+\begin{itemize}\small
+  \item \textbf{Luật}: tập điều kiện $\Rightarrow$ một kết luận
+  \item Lặp: luật nào có đủ điều kiện trong tập đã biết thì thêm kết luận; dừng khi một lượt không thêm được gì
+  \item \code{dk}: tập điều kiện, \code{kl}: kết luận; \code{dk <= biet} với hai \code{set}: \code{dk} là tập con của \code{biet}
+  \item \code{chuoi}: thứ tự suy diễn, in ra để giải thích kết luận
+\end{itemize}
+\textbf{Ví dụ}: quạt quay, màn hình đen $\Rightarrow$ lỗi màn hình; thêm tiếng bíp $\Rightarrow$ lỗi RAM.
+\vspace{2pt}
+
+{\small \textbf{Suy diễn lùi}: đi từ kết luận cần chứng minh, tìm luật dẫn tới nó.}
+\end{columns}
+\end{frame}
+
+\section{Tổng kết}
+
+\begin{frame}{Tự học và bài nộp}
+\small
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{enumerate}
+  \item Viết lại A* từ trí nhớ, không mở ghi chép
+  \item Làm tiếp \textbf{5 bài trên Nitro} theo thứ tự
+  \item N-hậu hoặc Sudoku bằng quay lui và simulated annealing; minimax có alpha-beta cho tic-tac-toe
+  \item Notebook suy diễn tiến cho một tập luật nhỏ, in chuỗi suy diễn
+  \item \textbf{Thi thử 5 giờ} trên đề chưa làm: ngắt internet, tắt AI, giới hạn số lần nộp
+  \begin{itemize}
+    \item Phần A: bài dự đoán (bảng hoặc ảnh), kèm sai số theo nhóm
+    \item Phần B: cài đặt thuật toán tìm kiếm, MDP hoặc xác suất
+  \end{itemize}
+  \item Hoàn thiện bộ template: bảng, ảnh, văn bản, âm thanh, tìm kiếm, file nộp
+\end{enumerate}
+\column{0.40\textwidth}
+\begin{block}{Bài nộp}
+\begin{itemize}
+  \item Bài làm và điểm của đề thi thử
+  \item Một trang rút kinh nghiệm: mất thời gian ở bước nào, lỗi nào lặp lại, bản nộp cuối chọn đúng hay sai
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ba điều cần nhớ}
+\vfill
+\large
+\begin{enumerate}
+  \item \textbf{Định nghĩa trạng thái trước}: trạng thái, hành động, kết quả, chi phí; đếm số trạng thái trước khi chọn thuật toán
+  \vspace{6pt}
+  \item \textbf{Chọn đúng thuật toán cho câu hỏi}: ít bước $\to$ BFS; rẻ nhất $\to$ UCS/A*; ngẫu nhiên $\to$ value iteration; có đối thủ $\to$ minimax; có bằng chứng $\to$ Bayes
+  \vspace{6pt}
+  \item \textbf{Kiểm tra bằng ví dụ nhỏ}: tính tay, hai cách tính cùng ra một đáp án, nộp sớm một bản đúng định dạng
+\end{enumerate}
+\vfill
+\end{frame}

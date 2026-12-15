@@ -1,0 +1,219 @@
+% ======================= PHẦN 4: TRANSFORMER CHO VĂN BẢN =======================
+\section{Transformer cho văn bản}
+
+\begin{frame}{Từ TF-IDF đến Transformer}
+\begin{center}
+\includegraphics[width=0.74\textwidth]{transformer_text}
+\end{center}
+\vspace{-4pt}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{TF-IDF} (đã dùng)
+\begin{itemize}\small
+  \item Mỗi từ một cột cố định, bỏ qua thứ tự
+  \item ``lie'' (nói dối) và ``lie'' (nằm) là một cột; ``lie'' và ``untrue'' là hai cột không liên quan
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Transformer} (BERT, RoBERTa, PhoBERT\dots)
+\begin{itemize}\small
+  \item Mỗi token thành một vector \textbf{phụ thuộc ngữ cảnh}: \textbf{self-attention} cho mỗi token ``nhìn'' mọi token khác trong câu
+  \item Pretrained trên lượng văn bản rất lớn: từ gần nghĩa có vector gần nhau
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tokenizer: văn bản $\to$ dãy số}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+from transformers import AutoTokenizer
+tok = AutoTokenizer.from_pretrained(DIR)  # thư mục
+
+enc = tok(["the cake was easy", "a lie"],
+          padding=True, truncation=True,
+          max_length=128, return_tensors="pt")
+enc["input_ids"]        # 2 x L, mã token
+enc["attention_mask"]   # 1: token thật, 0: đệm
+tok.convert_ids_to_tokens(enc["input_ids"][1])
+# ['[CLS]', 'a', 'lie', '[SEP]', '[PAD]', '[PAD]']
+\end{minted}
+{\scriptsize Kết quả cụ thể phụ thuộc tokenizer; dòng cuối là ví dụ kiểu BERT.}
+
+\textbf{Chọn \code{max\_length}} từ phân phối độ dài:
+\begin{minted}{python}
+lens = [len(tok(t)["input_ids"]) for t in texts]
+np.percentile(lens, [50, 95, 100])
+\end{minted}
+\column{0.42\textwidth}
+\begin{itemize}\small
+  \item \textbf{Token}: đơn vị nhỏ nhất mô hình đọc; từ hiếm bị tách thành nhiều mảnh (subword)
+  \item \textbf{Token đặc biệt}: \code{[CLS]} đầu câu, \code{[SEP]} cuối câu, \code{[PAD]} đệm, \code{[UNK]} không có trong từ điển
+  \item \textbf{Padding}: các câu trong batch phải cùng độ dài
+  \item \textbf{Truncation}: cắt câu dài hơn \code{max\_length}
+\end{itemize}
+\textbf{Kiểm tra}: in \code{convert\_ids\_to\_tokens} vài mẫu; ký tự nào (emoji, dấu tiếng Việt) thành \code{[UNK]}?
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Fine-tune Transformer để phân loại}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{minted}{python}
+from transformers import AutoModelForSequenceClassification
+from torch.utils.data import TensorDataset
+
+model = AutoModelForSequenceClassification \
+    .from_pretrained(DIR, num_labels=K).to(DEVICE)
+enc = tok(list(X_hoc), padding="max_length",
+          truncation=True, max_length=L,
+          return_tensors="pt")
+ds = TensorDataset(enc["input_ids"],
+        enc["attention_mask"], torch.tensor(y_hoc))
+dl = DataLoader(ds, batch_size=16, shuffle=True)
+opt = torch.optim.AdamW(model.parameters(), lr=2e-5)
+
+model.train()
+for ids, mask, y in dl:
+    ids, mask, y = (t.to(DEVICE) for t in (ids, mask, y))
+    out = model(input_ids=ids, attention_mask=mask,
+                labels=y)       # có labels -> out.loss
+    opt.zero_grad(); out.loss.backward(); opt.step()
+\end{minted}
+\column{0.40\textwidth}
+\begin{itemize}\small
+  \item Cùng vòng lặp như ảnh; chỉ khác dữ liệu vào là \code{input\_ids}, \code{attention\_mask}
+  \item Khi dự đoán: \code{model(input\_ids=..., attention\_mask=...).logits}
+  \item \code{num\_labels=K}: thêm đầu phân loại mới, khởi tạo ngẫu nhiên
+\end{itemize}
+\textbf{Tham số thường dùng}
+\begin{itemize}\small
+  \item lr \code{2e-5}--\code{5e-5}; lr \code{1e-3} phá hỏng trọng số pretrained
+  \item 2--4 epoch; batch 16--32
+  \item Chấm validation sau mỗi epoch, lưu checkpoint như với ảnh
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Ước lượng thời gian trước khi chạy}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+import time
+model.train()
+t0 = time.perf_counter()
+for i, (ids, mask, y) in enumerate(dl):
+    ids, mask, y = (t.to(DEVICE) for t in (ids, mask, y))
+    out = model(input_ids=ids, attention_mask=mask,
+                labels=y)
+    opt.zero_grad(); out.loss.backward(); opt.step()
+    if i == 9:
+        break
+s_batch = (time.perf_counter() - t0) / 10
+print(s_batch * len(dl) * EPOCHS / 60, "phút")
+\end{minted}
+\column{0.44\textwidth}
+\[
+\text{tổng} \approx \frac{\text{giây}}{\text{batch}} \times \frac{\text{batch}}{\text{epoch}} \times \text{số epoch}
+\]
+\textbf{Quá lâu thì thử, theo thứ tự:}
+\begin{enumerate}\small
+  \item Giảm \code{max\_length} (câu ngắn thì đừng đệm tới 512)
+  \item Mô hình nhỏ hơn (bản ``distil'', ``MiniLM'', ``small'')
+  \item Đóng băng thân, chỉ học đầu phân loại
+  \item Trích vector câu một lần rồi dùng LogisticRegression
+\end{enumerate}
+{\small Luôn có sẵn baseline TF-IDF: vài giây, làm mốc so sánh.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Vector câu (sentence embedding)}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{minted}{python}
+from transformers import AutoModel
+import torch.nn.functional as Fn
+enc_model = AutoModel.from_pretrained(DIR).eval()
+
+@torch.no_grad()
+def embed(texts, bs=64):
+    ra = []
+    for i in range(0, len(texts), bs):
+        e = tok(texts[i:i + bs], padding=True,
+                truncation=True, max_length=128,
+                return_tensors="pt")
+        h = enc_model(**e).last_hidden_state  # B x L x d
+        m = e["attention_mask"].unsqueeze(-1) # B x L x 1
+        v = (h * m).sum(1) / m.sum(1)  # TB token thật
+        ra.append(Fn.normalize(v, dim=1))
+    return torch.cat(ra).numpy()
+\end{minted}
+\column{0.40\textwidth}
+\begin{itemize}\small
+  \item \textbf{Gộp trung bình} (mean pooling) các vector token, bỏ token đệm nhờ \code{attention\_mask}
+  \item Chuẩn hóa độ dài 1 $\Rightarrow$ cosine = tích vô hướng
+  \item Mô hình huấn luyện riêng cho vector câu (họ \code{sentence-transformers}, ví dụ \code{all-MiniLM-L6-v2}) thường cho vector tốt hơn BERT gốc:
+\end{itemize}
+\begin{minted}{python}
+from sentence_transformers import \
+    SentenceTransformer
+st = SentenceTransformer(DIR)
+V = st.encode(texts,
+        normalize_embeddings=True)
+\end{minted}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tìm kiếm theo nghĩa và cách đo}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Tìm kiếm ngữ nghĩa} (semantic search): với mỗi câu hỏi, lấy các tài liệu có vector gần nhất
+\begin{minted}{python}
+Q = embed(cau_hoi)          # n_q x d
+C = embed(kho_van_ban)      # n_c x d
+S = Q @ C.T                 # cosine
+top1 = S.argmax(1)
+topk = np.argsort(-S, axis=1)[:, :10]
+\end{minted}
+\textbf{Cùng vector, nhiều cách dùng}: LogisticRegression để phân loại, K-means để phân cụm, kNN.
+\column{0.46\textwidth}
+\textbf{Đo trên các cặp đã biết đáp án}
+\begin{itemize}\small
+  \item \textbf{Accuracy@1}: tỷ lệ câu hỏi có đáp án đúng ở hạng 1
+  \item \textbf{Recall@$k$}: tỷ lệ đáp án đúng nằm trong top $k$
+  \item \textbf{MRR}: trung bình $1/\text{hạng}$ của đáp án đúng
+\end{itemize}
+\begin{alertblock}{Ít cặp có nhãn}
+Vài chục cặp vẫn đủ để so hai mô hình hay hai cách biểu diễn câu hỏi; đừng dùng chúng để chỉnh quá nhiều thứ một lúc.
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Dùng mô hình Transformer khi không có mạng}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\textbf{Lúc còn mạng}: tải và lưu vào thư mục
+\begin{minted}{python}
+name = "sentence-transformers/all-MiniLM-L6-v2"
+AutoTokenizer.from_pretrained(name) \
+    .save_pretrained("models/minilm")
+AutoModel.from_pretrained(name) \
+    .save_pretrained("models/minilm")
+\end{minted}
+\textbf{Lúc thi}: chỉ đọc từ thư mục
+\begin{minted}{python}
+import os
+os.environ["HF_HUB_OFFLINE"] = "1"
+tok = AutoTokenizer.from_pretrained(
+    "models/minilm", local_files_only=True)
+\end{minted}
+\column{0.44\textwidth}
+\begin{itemize}\small
+  \item Hỏi trước ban tổ chức: được mang mô hình nào; dung lượng bao nhiêu
+  \item Thư mục có \code{config.json}, file trọng số và các file tokenizer: thiếu file nào là lỗi ngay khi nạp
+  \item Văn bản tiếng Việt: cần mô hình có tiếng Việt (đa ngôn ngữ hoặc PhoBERT)
+\end{itemize}
+\begin{block}{Chọn cách nào?}
+TF-IDF làm mốc $\to$ vector câu + LR $\to$ fine-tune. Chỉ giữ bước sau khi validation tốt lên rõ và vẫn kịp thời gian.
+\end{block}
+\end{columns}
+\end{frame}

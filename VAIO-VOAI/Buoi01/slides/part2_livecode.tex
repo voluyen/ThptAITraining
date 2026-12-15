@@ -1,0 +1,583 @@
+% ======================= PHẦN 2: LIVE-CODE FINANCIAL INCLUSION =======================
+\section{Live-code: Financial Inclusion}
+
+\begin{frame}{Quy trình 8 bước: từ CSV thô đến file nộp}
+\begin{center}
+\includegraphics[width=0.86\textwidth]{quy_trinh_8_buoc}
+\end{center}
+\begin{itemize}
+  \item Bước 1--4 và 8: giống hệt nhau ở mọi bài, phải gõ thuộc
+  \item Bước 5--7: thay đổi theo dữ liệu; thử từng thay đổi và đo bằng CV
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Đề bài Financial Inclusion in Africa}
+\begin{columns}[T]
+\column{0.44\textwidth}
+\textbf{Dự đoán:} người được khảo sát có \textbf{tài khoản ngân hàng} không?
+\begin{itemize}
+  \item \code{bank\_account}: 1 = có, 0 = không
+  \item Kenya, Rwanda, Tanzania, Uganda, 2016--2018
+  \item Train 18\,819 dòng, test 4\,705 dòng
+  \item Metric của đề gốc (Zindi): \textbf{tỷ lệ đoán sai} $=1-\text{accuracy}$, nên lớp chấm bằng \textbf{accuracy}
+  \item \textbf{F1}: lớp theo dõi thêm, không tính điểm
+\end{itemize}
+\column{0.53\textwidth}
+\vspace{2pt}
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Cột & Ví dụ \\
+\midrule
+\code{country}, \code{year} & Kenya, 2018 \\
+\code{uniqueid} & uniqueid\_1 \\
+\code{location\_type} & Rural / Urban \\
+\code{cellphone\_access} & Yes / No \\
+\code{household\_size}, \code{age\_\dots} & 3, 24 \\
+\code{gender\_of\_respondent} & Female / Male \\
+\code{relationship\_with\_head} & Spouse, \dots{} (6 giá trị) \\
+\code{marital\_status} & 5 giá trị \\
+\code{education\_level} & 6 mức \\
+\code{job\_type} & 10 giá trị \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Bước 2--3: đọc dữ liệu và kiểm tra nhanh}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+D = DATA / "financial_inclusion"
+train  = pd.read_csv(D / "train.csv")
+test   = pd.read_csv(D / "test.csv")
+sample = pd.read_csv(D / "sample_submission.csv")
+print(train.shape, test.shape, sample.shape)
+
+train.info()                       # kiểu cột
+print(train.isna().sum().sum())    # thiếu?
+print(train.nunique().sort_values())
+print(train["bank_account"]
+      .value_counts(normalize=True))
+\end{minted}
+\column{0.44\textwidth}
+\textbf{Bốn câu hỏi cần trả lời:}
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Câu hỏi & Trả lời \\
+\midrule
+Kích thước? & (18819, 13), (4705, 12) \\
+Kiểu cột? & 4 số, 9 chữ \\
+Thiếu? & 0 ở cả train và test \\
+Nhãn? & 0: 85,9\%, 1: 14,1\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Đọc \code{sample\_submission}: file nộp phải trông thế nào?}
+\begin{columns}[T]
+\column{0.47\textwidth}
+\textbf{sample\_submission.csv}: mẫu file nộp
+\begin{minted}{text}
+ID,bank_account
+uniqueid_1 x Rwanda,0
+uniqueid_1 x Tanzania,0
+uniqueid_10 x Uganda,0
+\end{minted}
+\column{0.49\textwidth}
+\textbf{test.csv}: dữ liệu cần dự đoán
+\begin{minted}{text}
+uniqueid,       country,   ...
+uniqueid_1986,  Uganda,    ...
+uniqueid_349,   Tanzania,  ...
+uniqueid_695,   Tanzania,  ...
+\end{minted}
+\end{columns}
+\vspace{6pt}
+\textbf{So hai file, trả lời ba câu:}
+
+{\centering\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+\toprule
+Câu hỏi & Quan sát & Việc phải làm \\
+\midrule
+1. Nộp những cột nào? & \code{ID}, \code{bank\_account} (số 0/1) & đúng tên, đúng kiểu \\
+2. Test có cột \code{ID} không? & không; \code{uniqueid\_1} có ở hai nước & tự tạo \code{ID} (code dưới) \\
+3. Cùng thứ tự với test không? & không; test bắt đầu bằng \code{uniqueid\_1986} & \textbf{ghép theo ID} \\
+\bottomrule
+\end{tabular}\par}
+\vspace{4pt}
+\begin{minted}{python}
+test["ID"] = test["uniqueid"] + " x " + test["country"]   # câu 2
+\end{minted}
+Câu 3: dán dự đoán cạnh \code{sample} theo vị trí thì dự đoán bị gán nhầm người; file vẫn hợp lệ nên cổng nộp không báo lỗi.
+\end{frame}
+
+\begin{frame}[fragile]{Bước 4: baseline ngây thơ và vì sao cần F1}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{minted}{python}
+from sklearn.dummy import DummyClassifier
+from sklearn.model_selection import (
+    StratifiedKFold, cross_validate)
+y = train["bank_account"]
+X = train.drop(columns=["bank_account",
+                        "uniqueid"])
+cv = StratifiedKFold(5, shuffle=True,
+                     random_state=SEED)
+r = cross_validate(DummyClassifier(), X, y, cv=cv,
+                   scoring=["accuracy", "f1"])
+# accuracy = 0.8592, F1 = 0.0000
+\end{minted}
+\textbf{Dummy} = mô hình ``giả'': không nhìn cột nào của \code{X}, luôn đoán lớp chiếm đa số. Dùng làm \textbf{mốc}: mô hình thật phải vượt mốc này.
+\column{0.46\textwidth}
+Không học gì vẫn được accuracy 0,859: luôn đoán 0.
+\[
+P=\frac{TP}{TP+FP},\qquad R=\frac{TP}{TP+FN}
+\]
+\[
+F_1=\frac{2PR}{P+R}
+\]
+{\small $P$: precision (độ chính xác), $R$: recall (độ phủ) của lớp 1}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & Đoán 1 & Đoán 0 \\
+\midrule
+Thật 1 & TP & FN \\
+Thật 0 & FP & TN \\
+\bottomrule
+\end{tabular}
+\end{center}
+Dummy: $TP=0\Rightarrow R=0,\ F_1=0$.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Bước 5--8: bốn nhóm kỹ thuật}
+\begin{center}
+\includegraphics[width=0.92\textwidth]{bon_nhom_ky_thuat}
+\end{center}
+Các slide tiếp theo đi lần lượt từng nhóm, theo đúng thứ tự trên.
+\end{frame}
+
+\begin{frame}{Tiền xử lý: bảy việc, chia hai loại}
+\vspace{2pt}
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{c>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+& Việc cần làm & Vì sao & Công cụ \\
+\midrule
+\multicolumn{4}{l}{\textcolor{neutral}{Không học gì từ dữ liệu: làm bằng pandas, \textbf{cùng một hàm} cho train và test}} \\
+1 & Bỏ cột không dùng & ID, nhãn, cột lộ đáp án & \code{drop(columns=...)} \\
+2 & Phân loại cột & mỗi loại xử lý khác nhau & số, danh nghĩa, thứ bậc, ngày \\
+3 & Sửa kiểu dữ liệu & chuỗi ngày, số lưu dạng chữ & \code{to\_datetime}, \code{to\_numeric} \\
+\midrule
+\multicolumn{4}{l}{\textcolor{neutral}{Có \code{fit} (học trung vị, danh mục, trung bình): \textbf{bắt buộc} trong Pipeline}} \\
+4 & Điền giá trị thiếu & mô hình báo lỗi khi gặp NaN & \code{SimpleImputer} \\
+5 & Mã hóa cột chữ & mô hình chỉ nhận số & \code{OneHotEncoder}, \code{OrdinalEncoder} \\
+6 & Chuẩn hóa cột số & KNN, logistic nhạy với thang đo & \code{StandardScaler} \\
+7 & Ghép các nhánh & một đối tượng để fit, predict & \code{ColumnTransformer}, \code{Pipeline} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2pt}
+Đặt việc 4--7 ngoài Pipeline thì CV bị \textbf{rò rỉ dữ liệu} (Bước 7).
+\end{frame}
+
+\begin{frame}{Tiền xử lý 1--2: bỏ cột không dùng, phân loại cột}
+\vspace{4pt}
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{5.9cm}>{\raggedright\arraybackslash}p{5.1cm}}
+\toprule
+Nhóm & Cột & Xử lý \\
+\midrule
+\textcolor{neutral}{Bỏ} & \code{uniqueid}, \code{bank\_account} (nhãn) & định danh không mang thông tin \\
+Số & \code{household\_size}, \code{age\_of\_respondent}, \code{year} & điền trung vị + cột cờ, chuẩn hóa \\
+Danh nghĩa & \code{country}, \code{location\_type}, \code{cellphone\_access}, \code{gender\_\dots}, \code{relationship\_\dots}, \code{marital\_status}, \code{job\_type} & điền giá trị hay gặp nhất, \textbf{one-hot} \\
+Thứ bậc & \code{education\_level} & \textbf{ordinal} theo thứ tự học vấn \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{6pt}
+\begin{itemize}
+  \item Kiểm tra: mỗi cột của \code{X} nằm trong \textbf{đúng một} danh sách
+  \item \code{year} để dạng số: test cùng khoảng năm 2016--2018 với train
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Tiền xử lý 3: sửa kiểu dữ liệu}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{minted}{python}
+df = pd.DataFrame({
+    "ngay": ["2022-07-20", "2022-08-02", None],
+    "dien_tich": ["1.5", "2", "?"]})
+df.dtypes               # cả hai cột: object
+
+d = pd.to_datetime(df["ngay"], errors="coerce")
+df["ngay_doy"] = d.dt.dayofyear   # 201, 214, NaN
+df["thang"]    = d.dt.month       # 7, 8, NaN
+df["dien_tich"] = pd.to_numeric(
+    df["dien_tich"], errors="coerce")  # 1.5, 2, NaN
+df = df.drop(columns=["ngay"])
+\end{minted}
+\column{0.40\textwidth}
+\textbf{Dấu hiệu cần sửa}
+\begin{itemize}
+  \item Cột \code{object} nhưng nhìn như số hoặc ngày
+  \item Tên cột có đuôi \code{.1}: file gốc trùng tên cột
+\end{itemize}
+\textbf{Cách làm}
+\begin{itemize}
+  \item \code{errors="coerce"}: giá trị hỏng thành NaN, để việc 4 điền
+  \item Gói vào hàm \code{tao\_dac\_trung(df)}, gọi cho cả train và test
+\end{itemize}
+{\small Financial Inclusion không cần bước này (\code{year} đã là số); bài Yield có 5 cột ngày.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tiền xử lý 4: điền giá trị thiếu kèm cột cờ}
+\begin{columns}[T]
+\column{0.48\textwidth}
+Dữ liệu này không thiếu, nhưng test ngày thi có thể thiếu: pipeline luôn có bước điền.
+\begin{minted}{python}
+demo = pd.DataFrame({
+    "tuoi":     [20, np.nan, 40, 35],
+    "so_nguoi": [3, 5, np.nan, 2]})
+imp = SimpleImputer(strategy="median",
+                    add_indicator=True)
+imp.fit_transform(demo)
+\end{minted}
+\column{0.48\textwidth}
+\vspace{4pt}
+\begin{center}
+\small
+\begin{tabular}{rrcc}
+\toprule
+tuoi & so\_nguoi & cờ\_tuoi & cờ\_so\_nguoi \\
+\midrule
+20 & 3 & 0 & 0 \\
+\cellcolor{markbg}35 & 5 & \textbf{1} & 0 \\
+40 & \cellcolor{markbg}3 & 0 & \textbf{1} \\
+35 & 2 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Ô tô vàng: được điền bằng \textbf{trung vị}
+  \item Cột cờ = 1 ở dòng vốn thiếu: việc thiếu cũng là thông tin
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tiền xử lý 5: mã hóa cột chữ, one-hot hay ordinal?}
+\begin{columns}[T]
+\column{0.60\textwidth}
+\vspace{4pt}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lc|cccc}
+\toprule
+\code{education\_level} & ordinal & No & Pri & Sec & Ter \\
+\midrule
+No formal education & 0 & 1 & 0 & 0 & 0 \\
+Primary education & 1 & 0 & 1 & 0 & 0 \\
+Secondary education & 2 & 0 & 0 & 1 & 0 \\
+Tertiary education & 4 & 0 & 0 & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small Mức 3 = Vocational/Specialised training (không có trong mẫu này)}
+\column{0.36\textwidth}
+\textbf{One-hot}
+\begin{itemize}
+  \item Không có thứ tự: \code{country}, \code{job\_type}
+  \item $k$ giá trị $\to$ $k$ cột
+\end{itemize}
+\textbf{Ordinal}
+\begin{itemize}
+  \item Có thứ tự tự nhiên: học vấn
+  \item Phải tự đưa thứ tự; mặc định sklearn xếp theo bảng chữ cái
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tiền xử lý 6: chuẩn hóa cột số}
+\begin{columns}[T]
+\column{0.44\textwidth}
+\[
+z=\frac{x-\mu}{\sigma}
+\]
+{\small $\mu$, $\sigma$: trung bình và độ lệch chuẩn của cột, \textbf{học trên train}}
+\vspace{4pt}
+\begin{center}
+\small
+\begin{tabular}{rr|rr}
+\toprule
+tuoi & so\_nguoi & $z_{\text{tuoi}}$ & $z_{\text{so\_nguoi}}$ \\
+\midrule
+18 & 1 & $-1{,}02$ & $-1{,}26$ \\
+30 & 3 & $-0{,}58$ & $-0{,}48$ \\
+45 & 5 & $-0{,}03$ & $0{,}29$ \\
+90 & 8 & $1{,}62$ & $1{,}45$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small Sau chuẩn hóa: hai cột cùng thang, quanh 0}
+\column{0.52\textwidth}
+\textbf{Financial Inclusion, accuracy CV 5 fold}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Mô hình & Không chuẩn hóa & Chuẩn hóa \\
+\midrule
+KNN ($k=15$) & 0,8751 & \textbf{0,8850} \\
+Logistic & 0,8830 & 0,8832 \\
+RandomForest & 0,8868 & 0,8868 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item KNN đo khoảng cách: tuổi (16--100) lấn át cột 0/1; F1 tăng từ 0,35 lên 0,46
+  \item Logistic: \code{ConvergenceWarning}, chậm gấp 10 lần
+  \item Cây chỉ so ngưỡng từng cột: không đổi
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tiền xử lý 7: \code{ColumnTransformer} trong \code{Pipeline}}
+\begin{center}
+\includegraphics[width=0.88\textwidth]{pipeline}
+\end{center}
+\vspace{2pt}
+{\small 35 cột = 3 số + 31 one-hot (4+2+2+2+6+5+10) + 1 ordinal. Train không thiếu nên \code{add\_indicator} chưa thêm cờ.}
+\end{frame}
+
+\begin{frame}[fragile]{Tiền xử lý 4--7 trong code}
+\begin{minted}[highlightlines={9,11}]{python}
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
+
+num_pipe = Pipeline([("imp", SimpleImputer(strategy="median", add_indicator=True)),
+                     ("sc",  StandardScaler())])
+cat_pipe = Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
+                     ("oh",  OneHotEncoder(handle_unknown="ignore"))])
+ord_enc  = OrdinalEncoder(categories=[edu_order],
+                          handle_unknown="use_encoded_value", unknown_value=-1)
+pre = ColumnTransformer([("num", num_pipe, num_cols),
+                         ("cat", cat_pipe, cat_cols),
+                         ("ord", ord_enc,  ["education_level"])])
+\end{minted}
+\vspace{2pt}
+\begin{itemize}
+  \item \hlc{handle\_unknown}: test có giá trị \textbf{chưa gặp} ở train $\Rightarrow$ không đặt thì lỗi lúc predict, hay gặp khi nộp
+  \item \code{edu\_order}: danh sách 6 mức từ thấp đến cao, ``Other/Dont know/RTA'' ở cuối
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Tạo đặc trưng: đưa thêm thông tin vào bảng}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{minted}{python}
+def tao_dac_trung(df):        # bài Yield
+    df = df.copy()
+    d = {c: pd.to_datetime(df[c], errors="coerce")
+         for c in DATE_COLS}
+    for c in DATE_COLS:        # ngày trong năm
+        df[c + "_doy"] = d[c].dt.dayofyear
+    df["ngay_sinh_truong"] = (  # khoảng cách
+        d["Harv_date"]
+        - d["SeedingSowingTransplanting"]).dt.days
+    df["urea_moi_acre"] = (     # tỷ lệ
+        df["BasalUrea"] / df["Acre"])
+    return df.drop(columns=DATE_COLS)
+\end{minted}
+\column{0.41\textwidth}
+\textbf{Yield, RF + log, RMSE CV}
+\begin{center}
+\small
+\begin{tabular}{lr}
+\toprule
+Đặc trưng & RMSE \\
+\midrule
+Chỉ ngày trong năm & 465 \\
++ 3 khoảng cách ngày & 465 \\
++ 7 cột tỷ lệ theo \code{Acre} & 468 \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small RMSE các fold dao động 205--638.}
+\begin{itemize}
+  \item Đặc trưng hợp lý chưa chắc giúp: \textbf{đo bằng CV} rồi mới giữ
+  \item Không dùng nhãn: để trong hàm pandas
+  \item Đặc trưng tính từ nhãn: phải fit trong từng fold
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Huấn luyện: các quyết định ở Bước 7}
+\vspace{2pt}
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{ll}
+\toprule
+Quyết định & Cách làm \\
+\midrule
+Cách chia CV & \code{StratifiedKFold}; hồi quy: \code{KFold} \\
+Thứ tự thử & Dummy $\to$ Logistic/Ridge $\to$ RF \\
+Chống overfit & \code{min\_samples\_leaf=3}: CV 0,867 $\to$ 0,887 \\
+Biến đổi nhãn & log-target: Yield 500 $\to$ 465 \\
+Mất cân bằng & xem F1 bên cạnh accuracy \\
+Chọn bản tốt & ghi log; chênh $<$ độ lệch fold: chưa chắc \\
+Bản cuối & fit lại trên \textbf{toàn bộ} train \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2pt}
+Mỗi lần chỉ đổi \textbf{một} thứ, giữ nguyên \code{cv}, ghi kết quả vào log.
+\end{frame}
+
+\begin{frame}{Bước 7: cross-validation, và vì sao phải đặt tiền xử lý trong Pipeline}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{center}
+\includegraphics[width=0.74\linewidth]{cv_5_fold}
+\end{center}
+\begin{itemize}
+  \item \textbf{StratifiedKFold}: mỗi fold giữ tỷ lệ 86/14
+\end{itemize}
+\column{0.41\textwidth}
+\begin{alertblock}{Rò rỉ dữ liệu}
+Fit scaler/encoder trên \textbf{toàn bộ} dữ liệu rồi mới CV $\Rightarrow$ phần ``chấm'' đã lộ thông tin vào bước tiền xử lý.
+\end{alertblock}
+\begin{block}{Pipeline giải quyết}
+\code{cross\_validate(pipe, X, y)} fit \textbf{cả} \code{pre} và model chỉ trên phần học của từng lần chia.
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Bước 7: so sánh mô hình bằng CV, ghi log thí nghiệm}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+log = []
+def danh_gia(ten, model):
+    pipe = Pipeline([("pre", pre), ("model", model)])
+    r = cross_validate(pipe, X, y, cv=cv,
+                       scoring=["accuracy", "f1"])
+    log.append(dict(ten=ten,
+        acc=r["test_accuracy"].mean(),
+        std=r["test_accuracy"].std(),
+        f1=r["test_f1"].mean()))
+
+danh_gia("logreg", LogisticRegression(max_iter=1000))
+danh_gia("rf", RandomForestClassifier(300,
+         random_state=SEED, n_jobs=-1))
+danh_gia("rf_leaf3", RandomForestClassifier(300,
+         min_samples_leaf=3, random_state=SEED))
+\end{minted}
+\column{0.42\textwidth}
+\vspace{2pt}
+\begin{center}
+\small
+\begin{tabular}{lccr}
+\toprule
+Mô hình & Accuracy & F1 & Giây \\
+\midrule
+\textcolor{neutral}{dummy} & \textcolor{neutral}{0,8592} & \textcolor{neutral}{0,000} & 0,3 \\
+logreg & 0,8832 & 0,442 & 0,4 \\
+rf & 0,8670 & 0,451 & 3,5 \\
+\textbf{rf\_leaf3} & \textbf{0,8868} & 0,445 & 3,5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small Độ lệch chuẩn giữa các fold $\approx 0{,}003$--$0{,}004$.}
+\vspace{4pt}
+\begin{itemize}
+  \item RF mặc định overfit (lá chỉ 1 mẫu)
+  \item Chênh nhỏ hơn 0,004: \textbf{chưa chắc} là thật
+  \item F1 chỉ 0,44: bỏ sót nhiều người có tài khoản
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Hậu xử lý: từ dự đoán thô đến cột nộp đúng}
+\vspace{2pt}
+\begin{center}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+\toprule
+Việc & Khi nào & Code \\
+\midrule
+Đảo biến đổi nhãn & đã học trên $\log(1+y)$ & \code{np.expm1(pred)} \\
+Kẹp về miền hợp lệ & hồi quy ra giá trị vô lý & \code{np.clip(pred, 0, y.max())} \\
+Đổi ngưỡng & cần recall, F1 cao & \code{(proba >= 0.3).astype(int)} \\
+Đúng nhãn, đúng kiểu & theo \code{sample}: 0/1, Yes/No & \code{.astype(int)}, \code{.map(\{1: "Yes"\dots\})} \\
+Ghép theo ID & luôn luôn & \code{sample[["ID"]].merge(pred)} \\
+Kiểm tra file & luôn luôn & \code{shape}, \code{head()}, \code{isna().sum()} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{4pt}
+\textbf{Ví dụ kẹp:} Yield, Ridge + log có một fold dự đoán tới 1,2 triệu, RMSE CV 10\,487. Kẹp vào $[0, \max y_{\text{train}}]$: 787.
+\end{frame}
+
+\begin{frame}[fragile]{Bước 8: fit lại trên toàn bộ train, ghép theo ID, lưu, kiểm tra}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{minted}[highlightlines={8}]{python}
+rf = RandomForestClassifier(300, min_samples_leaf=3,
+                            random_state=SEED)
+best = Pipeline([("pre", pre), ("model", rf)])
+best.fit(X, y)                    # TOÀN BỘ train
+X_test = test.drop(columns=["uniqueid", "ID"])
+pred = pd.DataFrame({"ID": test["ID"],
+        "bank_account": best.predict(X_test)})
+sub = sample[["ID"]].merge(pred, on="ID", how="left")
+
+f = SUB_DIR / "fi_rf_leaf3_cv0.8868.csv"
+sub.to_csv(f, index=False)
+
+kt = pd.read_csv(f)               # đọc lại file vừa lưu
+print(kt.shape, sample.shape)     # cùng số dòng, số cột
+print(kt.head())                  # cột giống sample
+print(kt.isna().sum().sum())      # 0
+print(kt["bank_account"].unique())  # chỉ 0 và 1
+\end{minted}
+\column{0.40\textwidth}
+\textbf{Đọc lại file vừa lưu, nhìn bốn thứ:}
+\begin{itemize}
+  \item Tên và thứ tự cột như \code{sample}
+  \item Số dòng bằng \code{sample}
+  \item Không có NaN
+  \item Giá trị đúng loại đề yêu cầu
+\end{itemize}
+\vspace{4pt}
+\begin{exampleblock}{Chấm trên test ẩn}
+\code{python cham\_diem.py fi ...}\\
+Hợp lệ. accuracy = \textbf{0,8891}, F1 = 0,464\\
+{\small(CV 0,8868: CV dự báo đúng)}
+\end{exampleblock}
+\end{columns}
+\end{frame}
+
+

@@ -1,0 +1,67 @@
+% ======================= PHẦN 1: CHỮA BÀI TỰ HỌC =======================
+\section*{Chữa bài tự học}
+
+\begin{frame}{CO\textsubscript{2}: ba cách chia cho ba con số rất khác nhau}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Dữ liệu:} 497 địa điểm ở Rwanda, mỗi địa điểm 53 tuần mỗi năm; train là 2019--2020; test là toàn bộ năm 2021, lớp tách ra từ dữ liệu gốc và giữ đáp án.
+\begin{center}
+\small
+\begin{tabular}{lc}
+\toprule
+Cách ước lượng & RMSE \\
+\midrule
+KFold ngẫu nhiên (5 fold) & 24,0 \\
+Hold-out theo năm: học 2019, chấm 2020 & 32,0 \\
+GroupKFold theo địa điểm & 169,5 \\
+\midrule
+\textbf{Test ẩn 2021} (học cả 2019--2020) & \textbf{26,8} \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\scriptsize Cùng mô hình \code{HistGradientBoostingRegressor(max\_iter=300)}, 4 cột: vĩ độ, kinh độ, năm, tuần.}
+\column{0.46\textwidth}
+\textbf{Đọc bảng:}
+\begin{itemize}
+  \item \textbf{Ngẫu nhiên} lạc quan hơn test: tuần 10 và tuần 12 cùng địa điểm gần như giống nhau, chia ngẫu nhiên thì validation luôn có ``hàng xóm'' trong phần học
+  \item \textbf{GroupKFold} sai hẳn: nó giả định test là \textbf{địa điểm mới}, nhưng 100\% dòng test thuộc địa điểm đã có trong train
+  \item \textbf{Theo năm} giống cách đề tách nhất, nhưng chỉ học được một năm nên bi quan hơn test
+\end{itemize}
+\end{columns}
+\vspace{2pt}
+\textbf{Bài học:} trước khi tin một con số CV, hỏi: validation có giống quan hệ giữa train và test không?
+\end{frame}
+
+\begin{frame}{Bảng sai số theo nhóm: chênh lệch có đáng tin không?}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Recall của một nhóm} được tính trên $n$ người có tài khoản trong nhóm đó. Nhóm càng nhỏ, con số càng dao động.
+
+\vspace{4pt}
+Độ dao động ước lượng (sai số chuẩn):
+\[
+\text{SE} \approx \sqrt{\frac{r\,(1-r)}{n}}
+\]
+{\small $r$: recall đo được; $n$: số mẫu dương của nhóm. Chênh lệch giữa hai nhóm nhỏ hơn khoảng $2\,\text{SE}$ thì có thể chỉ do ngẫu nhiên.}
+\column{0.46\textwidth}
+\textbf{Ví dụ} (cùng recall 0,4)
+\begin{center}
+\small
+\begin{tabular}{ccc}
+\toprule
+$n$ dương & SE & khoảng $\pm 2\,$SE \\
+\midrule
+25 & 0,10 & 0,20--0,60 \\
+400 & 0,024 & 0,35--0,45 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Ba câu hỏi khi đọc bảng:}
+\begin{enumerate}
+  \item Nhóm nào kém nhất, kém bao nhiêu?
+  \item Nhóm đó có bao nhiêu mẫu dương?
+  \item Chênh lệch có lớn hơn $2\,$SE không? Có $\Rightarrow$ thử ngưỡng riêng hoặc cân bằng mẫu, đo lại
+\end{enumerate}
+\end{columns}
+\end{frame}

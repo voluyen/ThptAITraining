@@ -1,0 +1,300 @@
+% ======================= PHẦN 2: TÌM KIẾM TRÊN ĐỒ THỊ =======================
+\section{Tìm kiếm trên đồ thị}
+
+% Lưới ví dụ dùng chung cho cả phần: 5 hàng x 6 cột, -1 là vật cản, số là chi phí khi bước vào ô
+\newcommand{\luoividu}[1][0.62]{%
+\begin{tikzpicture}[scale=#1, every node/.style={font=\scriptsize}]
+  \foreach \r/\row in {0/{1,1,1,1,1,1},1/{1,-1,-1,5,-1,1},2/{1,1,1,5,1,1},3/{1,-1,1,9,1,-1},4/{1,1,1,1,1,1}}{
+    \foreach \v [count=\c from 0] in \row {
+      \ifnum\v=-1
+        \fill[gray!55] (\c,-\r) rectangle ++(1,-1);
+      \else
+        \node at (\c+0.5,-\r-0.5) {\v};
+      \fi
+    }
+  }
+  \draw[step=1, gray!60] (0,0) grid (6,-5);
+  \draw[thick, structure] (0,0) rectangle (1,-1);
+  \draw[thick, structure] (5,-4) rectangle (6,-5);
+  \node[font=\tiny, anchor=north west, inner sep=1pt] at (0,0) {S};
+  \node[font=\tiny, anchor=north west, inner sep=1pt] at (5,-4) {T};
+  \foreach \c in {0,...,5} \node[font=\tiny, gray] at (\c+0.5,0.3) {\c};
+  \foreach \r in {0,...,4} \node[font=\tiny, gray] at (-0.3,-\r-0.5) {\r};
+\end{tikzpicture}}
+
+\begin{frame}{Bài toán tìm kiếm: năm thành phần}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{enumerate}
+  \item \textbf{Trạng thái đầu}: robot ở ô S
+  \item \textbf{Hành động}: lên, phải, xuống, trái
+  \item \textbf{Mô hình chuyển}: đi tới ô kề; không vào được ô xám (vật cản) hay ra ngoài lưới
+  \item \textbf{Chi phí}: số ghi trong ô \textbf{được bước vào}; ô xuất phát không tính
+  \item \textbf{Kiểm tra đích}: đang ở ô T?
+\end{enumerate}
+\vspace{4pt}
+Lời giải là một \textbf{đường đi} từ S tới T. Hai câu hỏi khác nhau:
+\begin{itemize}
+  \item ít \textbf{bước} nhất? (mọi bước như nhau)
+  \item \textbf{tổng chi phí} nhỏ nhất?
+\end{itemize}
+\column{0.42\textwidth}
+\begin{center}
+\luoividu[0.62]
+
+{\scriptsize Lưới ví dụ $5\times6$, toạ độ (hàng, cột) bắt đầu từ 0.\\ S $=(0,0)$, T $=(4,5)$.}
+\end{center}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Lưới trong Python: ô kề hợp lệ}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+LUOI = [[1,  1,  1, 1,  1,  1],
+        [1, -1, -1, 5, -1,  1],
+        [1,  1,  1, 5,  1,  1],
+        [1, -1,  1, 9,  1, -1],
+        [1,  1,  1, 1,  1,  1]]
+S, T = (0, 0), (4, 5)
+HUONG = [(-1, 0), (0, 1), (1, 0), (0, -1)]
+
+def ke(o, luoi):
+    r, c = o
+    for dr, dc in HUONG:
+        nr, nc = r + dr, c + dc
+        if (0 <= nr < len(luoi) and 0 <= nc < len(luoi[0])
+                and luoi[nr][nc] != -1):
+            yield (nr, nc)
+\end{minted}
+\column{0.42\textwidth}
+\begin{itemize}\small
+  \item Ô là \textbf{tuple} \code{(hàng, cột)}: dùng làm khóa \code{dict} và phần tử \code{set} được (list thì không)
+  \item \code{yield}: hàm sinh lần lượt từng ô kề, dùng trong \code{for v in ke(u, luoi)}
+  \item Kiểm tra \textbf{biên trước}, rồi mới đọc \code{luoi[nr][nc]}: chỉ số âm trong Python không báo lỗi mà đọc từ cuối danh sách
+  \item Đọc đề kỹ: toạ độ là (hàng, cột) hay (x, y)? Bắt đầu từ 0 hay 1?
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{BFS: ít bước nhất}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+from collections import deque
+
+def bfs(s, t, luoi):
+    cha = {s: None}           # ô -> ô đi tới nó
+    q = deque([s])
+    while q:
+        u = q.popleft()       # lấy ô vào sớm nhất
+        if u == t:
+            break
+        for v in ke(u, luoi):
+            if v not in cha:  # chưa từng thấy
+                cha[v] = u
+                q.append(v)
+    return cha
+\end{minted}
+\column{0.44\textwidth}
+\textbf{BFS} (Breadth-First Search, tìm kiếm theo chiều rộng)
+\begin{itemize}\small
+  \item Hàng đợi \textbf{vào trước ra trước}: duyệt hết các ô cách S 1 bước, rồi 2 bước, \dots
+  \item Vì vậy lần đầu chạm T là theo \textbf{số bước ít nhất}
+  \item Đánh dấu ô \textbf{ngay khi đưa vào hàng đợi}: mỗi ô vào hàng đợi đúng một lần
+  \item \code{deque.popleft()} tốn $O(1)$; \code{list.pop(0)} chậm dần khi danh sách dài
+  \item Độ phức tạp $O(\text{số ô} + \text{số cạnh})$
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Truy vết đường đi và trường hợp không tới được}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{minted}{python}
+def truy_vet(cha, t):
+    if t not in cha:           # chưa từng tới T
+        return None
+    duong = []
+    while t is not None:
+        duong.append(t)
+        t = cha[t]
+    return duong[::-1]         # S -> T
+
+cha = bfs(S, T, LUOI)
+duong = truy_vet(cha, T)
+len(duong) - 1                 # 9 bước
+\end{minted}
+\column{0.46\textwidth}
+\begin{itemize}\small
+  \item \code{cha} lưu ``đến ô này từ ô nào''; đi ngược từ T về S rồi đảo lại
+  \item \textbf{Số bước} $=$ số ô trên đường $- 1$
+  \item Không tới được T: trả giá trị đề yêu cầu (thường là \code{-1}); thử với lưới T bị vây kín
+  \item Có thể có \textbf{nhiều} đường cùng tối ưu: đề thường chấp nhận bất kỳ đường nào, nhưng phải tự kiểm tra đường mình in ra
+\end{itemize}
+\textbf{Kiểm tra một đường đi}: ô đầu là S, ô cuối là T, hai ô liên tiếp kề nhau, không ô nào là vật cản, tổng chi phí khớp con số in ra.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{UCS (Dijkstra): tổng chi phí nhỏ nhất}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{minted}{python}
+import heapq, math
+
+def ucs(s, t, luoi, h=lambda o: 0):
+    g = {s: 0}                # chi phí tốt nhất đã biết
+    cha = {s: None}
+    pq = [(h(s), s)]          # (ưu tiên, ô)
+    xong = set()
+    while pq:
+        f, u = heapq.heappop(pq)   # ưu tiên nhỏ nhất
+        if u in xong:
+            continue          # bản cũ còn sót trong heap
+        xong.add(u)
+        if u == t:
+            break
+        for v in ke(u, luoi):
+            g_moi = g[u] + luoi[v[0]][v[1]]
+            if g_moi < g.get(v, math.inf):
+                g[v], cha[v] = g_moi, u
+                heapq.heappush(pq, (g_moi + h(v), v))
+    return g.get(t, -1), cha
+\end{minted}
+\column{0.41\textwidth}
+\textbf{UCS} (Uniform-Cost Search) $=$ thuật toán Dijkstra dừng khi tới đích
+\begin{itemize}\small
+  \item Hàng đợi ưu tiên \code{heapq}: luôn lấy ô có $g$ nhỏ nhất
+  \item $g(u)$: tổng chi phí từ S tới $u$
+  \item Một ô được \textbf{chốt} khi lấy ra khỏi heap, không phải khi đưa vào
+  \item Cần chi phí \textbf{không âm}
+\end{itemize}
+\textbf{Trên lưới ví dụ}
+\begin{itemize}\small
+  \item Đường của BFS: 9 bước, chi phí 17 (đi qua hai ô 5)
+  \item Đường của UCS: cũng 9 bước, chi phí \textbf{9}
+\end{itemize}
+{\small Tham số \code{h} dùng cho A* ở slide sau; \code{h = 0} là UCS.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{A*: thêm ước lượng chi phí còn lại}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\[
+f(u) = \underbrace{g(u)}_{\text{đã đi}} + \underbrace{h(u)}_{\text{ước lượng còn lại}}
+\]
+\begin{itemize}\small
+  \item A* lấy ra ô có $f$ nhỏ nhất: ưu tiên ô ``đã rẻ và có vẻ gần đích''
+  \item Trên lưới 4 hướng: \textbf{khoảng cách Manhattan} $|r - r_T| + |c - c_T|$ (số bước ít nhất nếu không có vật cản)
+  \item Code: \code{ucs(S, T, LUOI, h=manhattan)}
+\end{itemize}
+\textbf{Heuristic chấp nhận được} (admissible): $h(u)$ \textbf{không bao giờ lớn hơn} chi phí thật còn lại. Khi đó A* vẫn ra chi phí tối ưu.
+\column{0.44\textwidth}
+\textbf{Khi nào Manhattan được phép?}
+\begin{itemize}\small
+  \item Mỗi bước tốn ít nhất 1 $\Rightarrow$ Manhattan $\le$ chi phí thật: được
+  \item Bước rẻ nhất tốn $c_{\min}$: dùng $c_{\min} \times$ Manhattan
+  \item Có ô chi phí 0: $c_{\min} = 0 \Rightarrow h = 0$, A* trở thành UCS
+  \item $h$ quá lớn: nhanh hơn nhưng có thể \alert{ra đường không tối ưu}
+\end{itemize}
+\vspace{2pt}
+{\small \textbf{Nhất quán} (consistent): $h(u) \le \text{chi phí}(u \to v) + h(v)$ với mọi ô kề $v$. Manhattan trên lưới chi phí $\ge 1$ thỏa điều này, nên cách ``chốt khi lấy ra'' ở trên vẫn đúng.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{So sánh ba thuật toán trên lưới ví dụ}
+\begin{columns}[T]
+\column{0.62\textwidth}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lccc}
+\toprule
+& BFS & UCS & A* \\
+\midrule
+Số bước của đường & 9 & 9 & 9 \\
+Tổng chi phí & 17 & 9 & 9 \\
+Số ô đã duyệt & 25 & 24 & 20 \\
+Tối ưu theo & số bước & chi phí & chi phí \\
+Cấu trúc dữ liệu & \code{deque} & \code{heapq} & \code{heapq} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\small
+  \item A* dùng heuristic Manhattan: cùng chi phí với UCS nhưng duyệt ít ô hơn; lưới càng lớn và thoáng, chênh lệch càng rõ
+  \item Mọi bước như nhau: BFS là đủ và nhanh nhất
+\end{itemize}
+\column{0.34\textwidth}
+\begin{center}
+\luoividu[0.42]
+\end{center}
+\textbf{Tự kiểm tra}: chạy cả ba trên cùng lưới; UCS và A* phải ra \textbf{cùng chi phí}. Khác nhau $\Rightarrow$ heuristic hoặc code có lỗi.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Lập lại kế hoạch khi bản đồ thay đổi}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+def di_toi_dich(s, t, luoi, quan_sat):
+    vi_tri, da_di = s, [s]
+    while vi_tri != t:
+        _, cha = ucs(vi_tri, t, luoi, h=manhattan)
+        ke_hoach = truy_vet(cha, t)
+        if ke_hoach is None:
+            return None        # hết đường
+        for o in ke_hoach[1:]:
+            if quan_sat(o) == -1:     # vật cản mới
+                luoi[o[0]][o[1]] = -1
+                break          # lập kế hoạch lại
+            vi_tri = o
+            da_di.append(o)
+    return da_di
+\end{minted}
+\column{0.44\textwidth}
+\begin{itemize}\small
+  \item Robot chỉ biết bản đồ cũ; vật cản mới chỉ \textbf{thấy khi tới gần}
+  \item Vòng lặp: lập kế hoạch $\rightarrow$ đi từng bước $\rightarrow$ gặp chặn thì \textbf{cập nhật bản đồ} và lập lại \textbf{từ vị trí hiện tại}
+  \item \code{quan\_sat(o)}: giá trị thật của ô \code{o} (do môi trường cho biết)
+\end{itemize}
+\textbf{Ví dụ}: đang ở $(2,1)$ thì phát hiện $(2,2)$ bị chặn. Kế hoạch mới từ $(2,1)$ đi vòng xuống hàng 4, tốn thêm 8.
+\vspace{2pt}
+
+{\small Tổng đã đi: $3 + 8 = 11$. Nếu biết trước $(2,2)$ bị chặn, đường tốt nhất chỉ tốn 9: lập lại kế hoạch không đảm bảo tối ưu toàn cục.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Trạng thái không phải lúc nào cũng là một ô}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\textbf{Ví dụ}: hai bình 4 lít và 3 lít, không vạch chia. Đong đúng 2 lít trong bình lớn.
+\begin{minted}{python}
+def ke_binh(st, A=4, B=3):
+    a, b = st              # nước trong hai bình
+    yield (A, b); yield (a, B)     # đổ đầy
+    yield (0, b); yield (a, 0)     # đổ hết
+    r = min(a, B - b); yield (a - r, b + r)  # A->B
+    r = min(b, A - a); yield (a + r, b - r)  # B->A
+
+def bfs_tq(s, la_dich, ke_fn):
+    cha, q = {s: None}, deque([s])
+    while q:
+        u = q.popleft()
+        if la_dich(u):
+            return truy_vet(cha, u)
+        for v in ke_fn(u):
+            if v not in cha:
+                cha[v] = u; q.append(v)
+\end{minted}
+\code{bfs\_tq((0, 0), lambda st: st[0] == 2, ke\_binh)}: 6 bước.
+\column{0.44\textwidth}
+\begin{itemize}\small
+  \item \textbf{Trạng thái} là một tuple gồm mọi thứ có thể thay đổi; BFS không cần biết nó ``là gì''
+  \item Chỉ cần hai hàm: \code{ke\_fn} (trạng thái kề) và \code{la\_dich}
+  \item Có luật cấm (trạng thái không hợp lệ): lọc ngay trong \code{ke\_fn}
+  \item \textbf{Đếm số trạng thái} trước khi chạy: tích số giá trị của từng thành phần; vài triệu vẫn chạy được trong Python
+  \item Hai trạng thái ``giống nhau về bản chất'' (đối xứng): gộp lại để giảm số trạng thái
+\end{itemize}
+\end{columns}
+\end{frame}
