@@ -1,7 +1,6 @@
 ---
 title: Hàm và cách đọc lỗi trong Python
-author: Nhóm biên soạn lớp AI
-reviewer: Chưa có
+author: Võ Luyện
 level: Beginner
 topics: Python cơ bản
 tags: python, hàm, debug
@@ -165,8 +164,157 @@ print(ucln(12, 18))   # 6
 ```
 
 # Bài tập áp dụng
-- [Notebook buổi 1 (bản học sinh)](notebooks/hs/buoi01_python_nen_va_ham.ipynb): hàm, săn lỗi, phạm vi biến, Collatz, ƯCLN.
-- Tự luyện: viết hàm `dem_chu_so(n)`, `la_so_hoan_hao(n)`, `dao_nguoc(n)`; mỗi hàm kèm ít nhất 3 `assert`.
+Bài tập xếp theo mức độ từ dễ đến nâng cao. Hãy tự làm trước khi mở lời giải.
+
+## Dễ
+
+**Bài 1. Đọc thông báo lỗi**
+
+Chương trình sau báo lỗi gì, và sửa thế nào?
+```python
+ds = [10, 20, 30]
+print(ds[3])
+```
+
+:::spoiler Đáp án tham khảo
+`IndexError: list index out of range`. List có 3 phần tử với chỉ số 0, 1, 2 nên `ds[3]` không tồn tại. Sửa: `ds[2]` hoặc `ds[-1]` để lấy phần tử cuối.
+:::
+
+**Bài 2. Đếm chữ số**
+
+Viết hàm `dem_chu_so(n)` trả về số chữ số của số nguyên `n >= 0` (`0` có 1 chữ số).
+
+```python
+print(dem_chu_so(0), dem_chu_so(2024), dem_chu_so(10**9))
+```
+Kết quả mong đợi:
+```text
+1 4 10
+```
+:::spoiler Gợi ý và lời giải
+Đổi sang chuỗi rồi lấy độ dài. Hãy thử viết thêm một phiên bản chỉ dùng `while` và `//`.
+
+```python
+def dem_chu_so(n):
+    return len(str(n))
+```
+:::
+
+## Trung bình
+
+**Bài 3. Đảo ngược số**
+
+Viết hàm `dao_nguoc(n)` trả về số nguyên đảo ngược các chữ số của `n`.
+
+```python
+print(dao_nguoc(1234), dao_nguoc(1200), dao_nguoc(7))
+```
+Kết quả mong đợi:
+```text
+4321 21 7
+```
+:::spoiler Gợi ý và lời giải
+Mỗi vòng: nhân kết quả với 10 rồi cộng chữ số cuối của `n`. Số `1200` cho `21` vì các số 0 đứng đầu bị mất.
+
+```python
+def dao_nguoc(n):
+    kq = 0
+    while n > 0:
+        kq = kq * 10 + n % 10
+        n //= 10
+    return kq
+```
+:::
+
+## Khá
+
+**Bài 4. BCNN của một list**
+
+Viết hàm `ucln(a, b)` bằng thuật toán Euclid, rồi `bcnn_list(ds)` trả về bội chung nhỏ nhất của cả list (dùng `bcnn(a, b) = a * b // ucln(a, b)`).
+
+```python
+print(bcnn_list([4, 6]), bcnn_list([2, 3, 4, 5]), bcnn_list([7]))
+```
+Kết quả mong đợi:
+```text
+12 60 7
+```
+:::spoiler Gợi ý và lời giải
+Gộp dần: BCNN của cả list bằng BCNN(BCNN(a, b), c)... Bắt đầu từ `kq = 1`.
+
+```python
+def ucln(a, b):
+    while b != 0:
+        a, b = b, a % b
+    return a
+
+def bcnn_list(ds):
+    kq = 1
+    for x in ds:
+        kq = kq * x // ucln(kq, x)
+    return kq
+```
+:::
+
+## Khó
+
+**Bài 5. Tổ hợp bằng đệ quy có nhớ**
+
+Viết hàm `to_hop(n, k)` tính C(n, k) bằng công thức C(n, k) = C(n-1, k-1) + C(n-1, k), với C(n, 0) = C(n, n) = 1. Dùng một dict để **nhớ** kết quả đã tính, vì nếu không `to_hop(30, 15)` sẽ chạy rất lâu.
+
+```python
+print(to_hop(5, 2), to_hop(30, 15))
+```
+Kết quả mong đợi:
+```text
+10 155117520
+```
+:::spoiler Gợi ý và lời giải
+Truyền `nho` qua các lần gọi đệ quy. Chú ý: đặt mặc định `nho=None` rồi tạo dict mới trong hàm, **không** viết `nho={}` ở tham số vì dính bẫy giá trị mặc định có thể thay đổi.
+
+```python
+def to_hop(n, k, nho=None):
+    if nho is None:
+        nho = {}
+    if k == 0 or k == n:
+        return 1
+    if (n, k) not in nho:
+        nho[(n, k)] = to_hop(n - 1, k - 1, nho) + to_hop(n - 1, k, nho)
+    return nho[(n, k)]
+```
+:::
+
+## Nâng cao
+
+**Bài 6. Đổi cơ số**
+
+Viết hàm `doi_co_so(n, b)` đổi số nguyên `n >= 0` sang cơ số `b` (2 đến 16), trả về chuỗi dùng chữ `0-9A-F`. Không dùng `bin`, `hex`, `format`.
+
+```python
+print(doi_co_so(255, 16), doi_co_so(10, 2), doi_co_so(0, 8), doi_co_so(100, 7))
+```
+Kết quả mong đợi:
+```text
+FF 1010 0 202
+```
+:::spoiler Gợi ý và lời giải
+Chia liên tiếp cho `b`, phần dư chính là chữ số từ phải sang trái. Nhớ xét riêng `n = 0`. Hãy tự kiểm tra bằng `int(chuoi, b)`.
+
+```python
+def doi_co_so(n, b):
+    ch = '0123456789ABCDEF'
+    if n == 0:
+        return '0'
+    s = ''
+    while n > 0:
+        s = ch[n % b] + s
+        n //= b
+    return s
+```
+:::
+
+
+Làm thêm: [notebook buổi 1](notebooks/hs/buoi01_python_nen_va_ham.ipynb) (săn lỗi, phạm vi biến).
 
 # Tham khảo
 - [Python for Everybody](https://www.py4e.com): chương về hàm.

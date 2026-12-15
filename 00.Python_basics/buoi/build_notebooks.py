@@ -311,6 +311,81 @@ ex("Thử thách", "Chatbot luật", "Viết `chatbot(cau)` trả về câu tr�
    note="Đây là tác tử phản xạ đơn giản (luật điều kiện–hành động): không có trạng thái, không học, không mục tiêu."),
 ]))
 
+# ---------------------------------------------------------------- Buổi 4 (luyện tập thêm)
+S.append(dict(file="buoi04_luyen_tap_them", title="Buổi 4: Luyện tập thêm kiểu VOAI", cells=[
+md("""# Buổi 4: Luyện tập thêm (kiểu vòng loại VOAI)
+**Mục tiêu:** củng cố Python, xử lý dữ liệu nhỏ và tư duy tác tử bằng các bài **không dùng thư viện**, rồi nối sang ML (softmax, KNN, gradient descent).
+
+**Cách làm:** mỗi bài có đề, ô code `TODO` và ô test in `✓ Đạt`. Làm theo thứ tự tầng: **Cơ bản → Nâng cao → Thử thách**. Bài ở tầng Thử thách là phần gần nhất với đề thực hành của vòng chung kết.
+
+**Mẹo thi:** đọc kỹ ví dụ vào/ra, tự viết thêm 2 test biên (rỗng, một phần tử, số âm) trước khi nộp.
+
+*Trắc nghiệm đi kèm: mở `quiz.html` (bộ câu hỏi Giai đoạn 0, có chế độ thi thử).*"""),
+md("## Tầng 1: Cơ bản"),
+ex("Cơ bản", "Đếm nguyên âm", "Viết `dem_nguyen_am(s)` đếm số nguyên âm `a e i o u` (không phân biệt hoa thường) trong chuỗi `s`. Chỉ xét chữ cái tiếng Anh, không xét chữ có dấu.",
+   "def dem_nguyen_am(s):\n    # TODO\n    pass",
+   "def dem_nguyen_am(s):\n    return sum(1 for c in s.lower() if c in 'aeiou')",
+   "assert dem_nguyen_am('Hello World') == 3\nassert dem_nguyen_am('') == 0\nassert dem_nguyen_am('AEIOU') == 5\nassert dem_nguyen_am('xyz') == 0"),
+ex("Cơ bản", "Chuỗi đối xứng", "Viết `la_doi_xung(s)` trả về `True` nếu `s` đọc xuôi ngược như nhau, **bỏ qua khoảng trắng và hoa/thường**.",
+   "def la_doi_xung(s):\n    # TODO\n    pass",
+   "def la_doi_xung(s):\n    t = s.replace(' ', '').lower()\n    return t == t[::-1]",
+   "assert la_doi_xung('Madam') is True\nassert la_doi_xung('A man a plan a canal Panama') is True\nassert la_doi_xung('hello') is False\nassert la_doi_xung('') is True"),
+ex("Cơ bản", "Chuẩn hóa tên", "Viết `chuan_hoa_ten(s)`: bỏ khoảng trắng thừa ở đầu, cuối và giữa các từ, rồi viết hoa chữ cái đầu mỗi từ, còn lại viết thường.",
+   "def chuan_hoa_ten(s):\n    # TODO\n    pass",
+   "def chuan_hoa_ten(s):\n    return ' '.join(w.capitalize() for w in s.split())",
+   "assert chuan_hoa_ten('  nGuyEn   vAn  a ') == 'Nguyen Van A'\nassert chuan_hoa_ten('an') == 'An'\nassert chuan_hoa_ten('') == ''"),
+ex("Cơ bản", "Số hoàn hảo", "Viết `la_so_hoan_hao(n)`: `True` nếu `n` bằng tổng các ước **dương nhỏ hơn n** (ví dụ 6 = 1 + 2 + 3). Với `n < 2` trả về `False`.",
+   "def la_so_hoan_hao(n):\n    # TODO\n    pass",
+   "def la_so_hoan_hao(n):\n    if n < 2:\n        return False\n    return sum(d for d in range(1, n) if n % d == 0) == n",
+   "assert la_so_hoan_hao(6) and la_so_hoan_hao(28) and la_so_hoan_hao(496)\nassert not la_so_hoan_hao(12)\nassert not la_so_hoan_hao(1)\nassert not la_so_hoan_hao(0)"),
+md("## Tầng 2: Nâng cao"),
+ex("Nâng cao", "Thống kê mô tả", "Viết `thong_ke(ds)` trả về dict `{'tb': ..., 'min': ..., 'max': ..., 'std': ...}` cho danh sách số `ds` (không rỗng). `std` là **độ lệch chuẩn tổng thể** (chia cho n). Làm tròn `tb` và `std` đến 2 chữ số.",
+   "def thong_ke(ds):\n    # TODO\n    pass",
+   "def thong_ke(ds):\n    n = len(ds)\n    tb = sum(ds) / n\n    var = sum((x - tb) ** 2 for x in ds) / n\n    return {'tb': round(tb, 2), 'min': min(ds), 'max': max(ds), 'std': round(var ** 0.5, 2)}",
+   "r = thong_ke([2, 4, 4, 4, 5, 5, 7, 9])\nassert r == {'tb': 5.0, 'min': 2, 'max': 9, 'std': 2.0}\nassert thong_ke([3]) == {'tb': 3.0, 'min': 3, 'max': 3, 'std': 0.0}"),
+ex("Nâng cao", "Chuẩn hóa z-score", "Viết `zscore(ds)` trả về danh sách `(x - tb) / std` (std tổng thể), mỗi giá trị làm tròn 3 chữ số. Nếu `std == 0` trả về danh sách toàn `0.0`.",
+   "def zscore(ds):\n    # TODO\n    pass",
+   "def zscore(ds):\n    n = len(ds)\n    tb = sum(ds) / n\n    std = (sum((x - tb) ** 2 for x in ds) / n) ** 0.5\n    if std == 0:\n        return [0.0] * n\n    return [round((x - tb) / std, 3) for x in ds]",
+   "assert zscore([2, 4, 4, 4, 5, 5, 7, 9]) == [-1.5, -0.5, -0.5, -0.5, 0.0, 0.0, 1.0, 2.0]\nassert zscore([5, 5, 5]) == [0.0, 0.0, 0.0]"),
+ex("Nâng cao", "Thống kê log", "Cho nhiều dòng log dạng `\"[ERROR] mô tả\"`, `\"[INFO] ...\"`, `\"[WARN] ...\"`. Viết `dem_log(text)` trả về dict đếm số dòng theo mức (`ERROR`, `INFO`, `WARN`). Bỏ qua dòng rỗng và dòng không có `[...]` ở đầu. *(giống `grep -c` ở terminal)*",
+   "def dem_log(text):\n    # TODO\n    pass",
+   "def dem_log(text):\n    kq = {}\n    for dong in text.splitlines():\n        dong = dong.strip()\n        if dong.startswith('[') and ']' in dong:\n            muc = dong[1:dong.index(']')]\n            kq[muc] = kq.get(muc, 0) + 1\n    return kq",
+   "log = '[INFO] start\\n[ERROR] gpu not found\\n\\n[INFO] load data\\nrandom line\\n[ERROR] oom\\n[WARN] slow'\nassert dem_log(log) == {'INFO': 2, 'ERROR': 2, 'WARN': 1}\nassert dem_log('') == {}"),
+ex("Nâng cao", "Túi từ (bag of words)", "Cho `vocab` (list từ, thứ tự cố định) và câu `s`. Viết `bag_of_words(s, vocab)` trả về list đếm số lần mỗi từ của `vocab` xuất hiện trong `s` (tách theo khoảng trắng, đưa về chữ thường, bỏ dấu `.,!?` ở hai đầu từ).",
+   "def bag_of_words(s, vocab):\n    # TODO\n    pass",
+   "def bag_of_words(s, vocab):\n    tu = [w.strip('.,!?') for w in s.lower().split()]\n    return [tu.count(v) for v in vocab]",
+   "vocab = ['toi', 'thich', 'ai', 'hoc']\nassert bag_of_words('Toi thich AI. Toi thich hoc!', vocab) == [2, 2, 1, 1]\nassert bag_of_words('', vocab) == [0, 0, 0, 0]\nassert bag_of_words('xin chao', vocab) == [0, 0, 0, 0]"),
+ex("Nâng cao", "Độ chính xác và ma trận nhầm lẫn", "Cho hai list nhãn `y_true`, `y_pred` gồm 0/1. Viết `danh_gia(y_true, y_pred)` trả về dict `{'tp','fp','fn','tn','acc','precision','recall'}`. `acc`, `precision`, `recall` làm tròn 3 chữ số; nếu mẫu số bằng 0 thì trả về `0.0`.",
+   "def danh_gia(y_true, y_pred):\n    # TODO\n    pass",
+   "def danh_gia(y_true, y_pred):\n    tp = sum(1 for t, p in zip(y_true, y_pred) if t == 1 and p == 1)\n    fp = sum(1 for t, p in zip(y_true, y_pred) if t == 0 and p == 1)\n    fn = sum(1 for t, p in zip(y_true, y_pred) if t == 1 and p == 0)\n    tn = sum(1 for t, p in zip(y_true, y_pred) if t == 0 and p == 0)\n    def chia(a, b):\n        return round(a / b, 3) if b else 0.0\n    return {'tp': tp, 'fp': fp, 'fn': fn, 'tn': tn, 'acc': chia(tp + tn, len(y_true)), 'precision': chia(tp, tp + fp), 'recall': chia(tp, tp + fn)}",
+   "r = danh_gia([1, 1, 0, 0, 1, 0], [1, 0, 0, 1, 1, 0])\nassert (r['tp'], r['fp'], r['fn'], r['tn']) == (2, 1, 1, 2)\nassert r['acc'] == 0.667 and r['precision'] == 0.667 and r['recall'] == 0.667\nr2 = danh_gia([0, 0], [0, 0])\nassert r2['precision'] == 0.0 and r2['recall'] == 0.0 and r2['acc'] == 1.0",
+   note="Bẫy: nếu 95% mẫu là lớp 0 thì mô hình luôn đoán 0 đã có acc 0.95 nhưng recall bằng 0. Đây là câu trắc nghiệm rất hay gặp."),
+ex("Nâng cao", "Tác tử dựa trên tiện ích", "Một tác tử chọn hành động có **giá trị kỳ vọng** lớn nhất. `hanh_dong` là dict `{tên: [(xác_suất, lợi_ích), ...]}`. Viết `chon_hanh_dong(hanh_dong)` trả về tên hành động tốt nhất. Nếu hòa, chọn tên đứng đầu theo thứ tự bảng chữ cái.",
+   "def chon_hanh_dong(hanh_dong):\n    # TODO\n    pass",
+   "def chon_hanh_dong(hanh_dong):\n    def ev(k):\n        return sum(p * u for p, u in hanh_dong[k])\n    return sorted(hanh_dong, key=lambda k: (-ev(k), k))[0]",
+   "h = {'di_bo': [(1.0, 5)], 'taxi': [(0.8, 10), (0.2, -20)], 'xe_buyt': [(0.5, 9), (0.5, 3)]}\nassert chon_hanh_dong(h) == 'xe_buyt'\nassert chon_hanh_dong({'b': [(1, 1)], 'a': [(1, 1)]}) == 'a'",
+   note="Giá trị kỳ vọng: đi bộ 5, taxi 0.8*10+0.2*(-20)=4, xe buýt 6. Đây là ý tưởng của tác tử dựa trên tiện ích (utility-based agent)."),
+md("## Tầng 3: Thử thách (nối sang ML)"),
+ex("Thử thách", "Softmax ổn định", "Viết `softmax(xs)` bằng Python thuần, trả về list xác suất làm tròn 4 chữ số. Phải **trừ đi `max(xs)`** trước khi lấy mũ để không bị tràn số khi `xs` lớn (ví dụ 1000).",
+   "import math\n\ndef softmax(xs):\n    # TODO\n    pass",
+   "import math\n\ndef softmax(xs):\n    m = max(xs)\n    e = [math.exp(x - m) for x in xs]\n    s = sum(e)\n    return [round(v / s, 4) for v in e]",
+   "assert softmax([1, 1]) == [0.5, 0.5]\nassert softmax([2, 1, 0.1]) == [0.6590, 0.2424, 0.0986]\nassert softmax([1000, 1000]) == [0.5, 0.5]\nassert abs(sum(softmax([3, 1, 2])) - 1) < 1e-3"),
+ex("Thử thách", "KNN tự cài đặt", "Viết `knn(X, y, x_moi, k)`: `X` là list điểm (list số), `y` là nhãn, trả về nhãn **xuất hiện nhiều nhất** trong `k` điểm gần `x_moi` nhất (khoảng cách Euclid). Nếu hòa phiếu, chọn nhãn của điểm gần nhất trong các nhãn hòa.",
+   "def knn(X, y, x_moi, k):\n    # TODO\n    pass",
+   "def knn(X, y, x_moi, k):\n    d = sorted((sum((a - b) ** 2 for a, b in zip(p, x_moi)), i) for i, p in enumerate(X))[:k]\n    dem = {}\n    for _, i in d:\n        dem[y[i]] = dem.get(y[i], 0) + 1\n    tot = max(dem.values())\n    for _, i in d:\n        if dem[y[i]] == tot:\n            return y[i]",
+   "X = [[0, 0], [0, 1], [1, 0], [5, 5], [5, 6], [6, 5]]\ny = ['A', 'A', 'A', 'B', 'B', 'B']\nassert knn(X, y, [0.5, 0.5], 3) == 'A'\nassert knn(X, y, [5.5, 5.5], 3) == 'B'\nassert knn(X, y, [3, 3], 1) in ('A', 'B')\nassert knn([[0], [10], [11]], ['A', 'B', 'B'], [4], 3) == 'B'\nassert knn([[0], [2]], ['A', 'B'], [1.2], 2) == 'B'"),
+ex("Thử thách", "Gradient descent 1 chiều", "Cho `f(x) = (x - 3)² + 1`. Viết `gd(x0, lr, so_buoc)` thực hiện `so_buoc` lần cập nhật `x ← x - lr * f'(x)` rồi trả về `x` cuối. Tự tính đạo hàm `f'(x)`.",
+   "def gd(x0, lr, so_buoc):\n    # TODO\n    pass",
+   "def gd(x0, lr, so_buoc):\n    x = x0\n    for _ in range(so_buoc):\n        x = x - lr * 2 * (x - 3)\n    return x",
+   "assert abs(gd(0, 0.1, 100) - 3) < 1e-6\nassert gd(0, 0.1, 0) == 0\nassert abs(gd(0, 0.25, 1) - 1.5) < 1e-9\nassert abs(gd(10, 1.0, 1) - (-4)) < 1e-9",
+   note="Với lr = 1.0, x dao động quanh 3 mà không hội tụ (10 → -4 → 10 ...). Lr = 1.1 thì phân kỳ. Đây là minh họa tốt cho câu hỏi 'learning rate quá lớn thì sao?'."),
+ex("Thử thách", "Chia train/test có hạt giống", "Viết `chia_train_test(n, ti_le_test, seed)` trả về `(train_idx, test_idx)`: xáo trộn các chỉ số `0..n-1` bằng `random.Random(seed)`, lấy `round(n * ti_le_test)` chỉ số cuối làm test. Cùng `seed` phải cho cùng kết quả; hai tập không giao nhau và hợp lại đủ `n` chỉ số.",
+   "import random\n\ndef chia_train_test(n, ti_le_test, seed):\n    # TODO\n    pass",
+   "import random\n\ndef chia_train_test(n, ti_le_test, seed):\n    idx = list(range(n))\n    random.Random(seed).shuffle(idx)\n    k = round(n * ti_le_test)\n    return idx[:n - k], idx[n - k:]",
+   "a = chia_train_test(10, 0.2, 42)\nb = chia_train_test(10, 0.2, 42)\nassert a == b\ntr, te = a\nassert len(te) == 2 and len(tr) == 8\nassert set(tr).isdisjoint(te) and sorted(tr + te) == list(range(10))\nassert chia_train_test(10, 0.2, 1) != chia_train_test(10, 0.2, 2)\nassert chia_train_test(5, 0, 0)[1] == []",
+   note="Điểm cần nhấn: hạt giống cố định để kết quả tái lập được; tập test không được lọt vào lúc huấn luyện (rò rỉ dữ liệu)."),
+]))
+
 # ---------------------------------------------------------------- Sinh notebook
 def cell(kind, src):
     base = {"cell_type": kind, "metadata": {}, "source": src.splitlines(True)}

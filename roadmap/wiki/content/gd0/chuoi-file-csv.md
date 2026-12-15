@@ -1,7 +1,6 @@
 ---
 title: Chuỗi, đọc ghi file và CSV
-author: Nhóm biên soạn lớp AI
-reviewer: Chưa có
+author: Võ Luyện
 level: Beginner
 topics: Python cơ bản; Tokenization; Xây từ vựng; Chuẩn hóa văn bản
 tags: python, chuỗi, file, csv
@@ -129,8 +128,143 @@ print(json.loads(chuoi)["diem"])
 ```
 
 # Bài tập áp dụng
-- [Notebook buổi 2 (bản học sinh)](notebooks/hs/buoi02_du_lieu_chuoi_file.ipynb): chuẩn hóa văn bản, đếm từ, đọc CSV, lọc học sinh giỏi, xây vocabulary và mã hóa.
-- Tự luyện: đọc `02. Libraries for AI (2)/data/student-por.csv` (dấu phân cách là `;`), tính điểm cuối kỳ trung bình theo trường.
+Bài tập xếp theo mức độ từ dễ đến nâng cao. Hãy tự làm trước khi mở lời giải.
+
+## Dễ
+
+**Bài 1. Đếm từ**
+
+Viết hàm `dem_tu(s)` trả về số từ trong câu `s` (các từ cách nhau bởi một hoặc nhiều khoảng trắng).
+
+```python
+print(dem_tu('  tri  tue nhan tao '), dem_tu(''))
+```
+Kết quả mong đợi:
+```text
+4 0
+```
+:::spoiler Gợi ý và lời giải
+`split()` không đối số tự bỏ khoảng trắng thừa. `split(' ')` thì **không** (nó sinh ra chuỗi rỗng).
+
+```python
+def dem_tu(s):
+    return len(s.split())
+```
+:::
+
+## Trung bình
+
+**Bài 2. Anagram**
+
+Hai chuỗi là anagram nếu cùng gồm các chữ cái như nhau (bỏ qua khoảng trắng và hoa/thường). Viết `la_anagram(a, b)`.
+
+```python
+print(la_anagram('Listen', 'Silent'), la_anagram('a gentleman', 'elegant man'), la_anagram('abc', 'abd'))
+```
+Kết quả mong đợi:
+```text
+True True False
+```
+:::spoiler Gợi ý và lời giải
+Chuẩn hóa rồi sắp xếp các ký tự; hai chuỗi là anagram khi hai list đã sắp xếp bằng nhau.
+
+```python
+def la_anagram(a, b):
+    chuan = lambda s: sorted(s.replace(' ', '').lower())
+    return chuan(a) == chuan(b)
+```
+:::
+
+## Khá
+
+**Bài 3. Nén chuỗi**
+
+Viết hàm `nen(s)` nén các ký tự giống nhau liên tiếp theo dạng `ký tự + số lần`: `"aaabcc"` thành `"a3b1c2"`. Chuỗi rỗng trả về chuỗi rỗng.
+
+```python
+print(nen('aaabcc'), nen('a'), repr(nen('')))
+```
+Kết quả mong đợi:
+```text
+a3b1c2 a1 ''
+```
+:::spoiler Gợi ý và lời giải
+Với mỗi vị trí `i`, tìm `j` là điểm kết thúc của dãy ký tự giống nhau rồi nhảy `i = j`. Đây là ý tưởng của run-length encoding.
+
+```python
+def nen(s):
+    kq = ''
+    i = 0
+    while i < len(s):
+        j = i
+        while j < len(s) and s[j] == s[i]:
+            j += 1
+        kq += s[i] + str(j - i)
+        i = j
+    return kq
+```
+:::
+
+## Khó
+
+**Bài 4. Học sinh điểm trung bình cao nhất**
+
+Cho nội dung CSV (chuỗi) có dòng đầu là tiêu đề `ten,toan,van,anh`. Viết hàm `top_hoc_sinh(text)` trả về tên học sinh có điểm trung bình ba môn cao nhất (nếu hòa, lấy người đứng trước). Dùng module `csv`.
+
+```python
+data = 'ten,toan,van,anh\nAn,8,7,9\nBình,6,5,7\nChi,9,9,8\nDũng,9,9,8'
+print(top_hoc_sinh(data))
+```
+Kết quả mong đợi:
+```text
+Chi
+```
+:::spoiler Gợi ý và lời giải
+`csv.DictReader` trả về mỗi dòng là một dict nhưng **giá trị là chuỗi**, phải `float(...)` trước khi tính. Dùng `>` (không phải `>=`) để giữ người đứng trước khi hòa. Khi đọc file thật, mở bằng `open(..., encoding='utf-8', newline='')`.
+
+```python
+import csv, io
+
+def top_hoc_sinh(text):
+    tot, ten_tot = -1, None
+    for r in csv.DictReader(io.StringIO(text)):
+        tb = (float(r['toan']) + float(r['van']) + float(r['anh'])) / 3
+        if tb > tot:
+            tot, ten_tot = tb, r['ten']
+    return ten_tot
+```
+:::
+
+## Nâng cao
+
+**Bài 5. Cặp từ (bigram) phổ biến nhất**
+
+Viết hàm `bigram_pho_bien(text)`: tách văn bản thành từ (chữ thường, chỉ giữ chữ và số), đếm các cặp từ liền kề, trả về cặp xuất hiện nhiều nhất dưới dạng chuỗi `"tu1 tu2"`. Nếu hòa, chọn cặp nhỏ nhất theo thứ tự từ điển.
+
+```python
+print(bigram_pho_bien('Hoc may la hoc. Hoc may va hoc sau, hoc sau la hay'))
+```
+Kết quả mong đợi:
+```text
+hoc may
+```
+:::spoiler Gợi ý và lời giải
+Dãy cặp liền kề là `zip(tu, tu[1:])`. Sắp xếp theo khóa `(-số_lần, cặp)` để xử lý luôn quy tắc hòa. Bước này là nền tảng của mô hình n-gram ở giai đoạn NLP.
+
+```python
+import re
+from collections import Counter
+
+def bigram_pho_bien(text):
+    tu = re.findall(r'\w+', text.lower())
+    dem = Counter(zip(tu, tu[1:]))
+    a, b = sorted(dem, key=lambda p: (-dem[p], p))[0]
+    return a + ' ' + b
+```
+:::
+
+
+Làm thêm: đọc `02. Libraries for AI (2)/data/student-por.csv` (phân cách `;`) và tính điểm cuối kỳ trung bình theo trường; [notebook buổi 2](notebooks/hs/buoi02_du_lieu_chuoi_file.ipynb).
 
 # Tham khảo
 - [Automate the Boring Stuff](https://automatetheboringstuff.com): chương về chuỗi và file.

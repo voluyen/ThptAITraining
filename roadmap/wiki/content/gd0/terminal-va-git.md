@@ -1,7 +1,6 @@
 ---
 title: Terminal, Linux cơ bản và Git
-author: Nhóm biên soạn lớp AI
-reviewer: Chưa có
+author: Võ Luyện
 level: Beginner
 topics: Linux; Git; SSH; Jupyter
 tags: linux, terminal, git, ssh
@@ -125,8 +124,75 @@ data/
 - `git reset --hard <commit>`: quay cả thư mục về commit đó và **mất mọi thay đổi chưa commit**. Dùng thận trọng.
 
 # Bài tập áp dụng
-- [Notebook buổi 3 (bản học sinh)](notebooks/hs/buoi03_cong_cu_va_tong_quan_ai.ipynb): thực hành terminal, hai commit, khôi phục file bằng `git restore`.
-- Tự luyện: tạo repo riêng cho bài tập của bạn, commit tối thiểu 3 lần với lời nhắn có nghĩa, đẩy lên GitHub.
+Bài tập xếp theo mức độ từ dễ đến nâng cao. Hãy tự làm trước khi mở lời giải.
+
+## Dễ
+
+**Bài 1. Tạo và vào thư mục**
+
+Viết **một dòng lệnh** tạo thư mục `bai_tap`, đi vào trong đó và in ra đường dẫn hiện tại.
+
+:::spoiler Đáp án tham khảo
+```bash
+mkdir bai_tap && cd bai_tap && pwd
+```
+`&&` chỉ chạy lệnh sau nếu lệnh trước thành công.
+:::
+
+**Bài 2. Đọc nhanh file log**
+
+File `train.log` rất dài. Viết lệnh xem **5 dòng cuối** và lệnh đếm **số dòng chứa chữ `ERROR`**.
+
+:::spoiler Đáp án tham khảo
+```bash
+tail -n 5 train.log
+grep -c ERROR train.log
+```
+`tail` xem cuối file, `grep -c` đếm số dòng khớp (không phải số lần khớp).
+:::
+
+## Trung bình
+
+**Bài 3. Đếm file Python**
+
+Viết lệnh đếm có bao nhiêu file `.py` trong thư mục hiện tại và mọi thư mục con.
+
+:::spoiler Đáp án tham khảo
+```bash
+find . -name "*.py" | wc -l
+```
+`find` liệt kê file, `|` chuyển kết quả sang `wc -l` để đếm dòng. Đặt `"*.py"` trong ngoặc kép để shell không tự mở rộng dấu `*`.
+:::
+
+## Khá
+
+**Bài 4. Lỡ tay `git add`**
+
+Bạn sửa `a.py` rồi lỡ chạy `git add a.py`. (a) Bỏ file khỏi vùng staging nhưng **giữ nguyên thay đổi**. (b) Sau đó bỏ hẳn thay đổi, đưa `a.py` về bản commit gần nhất. Nêu lệnh và nói bước nào không thể hoàn tác.
+
+:::spoiler Đáp án tham khảo
+```bash
+git restore --staged a.py   # (a) giữ thay đổi, chỉ bỏ khỏi staging
+git restore a.py            # (b) bỏ hẳn thay đổi
+```
+Bước **(b) không thể hoàn tác** vì thay đổi chưa từng được commit nên Git không còn bản nào để khôi phục. Hãy chạy `git diff` để xem lại trước khi bỏ.
+:::
+
+## Nâng cao
+
+**Bài 5. Từ xuất hiện nhiều nhất**
+
+File `words.txt` mỗi dòng có một từ. Viết **một dòng lệnh** in 3 từ xuất hiện nhiều nhất kèm số lần.
+
+:::spoiler Đáp án tham khảo
+```bash
+sort words.txt | uniq -c | sort -nr | head -3
+```
+`uniq` chỉ gộp các dòng **liền nhau**, nên phải `sort` trước; `sort -nr` xếp theo số lần giảm dần. Đây chính là bài đếm tần suất (`Counter`) trong Python, làm bằng pipeline.
+:::
+
+
+Làm thêm: tạo repo riêng cho bài tập, commit tối thiểu 3 lần với lời nhắn có nghĩa và đẩy lên GitHub; [notebook buổi 3](notebooks/hs/buoi03_cong_cu_va_tong_quan_ai.ipynb).
 
 # Tham khảo
 - [The Missing Semester (MIT)](https://missing.csail.mit.edu/): bài Shell và Version Control.

@@ -1,7 +1,7 @@
 """Dựng wiki: đọc content/**/*.md -> wiki/data.js (đọc được khi mở file trực tiếp).
 Chạy:  python3 build_wiki.py          dựng data.js
        python3 build_wiki.py --check  dựng và chạy thử mọi khối ```python``` trong bài viết
-Khung bài: phần đầu giữa hai dòng '---' là metadata (title, author, reviewer, level, tags, iaio, ioai).
+Khung bài: phần đầu giữa hai dòng '---' là metadata (title, author, level, tags, iaio, ioai).
 Khối ```python-error``` là ví dụ gây lỗi có chủ ý, không chạy khi --check.
 Khối ':::spoiler Tiêu đề ... :::' là phần bấm để mở."""
 import glob, json, os, re, shutil, subprocess, sys, tempfile, traceback
@@ -89,7 +89,7 @@ def main():
         lab = {"T": "Theory", "P": "Practice", "B": "Both"}
         for t in p["tp"]:
             md.append("| %s | %s | %s |" % (t[0].replace("|", "/"), lab.get(t[1], "-"), ("#" + t[2]) if t[2] else "-"))
-        pages[key + "/index"] = {"title": "Giai đoạn %d: %s" % (p["id"], p["t"]), "author": "", "reviewer": "", "level": "", "tags": [], "md": "\n".join(md)}
+        pages[key + "/index"] = {"title": "Giai đoạn %d: %s" % (p["id"], p["t"]), "author": "", "level": "", "tags": [], "md": "\n".join(md)}
         nav.append({"title": "Giai đoạn %d: %s" % (p["id"], p["t"]), "path": key + "/index",
                     "children": [{"title": pages[a]["title"], "path": a} for a in arts]})
     with open(os.path.join(HERE, "data.js"), "w", encoding="utf-8") as f:

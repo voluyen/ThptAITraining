@@ -1,7 +1,6 @@
 ---
 title: list, tuple, dict, set và list comprehension
-author: Nhóm biên soạn lớp AI
-reviewer: Chưa có
+author: Võ Luyện
 level: Beginner
 topics: Python cơ bản
 tags: python, cấu trúc dữ liệu
@@ -138,8 +137,146 @@ NumPy sẽ làm các việc này nhanh hơn rất nhiều (xem giai đoạn 1).
 | Bỏ trùng, kiểm tra có mặt | `set` |
 
 # Bài tập áp dụng
-- [Notebook buổi 2 (bản học sinh)](notebooks/hs/buoi02_du_lieu_chuoi_file.ipynb): đếm tần suất, loại trùng giữ thứ tự, điểm trung bình, top k, min–max.
-- Tự luyện: cho list điểm, tìm điểm cao thứ hai; ghép hai list thành dict; gom các từ cùng độ dài.
+Bài tập xếp theo mức độ từ dễ đến nâng cao. Hãy tự làm trước khi mở lời giải.
+
+## Dễ
+
+**Bài 1. Điểm cao thứ hai**
+
+Cho list điểm, viết hàm `cao_thu_hai(ds)` trả về giá trị lớn thứ hai **khác giá trị lớn nhất** (list có ít nhất 2 giá trị khác nhau).
+
+```python
+print(cao_thu_hai([7, 9, 9, 5]), cao_thu_hai([3, 1]))
+```
+Kết quả mong đợi:
+```text
+7 1
+```
+:::spoiler Gợi ý và lời giải
+`set` loại trùng, `sorted` xếp tăng dần, `[-2]` lấy phần tử áp chót.
+
+```python
+def cao_thu_hai(ds):
+    return sorted(set(ds))[-2]
+```
+:::
+
+## Trung bình
+
+**Bài 2. Gom từ theo độ dài**
+
+Viết hàm `gom_theo_do_dai(tu)` trả về dict `{độ dài: [các từ]}`, các từ giữ nguyên thứ tự xuất hiện.
+
+```python
+print(gom_theo_do_dai(['ai', 'ml', 'cnn', 'rnn', 'dl']))
+```
+Kết quả mong đợi:
+```text
+{2: ['ai', 'ml', 'dl'], 3: ['cnn', 'rnn']}
+```
+:::spoiler Gợi ý và lời giải
+`d.setdefault(k, [])` trả về list của khóa `k`, tạo mới nếu chưa có. Cũng có thể dùng `collections.defaultdict(list)`.
+
+```python
+def gom_theo_do_dai(tu):
+    kq = {}
+    for t in tu:
+        kq.setdefault(len(t), []).append(t)
+    return kq
+```
+:::
+
+## Khá
+
+**Bài 3. Hai số có tổng bằng t**
+
+Cho list `ds` và số `t`. Viết hàm `hai_so(ds, t)` trả về cặp chỉ số `(i, j)` với `i < j` và `ds[i] + ds[j] == t`; nếu không có trả về `None`. Yêu cầu duyệt list **một lần** (dùng dict).
+
+```python
+print(hai_so([2, 7, 11, 15], 9), hai_so([3, 2, 4], 6), hai_so([1, 2], 10))
+```
+Kết quả mong đợi:
+```text
+(0, 1) (1, 2) None
+```
+:::spoiler Gợi ý và lời giải
+Với mỗi `x`, cần tìm xem `t - x` đã xuất hiện trước đó chưa. Tra dict mất O(1) nên cả bài O(n), thay vì hai vòng lặp lồng nhau O(n²).
+
+```python
+def hai_so(ds, t):
+    da_thay = {}
+    for j, x in enumerate(ds):
+        if t - x in da_thay:
+            return (da_thay[t - x], j)
+        da_thay[x] = j
+    return None
+```
+:::
+
+## Khó
+
+**Bài 4. Dấu ngoặc hợp lệ**
+
+Viết hàm `ngoac_hop_le(s)` kiểm tra chuỗi chỉ gồm `()[]{}` có đóng mở đúng thứ tự không.
+
+```python
+print(ngoac_hop_le('([]{})'), ngoac_hop_le('([)]'), ngoac_hop_le('(('), ngoac_hop_le(''))
+```
+Kết quả mong đợi:
+```text
+True False False True
+```
+:::spoiler Gợi ý và lời giải
+Dùng list như **ngăn xếp (stack)**: gặp ngoặc mở thì `append`, gặp ngoặc đóng thì `pop` và so với ngoặc mở tương ứng. Cuối cùng ngăn xếp phải rỗng.
+
+```python
+def ngoac_hop_le(s):
+    cap = {')': '(', ']': '[', '}': '{'}
+    ngan_xep = []
+    for c in s:
+        if c in '([{':
+            ngan_xep.append(c)
+        else:
+            if not ngan_xep or ngan_xep.pop() != cap[c]:
+                return False
+    return not ngan_xep
+```
+:::
+
+## Nâng cao
+
+**Bài 5. Gộp các đoạn chồng nhau**
+
+Cho list các đoạn `(a, b)` với `a <= b`. Viết hàm `gop_doan(ds)` gộp các đoạn chồng nhau hoặc chạm nhau, trả về list đã sắp theo đầu đoạn.
+
+```python
+print(gop_doan([(8, 10), (1, 3), (2, 6), (9, 12)]))
+print(gop_doan([(1, 4), (4, 5)]))
+print(gop_doan([]))
+```
+Kết quả mong đợi:
+```text
+[(1, 6), (8, 12)]
+[(1, 5)]
+[]
+```
+:::spoiler Gợi ý và lời giải
+Sắp xếp theo đầu đoạn, rồi duyệt: nếu đầu đoạn hiện tại không vượt quá cuối của đoạn gộp cuối cùng thì kéo dài đoạn đó, nếu không thì mở đoạn mới. Lưu ý dùng `max` khi một đoạn nằm lọt trong đoạn khác.
+
+```python
+def gop_doan(ds):
+    kq = []
+    for a, b in sorted(ds):
+        if kq and a <= kq[-1][1]:
+            kq[-1] = (kq[-1][0], max(kq[-1][1], b))
+        else:
+            kq.append((a, b))
+    return kq
+```
+:::
+
+
+Làm thêm: [notebook buổi 2](notebooks/hs/buoi02_du_lieu_chuoi_file.ipynb).
 
 # Tham khảo
 - [Python for Everybody](https://www.py4e.com): chương Lists, Dictionaries, Tuples.

@@ -1,7 +1,6 @@
 ---
 title: AI Wiki cho IOAI và IAIO
-author: Nhóm biên soạn lớp AI
-reviewer: 
+author: Võ Luyện
 level: 
 tags: trang chủ
 ---

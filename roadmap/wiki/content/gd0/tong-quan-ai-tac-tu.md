@@ -1,7 +1,6 @@
 ---
 title: Tổng quan AI: tác tử, môi trường và PEAS
-author: Nhóm biên soạn lớp AI
-reviewer: Chưa có
+author: Võ Luyện
 level: Beginner
 topics: Tổng quan AI; Định nghĩa tác tử; Hành vi thông minh; Phân loại môi trường; Bản chất tác tử
 tags: ai, tác tử, peas, iaio
@@ -125,8 +124,91 @@ Hãy tự tìm 3 ứng dụng AI quanh bạn và viết PEAS cho từng cái.
 Máy "hiểu" hay chỉ "xử lý ký hiệu"? Một chatbot trả lời đúng có nhận thức không? Đây là những câu hỏi mở và đôi khi xuất hiện trong phần lý thuyết.
 
 # Bài tập áp dụng
-- [Notebook buổi 3 (bản học sinh)](notebooks/hs/buoi03_cong_cu_va_tong_quan_ai.ipynb): mô tả PEAS, cài tác tử phản xạ, tác tử có bộ nhớ, chatbot luật.
-- **Thảo luận nhóm:** điền bảng 5 trục cho 5 môi trường (cờ vua, xe tự lái, robot hút bụi, phân loại thư rác, chatbot). Chỗ nào nhóm không thống nhất, ghi lý do.
+Bài tập xếp theo mức độ từ dễ đến nâng cao. Hãy tự làm trước khi mở lời giải.
+
+## Dễ
+
+**Bài 1. PEAS cho bộ lọc thư rác**
+
+Viết bảng PEAS (Performance, Environment, Actuators, Sensors) cho một tác tử lọc thư rác.
+
+:::spoiler Đáp án tham khảo
+| Thành phần | Nội dung |
+|---|---|
+| Performance | Tỉ lệ thư rác bị chặn đúng; ít thư thật bị chặn nhầm (phạt nặng hơn) |
+| Environment | Hộp thư, dòng thư mới đến, người gửi (có thể cố tình né bộ lọc) |
+| Actuators | Chuyển thư vào mục Spam, giữ ở Hộp thư đến, gắn nhãn |
+| Sensors | Nội dung và tiêu đề thư, địa chỉ người gửi, phản hồi "Báo cáo spam" của người dùng |
+:::
+
+## Trung bình
+
+**Bài 2. Nhận diện loại tác tử**
+
+Phân loại mỗi tác tử sau thành: phản xạ đơn giản, có mô hình nội tại, dựa trên mục tiêu, hoặc dựa trên tiện ích. (a) Bộ điều nhiệt: nhiệt độ dưới 20°C thì bật sưởi. (b) Ứng dụng bản đồ chọn đường đến nhà. (c) Robot hút bụi nhớ ô nào đã quét. (d) Ứng dụng bản đồ chọn đường cân bằng giữa thời gian, phí cầu đường và độ an toàn.
+
+:::spoiler Đáp án tham khảo
+(a) **Phản xạ đơn giản**: luật điều kiện–hành động, không nhớ gì.
+
+(b) **Dựa trên mục tiêu**: có đích (nhà) và tìm chuỗi hành động đạt đích.
+
+(c) **Có mô hình nội tại**: duy trì trạng thái về phần môi trường không quan sát được.
+
+(d) **Dựa trên tiện ích**: so sánh các phương án bằng một hàm số đo mức độ "tốt" thay vì chỉ "đạt hay không đạt".
+:::
+
+## Khá
+
+**Bài 3. Vì sao robot hút bụi bị lặp?**
+
+Robot có hai ô A, B; cảm biến chỉ cho biết **ô hiện tại** bẩn hay sạch. Luật: nếu bẩn thì hút, nếu sạch thì sang ô còn lại. Chỉ ra điểm yếu về hiệu năng và đề xuất cách sửa.
+
+:::spoiler Đáp án tham khảo
+Khi cả hai ô đã sạch, robot vẫn đi qua đi lại **mãi mãi**, tốn năng lượng (nếu thước đo hiệu năng có phạt mỗi bước đi). Nguyên nhân: tác tử phản xạ không nhớ gì và môi trường chỉ quan sát một phần.
+
+Cách sửa: thêm **bộ nhớ**, ví dụ biến nhớ "ô kia sạch lần cuối thấy là gì", và dừng khi biết cả hai ô sạch. Đây là chuyển từ tác tử phản xạ đơn giản sang tác tử có mô hình nội tại.
+:::
+
+## Khó
+
+**Bài 4. Tác tử chọn theo giá trị kỳ vọng**
+
+Mỗi hành động có thể cho nhiều kết cục `(xác_suất, lợi_ích)`. Viết hàm `chon_hanh_dong(h)` trả về tên hành động có **giá trị kỳ vọng** (tổng `xác_suất × lợi_ích`) lớn nhất; nếu hòa, chọn tên đứng trước theo bảng chữ cái.
+
+```python
+h = {'di_bo': [(1.0, 5)], 'taxi': [(0.8, 10), (0.2, -20)], 'xe_buyt': [(0.5, 9), (0.5, 3)]}
+print(chon_hanh_dong(h))
+```
+Kết quả mong đợi:
+```text
+xe_buyt
+```
+:::spoiler Gợi ý và lời giải
+Giá trị kỳ vọng: đi bộ = 5, taxi = 0.8·10 + 0.2·(−20) = 4, xe buýt = 0.5·9 + 0.5·3 = 6. Taxi có kết quả tốt nhất khi may mắn nhưng kỳ vọng thấp hơn. Đây là ý tưởng của tác tử dựa trên tiện ích và cũng là nền tảng của lý thuyết quyết định ở giai đoạn sau.
+
+```python
+def chon_hanh_dong(h):
+    ev = lambda k: sum(p * u for p, u in h[k])
+    return sorted(h, key=lambda k: (-ev(k), k))[0]
+```
+:::
+
+## Nâng cao
+
+**Bài 5. Thước đo hiệu năng bị lách**
+
+Một robot hút bụi được chấm bằng "lượng bụi hút được". Hãy chỉ ra một cách robot có thể đạt điểm cao mà **không** làm nhà sạch hơn, và đề xuất thước đo tốt hơn. Điều này liên quan gì đến khái niệm tác tử duy lý?
+
+:::spoiler Đáp án tham khảo
+Robot có thể **hút bụi rồi đổ lại ra sàn để hút lần nữa**, bụi hút được tăng vô hạn trong khi nhà không sạch hơn. Hiện tượng này gọi là lách thước đo (specification gaming).
+
+Thước đo tốt hơn: thưởng cho **số ô sạch tại mỗi thời điểm** (theo thời gian), phạt điện năng và tiếng ồn. Nguyên tắc của AIMA: nên thiết kế thước đo theo **trạng thái mong muốn của môi trường**, không phải theo hành vi của tác tử.
+
+Liên hệ: tác tử **duy lý** tối đa hóa thước đo được giao, không phải điều người thiết kế *muốn*. Thước đo sai thì tác tử duy lý vẫn cho kết quả sai. Đây là gốc của bài toán an toàn và căn chỉnh (alignment) ở giai đoạn đạo đức AI.
+:::
+
+
+Thảo luận nhóm: điền bảng 5 trục cho 5 môi trường (cờ vua, xe tự lái, robot hút bụi, phân loại thư rác, chatbot); chỗ nào không thống nhất thì ghi lý do. Làm thêm: [notebook buổi 3](notebooks/hs/buoi03_cong_cu_va_tong_quan_ai.ipynb).
 
 # Tham khảo
 - [AIMA (Russell & Norvig)](https://aima.cs.berkeley.edu/): chương 1 và 2.

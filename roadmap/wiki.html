@@ -124,7 +124,7 @@ article>*{animation:fin .4s both}@keyframes fin{from{opacity:0;transform:transla
   <button id="menu" aria-label="Mục lục">☰</button>
   <a class="logo" href="#/">AI <b>Wiki</b></a>
   <input id="q" type="search" placeholder="Tìm bài viết... (nhấn / để tìm)">
-  <a class="top" href="index.html">← Lộ trình &amp; quản lý</a><button class="tg" id="theme" title="Đổi giao diện sáng/tối">🌓</button>
+  <a class="top" href="index.html">← Lộ trình &amp; quản lý</a> <a class="top" href="quiz.html">Trắc nghiệm</a><button class="tg" id="theme" title="Đổi giao diện sáng/tối">🌓</button>
 </header>
 <div class="layout">
   <nav id="side"></nav>
@@ -261,7 +261,7 @@ function page(){
   let pg=W.pages[PATH];
   if(!pg){PATH="index";pg=W.pages.index;if(p0)return $("#page").innerHTML=`<h1 class="title">Không tìm thấy trang</h1><p>Trang <code>${esc(p0)}</code> không tồn tại. <a href="#/">Về trang chủ</a>.</p>`}
   const toc=[];const body=md2html(pg.md,toc);
-  const credit=(pg.author||pg.reviewer)?`<div class="credit">${pg.author?`<div>Người viết: <b>${esc(pg.author)}</b></div>`:""}${pg.reviewer?`<div>Reviewer: <b>${esc(pg.reviewer)}</b></div>`:""}</div>`:"";
+  const credit=pg.author?`<div class="credit"><div>Người viết: <b>${esc(pg.author)}</b></div></div>`:"";
   const sync=(pg.iaio||pg.ioai)?`<div class="credit">${pg.iaio?`<div>Đối chiếu IAIO 2027: <b>${esc(pg.iaio)}</b></div>`:""}${pg.ioai?`<div>Đối chiếu IOAI 2027: <b>${esc(pg.ioai)}</b></div>`:""}</div>`:"";
   const chips=(pg.level?`<span class="chip lv">${esc(pg.level)}</span>`:"")+(pg.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join("");
   const idx=flat.findIndex(x=>x.path===PATH),prev=flat[idx-1],next=flat[idx+1];

@@ -1,7 +1,6 @@
 ---
 title: Python nền tảng: biến, điều kiện và vòng lặp
-author: Nhóm biên soạn lớp AI
-reviewer: Chưa có
+author: Võ Luyện
 level: Beginner
 topics: Python cơ bản
 tags: python, cơ bản
@@ -174,9 +173,184 @@ Giả sử $n = a \times b$ với $a \le b$. Khi đó $a^2 \le a \times b = n$ n
 - `input()` trả chuỗi nên `"3" + "4"` ra `"34"`, không phải `7`.
 
 # Bài tập áp dụng
-- [Notebook buổi 1 (bản học sinh)](notebooks/hs/buoi01_python_nen_va_ham.ipynb): BMI, đổi độ C sang F, xếp loại, số nguyên tố, Collatz.
-- Bài có sẵn: [python_basic_huong_dan_thuc_hanh.ipynb](notebooks/python_basic_huong_dan_thuc_hanh.ipynb) (kiểm tra số nguyên tố, đoán số, tổng chữ số, tiền điện bậc thang…).
-- [Kaggle Learn: Python](https://www.kaggle.com/learn): các bài đầu về cú pháp, điều kiện, vòng lặp.
+Bài tập xếp theo mức độ từ dễ đến nâng cao. Hãy tự làm trước khi mở lời giải.
+
+## Dễ
+
+**Bài 1. Tổng các chữ số**
+
+Viết hàm `tong_chu_so(n)` trả về tổng các chữ số của số nguyên dương `n`.
+
+```python
+print(tong_chu_so(2024))
+print(tong_chu_so(7))
+```
+Kết quả mong đợi:
+```text
+8
+7
+```
+:::spoiler Gợi ý và lời giải
+Lấy chữ số cuối bằng `n % 10`, bỏ nó đi bằng `n //= 10`, lặp đến khi `n` bằng 0. (Cách khác: đổi sang chuỗi bằng `str(n)`.)
+
+```python
+def tong_chu_so(n):
+    t = 0
+    while n > 0:
+        t += n % 10
+        n //= 10
+    return t
+```
+:::
+
+**Bài 2. Xếp loại điểm**
+
+Viết hàm `xep_loai(diem)`: từ 8 trở lên là `"Giỏi"`, từ 6.5 đến dưới 8 là `"Khá"`, từ 5 đến dưới 6.5 là `"Trung bình"`, còn lại là `"Yếu"`.
+
+```python
+print(xep_loai(8.5), xep_loai(6.5), xep_loai(4.9))
+```
+Kết quả mong đợi:
+```text
+Giỏi Khá Yếu
+```
+:::spoiler Gợi ý và lời giải
+Kiểm tra từ ngưỡng cao xuống thấp bằng `if / elif`, nhánh nào đúng trước thì dừng ở đó.
+
+```python
+def xep_loai(diem):
+    if diem >= 8:
+        return 'Giỏi'
+    elif diem >= 6.5:
+        return 'Khá'
+    elif diem >= 5:
+        return 'Trung bình'
+    return 'Yếu'
+```
+:::
+
+## Trung bình
+
+**Bài 3. FizzBuzz**
+
+Viết hàm `fizzbuzz(n)` trả về list gồm `n` phần tử: với `i` từ 1 đến `n`, phần tử là `"FizzBuzz"` nếu `i` chia hết cho cả 3 và 5, `"Fizz"` nếu chỉ chia hết cho 3, `"Buzz"` nếu chỉ chia hết cho 5, còn lại là `i` (kiểu số).
+
+```python
+print(fizzbuzz(15))
+```
+Kết quả mong đợi:
+```text
+[1, 2, 'Fizz', 4, 'Buzz', 'Fizz', 7, 8, 'Fizz', 'Buzz', 11, 'Fizz', 13, 14, 'FizzBuzz']
+```
+:::spoiler Gợi ý và lời giải
+Phải kiểm tra điều kiện **chia hết cho 15 trước**, nếu không số 15 sẽ bị bắt ở nhánh `% 3`.
+
+```python
+def fizzbuzz(n):
+    kq = []
+    for i in range(1, n + 1):
+        if i % 15 == 0:
+            kq.append('FizzBuzz')
+        elif i % 3 == 0:
+            kq.append('Fizz')
+        elif i % 5 == 0:
+            kq.append('Buzz')
+        else:
+            kq.append(i)
+    return kq
+```
+:::
+
+## Khá
+
+**Bài 4. Đếm số nguyên tố**
+
+Viết hàm `dem_nguyen_to(n)` đếm số số nguyên tố không vượt quá `n`.
+
+```python
+print(dem_nguyen_to(30))
+print(dem_nguyen_to(1))
+```
+Kết quả mong đợi:
+```text
+10
+0
+```
+:::spoiler Gợi ý và lời giải
+Một số `x` là hợp số nếu có ước `d` với `d * d <= x`, nên chỉ cần thử `d` đến căn bậc hai của `x`. Dùng `break` để dừng sớm khi tìm được ước.
+
+```python
+def dem_nguyen_to(n):
+    dem = 0
+    for x in range(2, n + 1):
+        la = True
+        d = 2
+        while d * d <= x:
+            if x % d == 0:
+                la = False
+                break
+            d += 1
+        if la:
+            dem += 1
+    return dem
+```
+:::
+
+## Khó
+
+**Bài 5. Độ dài dãy Collatz**
+
+Từ số `n`: nếu chẵn thì chia 2, nếu lẻ thì nhân 3 cộng 1; lặp đến khi bằng 1. Viết hàm `collatz(n)` trả về **số bước** cần thực hiện.
+
+```python
+print(collatz(1), collatz(6), collatz(27))
+```
+Kết quả mong đợi:
+```text
+0 8 111
+```
+:::spoiler Gợi ý và lời giải
+Dùng `while n != 1`. Chú ý `n // 2` để giữ kiểu số nguyên. Thử tìm số `n` dưới 1000 có nhiều bước nhất bằng một vòng `for`.
+
+```python
+def collatz(n):
+    buoc = 0
+    while n != 1:
+        n = n // 2 if n % 2 == 0 else 3 * n + 1
+        buoc += 1
+    return buoc
+```
+:::
+
+## Nâng cao
+
+**Bài 6. Số 0 ở cuối n!**
+
+Viết hàm `so_0_cuoi(n)` trả về số chữ số 0 ở cuối của `n!`. Hàm phải chạy tức thì với `n = 10**18` (không được tính giai thừa).
+
+```python
+print(so_0_cuoi(5), so_0_cuoi(100), so_0_cuoi(10**18))
+```
+Kết quả mong đợi:
+```text
+1 24 249999999999999995
+```
+:::spoiler Gợi ý và lời giải
+Mỗi chữ số 0 ở cuối ứng với một cặp thừa số 2 và 5; thừa số 2 luôn nhiều hơn thừa số 5, nên chỉ cần đếm thừa số 5 trong `n!`: `n//5 + n//25 + n//125 + ...`. Đây là bài về **tư duy toán**, brute force sẽ không chạy nổi.
+
+```python
+def so_0_cuoi(n):
+    dem = 0
+    p = 5
+    while p <= n:
+        dem += n // p
+        p *= 5
+    return dem
+```
+:::
+
+
+Làm thêm: [notebook buổi 1](notebooks/hs/buoi01_python_nen_va_ham.ipynb), [bài có sẵn](notebooks/python_basic_huong_dan_thuc_hanh.ipynb), và [Kaggle Learn: Python](https://www.kaggle.com/learn).
 
 # Tham khảo
 - [Python for Everybody](https://www.py4e.com): chương 1–5.

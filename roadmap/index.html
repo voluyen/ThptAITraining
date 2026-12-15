@@ -133,11 +133,24 @@ a.wl:hover{background:var(--ioai);color:#fff}
 .pbar i,.overall i{transition:width .7s cubic-bezier(.2,.8,.2,1)}
 .ph{animation:fin .4s both}@keyframes fin{from{opacity:0;transform:translateY(8px)}}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:99}
+.ctl{position:relative;margin:6px 0 0 8px;border-left:3px solid var(--line);padding-left:22px}
+.cmon{font-weight:700;font-size:13px;color:var(--mut);margin:18px 0 8px -22px;padding-left:22px;text-transform:uppercase;letter-spacing:.04em}
+.cev{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin:0 0 10px}
+.cev::before{content:"";position:absolute;left:-32px;top:16px;width:14px;height:14px;border-radius:50%;background:var(--c);border:3px solid var(--bg)}
+.cev.past{opacity:.55}.cev.past::before{background:var(--mut)}
+.cev.next{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 22%,transparent)}
+.cev .d{font-weight:700}.cev .t{margin:2px 0}.cev .n{color:var(--mut);font-size:13px}
+.cev .st{float:right;font-size:12px;font-weight:600;color:var(--mut)}
+.cev .st.dk{color:var(--P)}.cev .st.up{color:var(--ok)}
+.cnow{margin:6px 0 14px -22px;padding-left:22px;font-size:13px;font-weight:700;color:#dc2626;position:relative}
+.cnow::before{content:"";position:absolute;left:11px;top:50%;right:0;border-top:2px dashed currentColor;opacity:.35}
+.cnow span{position:relative;background:var(--bg);padding-right:8px}
+.cbadge{font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;color:#fff;background:var(--c);margin-right:6px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.mn{opacity:1}}
 </style>
 </head>
 <body>
-<div class="topbar"><a class="brand" href="index.html">Roadmap AI</a><a class="on" href="index.html">Lộ trình &amp; quản lý</a><a href="wiki.html">AI Wiki (bài viết kiến thức)</a><span class="sp"></span><button id="theme" title="Đổi giao diện sáng/tối">🌓</button></div>
+<div class="topbar"><a class="brand" href="index.html">Roadmap AI</a><a class="on" href="index.html">Lộ trình &amp; quản lý</a><a href="wiki.html">AI Wiki (bài viết kiến thức)</a><a href="quiz.html">Trắc nghiệm</a><span class="sp"></span><button id="theme" title="Đổi giao diện sáng/tối">🌓</button></div>
 <header>
   <h1>Roadmap AI cho IOAI &amp; IAIO 2027</h1>
   <p class="sub">Lộ trình từ nền tảng đến thi đấu, ánh xạ theo syllabus chính thức của hai cuộc thi và các bài đã có trong repo.</p>
@@ -148,6 +161,7 @@ a.wl:hover{background:var(--ioai);color:#fff}
   <nav class="tabs" id="tabs">
     <button data-t="map" class="on">🗺️ Bản đồ</button>
     <button data-t="road">Lộ trình</button>
+    <button data-t="tl">📅 Timeline cuộc thi</button>
     <button data-t="cmp">So sánh IOAI vs IAIO</button>
     <button data-t="mng">Quản lý biên soạn</button>
     <button data-t="all">Tra cứu chủ đề</button>
@@ -155,6 +169,7 @@ a.wl:hover{background:var(--ioai);color:#fff}
   </nav>
   <section id="map"></section>
   <section id="road" hidden></section>
+  <section id="tl" hidden></section>
   <section id="cmp" hidden></section>
   <section id="mng" hidden></section>
   <section id="all" hidden></section>
@@ -467,7 +482,7 @@ const wikiCount=id=>Object.keys(WP).filter(k=>k.startsWith("gd"+id+"/")&&!k.ends
 function gotoHash(){
   const m=location.hash.match(/^#phase-(\d+)/);if(!m)return;
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t==="road"));
-  ["map","road","cmp","mng","all","about"].forEach(x=>$("#"+x).hidden=x!=="road");
+  ["map","road","tl","cmp","mng","all","about"].forEach(x=>$("#"+x).hidden=x!=="road");
   const d=document.getElementById("phase-"+m[1]);if(d){d.open=true;d.scrollIntoView()}
 }
 /* ---------- Tiện ích ---------- */
@@ -567,6 +582,54 @@ function rows(){
    +`<tr><td colspan="4" class="note">${l.length} chủ đề</td></tr>`;
 }
 
+/* ---------- Tab Timeline các cuộc thi ---------- */
+/* d: ngày bắt đầu (ISO), e: ngày kết thúc (tùy chọn), o: cuộc thi, dk: true nếu là ước tính/chưa công bố, lb: nhãn ngày hiển thị riêng */
+const CT_ORG={VOAI:["VOAI","#16a34a","Vòng loại quốc gia tuyển đoàn IOAI (Bộ GD&ĐT, Hội Tin học)"],VAIO:["VAIO","#0891b2","Olympic AI quốc gia 2027, tuyển đội IAIO (RIVA, NIC)"],IAIO:["IAIO","#d9480f","International AI Olympiad"],IOAI:["IOAI","#2563eb","International Olympiad in AI"]};
+const CT=[
+ {d:"2026-04-23",o:"VOAI",t:"VOAI 2026: vòng sơ loại",n:"100 câu trắc nghiệm trên máy, 180 phút, điểm chuẩn 54/100, lấy tối đa 180 em vào chung kết."},
+ {d:"2026-05-16",e:"2026-05-17",o:"VOAI",t:"VOAI 2026: chung kết (6 giờ lập trình AI, ĐH Công nghệ - ĐHQGHN)",n:"Nguồn olp.vn ghi 16–17/5, một cẩm nang cá nhân ghi 20–21/5. Chọn 8 em lập đoàn dự IOAI 2026."},
+ {d:"2026-07-17",o:"VAIO",t:"Phát động VAIO 2027",n:"NIC phối hợp UNESCO và RIVA; thể lệ và điều kiện dự thi 'sẽ công bố riêng'."},
+ {d:"2026-08-02",e:"2026-08-08",o:"IOAI",t:"IOAI 2026 tại Astana, Kazakhstan",n:"Kỳ IOAI gần nhất."},
+ {d:"2026-10-18",o:"VAIO",t:"VAIO 2027: vòng sơ khảo toàn quốc",n:"Thi tại nhiều địa điểm. Chưa tìm thấy thông báo định dạng đề trong các nguồn đọc được."},
+ {d:"2026-11-02",e:"2027-01-31",o:"IOAI",t:"IOAI 2027: đăng ký giá sớm (Early Bird)",n:"Đăng ký chuẩn 01/02–01/04/2027, muộn 01/04–01/05/2027."},
+ {d:"2027-01-10",o:"VAIO",t:"VAIO 2027: chung kết quốc gia tại Hà Nội",n:"Chọn đội tuyển Việt Nam dự IAIO 2027 (theo Vietnam News, 17/07/2026)."},
+ {d:"2027-02-25",e:"2027-03-02",o:"IAIO",t:"IAIO 2027 tại Đà Nẵng, Việt Nam",n:"Lần đầu tổ chức ở Việt Nam và Đông Nam Á, khoảng 300 đại biểu từ hơn 40 quốc gia và vùng lãnh thổ (RIVA đăng cai)."},
+ {d:"2027-03-15",lb:"Khoảng tháng 3–4/2027",dk:true,o:"VOAI",t:"VOAI 2027: vòng sơ loại (ước tính, chưa công bố)",n:"Ước theo mẫu các năm trước (11/05/2025, 23/04/2026) và hạn vòng quốc gia của IOAI là 01/04/2027. Chưa có thông báo VOAI 2027; có thể thay đổi hoặc gộp với VAIO."},
+ {d:"2027-04-01",o:"IOAI",t:"IOAI 2027: hạn chót hoàn tất vòng chọn quốc gia",n:"Theo thông báo IOAI ngày 18/09/2026."},
+ {d:"2027-04-15",o:"IOAI",t:"IOAI 2027: đội tuyển quốc gia phải chốt",n:"Từ 2027 mỗi quốc gia chỉ 1 đội."},
+ {d:"2027-05-19",o:"IOAI",t:"IOAI 2027: hạn gửi thông tin chi tiết thí sinh",n:"Đăng ký muộn (Late) kết thúc ngày 01/05/2027."},
+ {d:"2027-07-04",e:"2027-07-10",o:"IOAI",t:"IOAI 2027 tại Singapore",n:"Đồng tổ chức: ĐH Công nghệ Nanyang (NTU) và AI Singapore."},
+];
+let ctF="all";
+function tl(){
+  const now=new Date();now.setHours(0,0,0,0);const dt=x=>new Date(x+"T00:00:00");
+  const ev=CT.filter(x=>ctF==="all"||(ctF==="up"?dt(x.e||x.d)>=now:x.o===ctF)).sort((a,b)=>dt(a.d)-dt(b.d));
+  const nxt=CT.filter(x=>dt(x.d)>=now).sort((a,b)=>dt(a.d)-dt(b.d))[0]||CT.filter(x=>dt(x.e||x.d)>=now)[0];
+  const f=x=>{const a=dt(x.d),z=x.e&&dt(x.e),L=v=>v.toLocaleDateString("vi-VN");if(!z)return L(a);return a.getMonth()===z.getMonth()&&a.getFullYear()===z.getFullYear()?`${a.getDate()}–${L(z)}`:`${L(a)} – ${L(z)}`};
+  const left=x=>{const dd=Math.ceil((dt(x.d)-now)/864e5);return dd>0?`còn ${dd} ngày`:dd===0?"hôm nay":(dt(x.e||x.d)>=now?"đang diễn ra":"đã qua")};
+  let h="",mon="",nowDone=false;
+  const nowMark=`<div class="cnow"><span>▶ Hôm nay: ${now.toLocaleDateString("vi-VN")}</span></div>`;
+  ev.forEach(x=>{
+    const past=dt(x.e||x.d)<now;
+    if(!past&&!nowDone){h+=nowMark;nowDone=true}
+    const m=dt(x.d).toLocaleDateString("vi-VN",{month:"long",year:"numeric"});
+    if(m!==mon){mon=m;h+=`<div class="cmon">${m}</div>`}
+    const o=CT_ORG[x.o];
+    h+=`<div class="cev ${past?"past":""} ${x===nxt?"next":""}" style="--c:${o[1]}">
+     <span class="st ${x.dk?"dk":past?"":"up"}">${x.dk?"dự kiến · ":""}${left(x)}</span>
+     <div class="d"><span class="cbadge" title="${o[2]}">${o[0]}</span>${x.lb||f(x)}</div><div class="t">${x.t}</div><div class="n">${x.n}</div></div>`;
+  });
+  if(!nowDone&&ev.length)h+=nowMark;
+  const hero=nxt?`<div class="card" style="border-color:${CT_ORG[nxt.o][1]}"><div class="note">Mốc gần nhất</div><h3 style="margin:2px 0">${nxt.t}</h3><div><b>${nxt.lb||f(nxt)}</b> · ${left(nxt)}</div></div>`:"";
+  $("#tl").innerHTML=hero+`<div class="bar">${[["all","Tất cả"],["up","Sắp tới"],["VOAI","VOAI"],["VAIO","VAIO"],["IAIO","IAIO"],["IOAI","IOAI"]].map(([k,v])=>`<button class="chip ${ctF===k?"on":""}" data-ct="${k}">${v}</button>`).join("")}</div>
+   <div class="legend">${Object.values(CT_ORG).map(o=>`<span><span class="cbadge" style="--c:${o[1]}">${o[0]}</span>${o[2]}</span>`).join("")}</div>
+   <div class="ctl">${h||'<p class="note">Không có mốc nào.</p>'}</div>
+   <div class="card"><h3>Ghi chú và nguồn</h3><ul>
+   <li><b>Lộ trình thi của một học sinh Việt Nam:</b> <b>VOAI</b> chọn đoàn dự <b>IOAI</b> (sơ loại trắc nghiệm → chung kết lập trình AI); <b>VAIO</b> chọn đội dự <b>IAIO</b> (sơ khảo → chung kết quốc gia).</li>
+   <li>Ngày <b>theo nguồn công khai</b>: VAIO (<a href="https://vietnamnews.vn/economy/1785676/viet-nam-launches-ai-olympiad-as-it-prepares-to-host-global-competition.html">Vietnam News 17/07/2026</a>), IOAI 2027 (<a href="https://ioai-official.org/ioai-community-meeting-highlights-september-2026/">thông báo IOAI 18/09/2026</a>, <a href="https://ioai-official.org/editions/singapore-2027/">trang IOAI 2027</a>), VOAI 2025 và 2026 (<a href="https://www.olp.vn/olympic-ai-cho-h%E1%BB%8Dc-sinh/th%C3%B4ng-b%C3%A1o-voai">olp.vn</a>), IAIO 2027 (<a href="https://iaio-official.org/">iaio-official.org</a>).</li>
+   <li>Mốc ghi <b>"dự kiến"</b> là ước tính của nhóm biên soạn, không phải thông báo chính thức. Chưa tìm thấy hạn đăng ký và định dạng đề của VAIO. <b>Hãy đối chiếu lại với thông báo chính thức</b> (olp.vn, voai.edu.vn, iaio-official.org, ioai-official.org) trước khi lên kế hoạch; dữ liệu tra cứu ngày 03/12/2026.</li>
+   <li>Muốn sửa lịch: chỉnh mảng <code>CT</code> ở đầu mục này trong <code>index.html</code>.</li></ul></div>`;
+}
 /* ---------- Tab nguồn ---------- */
 function about(){
   $("#about").innerHTML=`<div class="card"><h3>Nguồn dữ liệu</h3><ul>
@@ -615,8 +678,7 @@ function mapView(){
     (function f(n){const k=Math.min(1,(n-t0)/900);el.textContent=Math.round(t*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)});
   const dd=Math.ceil((EXAM.d-Date.now())/864e5);$("#days").textContent=dd>0?dd:"–";
 }
-const EXAM={n:"kỳ thi IAIO (dự kiến 10/01/2027, chưa xác nhận)",d:new Date("2027-01-10")};
-EXAM.n="kỳ thi (dự kiến)";
+const EXAM={n:"chung kết VAIO 2027 (10/01/2027, Hà Nội)",d:new Date("2027-01-10")};
 document.addEventListener("mouseover",e=>{
   const g=e.target.closest&&e.target.closest("#map .mn"),t=$("#tip");if(!t)return;
   if(!g){t.style.opacity=0;return}
@@ -642,12 +704,13 @@ function confetti(){
   $("#theme").onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");
     const n=cur==="dark"?"light":"dark";document.documentElement.dataset.theme=n;localStorage.setItem("roadmap-theme",n)}})();
 /* ---------- Sự kiện ---------- */
-function render(){mapView();road();cmp();mng();all();about();overall()}
+function render(){mapView();road();tl();cmp();mng();all();about();overall()}
 document.addEventListener("click",e=>{
   const dt=e.target.closest("[data-dt]");
   if(dt){const [id,k]=dt.dataset.dt.split(":"),box=dt.closest(".doc");
     box.querySelectorAll("[data-dt]").forEach(b=>b.classList.toggle("on",b===dt));
     box.querySelectorAll("[data-dp]").forEach(x=>x.hidden=x.dataset.dp!==id+":"+k);return}
+  const ct=e.target.closest("[data-ct]");if(ct){ctF=ct.dataset.ct;tl();return}
   const f=e.target.closest("[data-f]");if(f){filter=f.dataset.f;road();all();return}
   if(e.target.id==="reset"&&confirm("Xóa toàn bộ tiến độ?")){done={};save();render()}
 });
@@ -668,7 +731,7 @@ document.addEventListener("change",e=>{
 });
 $("#tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b===e.target));
-  ["map","road","cmp","mng","all","about"].forEach(s=>$("#"+s).hidden=s!==t)};
+  ["map","road","tl","cmp","mng","all","about"].forEach(s=>$("#"+s).hidden=s!==t)};
 stats();render();gotoHash();window.addEventListener('hashchange',gotoHash);
 </script>
 </body>

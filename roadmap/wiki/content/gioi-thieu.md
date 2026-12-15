@@ -1,7 +1,6 @@
 ---
 title: Giới thiệu và quy ước
-author: Nhóm biên soạn lớp AI
-reviewer: 
+author: Võ Luyện
 level: 
 tags: hướng dẫn
 ---
@@ -16,7 +15,7 @@ Mỗi bài theo khuôn:
 4. **Bài tập áp dụng:** link tới notebook và bài tự luyện.
 5. **Tham khảo:** nguồn đọc thêm.
 
-Đầu bài ghi **người viết** và **reviewer**, cùng **đối chiếu syllabus** (đơn vị IAIO và mục IOAI tương ứng).
+Đầu bài ghi **người viết**, cùng **đối chiếu syllabus** (đơn vị IAIO và mục IOAI tương ứng).
 
 # Quy ước
 - **Mức độ:** *Beginner* (nền tảng), *Intermediate* (nâng cao hơn), *Advanced* (thi đấu, mở rộng).
