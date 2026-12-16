@@ -1,26 +1,27 @@
-# Khung ôn thực hành VAIO chung kết – 6 buổi online
+# Khung ôn thực hành VAIO chung kết – 7 buổi online
 
-Dec 13, 2026 · cập nhật 16/12/2026 · @Luyện
+Dec 13, 2026 · cập nhật 17/12/2026 · @Luyện
 
 ## Mục tiêu và cách tổ chức
 
-Sau 6 buổi online (mỗi buổi 3 giờ) và khoảng 5 giờ tự học giữa các buổi, học viên tự viết được trọn quy trình từ dữ liệu thô đến file nộp cho dữ liệu bảng, ảnh, văn bản và âm thanh, cài được các thuật toán tìm kiếm, tác tử và suy luận xác suất, rồi làm một bài thi thử 5 giờ đúng điều kiện chung kết. Trên lớp, từ Buổi 2 giáo viên giới thiệu lý thuyết và kỹ thuật bằng slide, không chạy notebook; học viên tự viết code khi làm bài luyện tập và bài tự học.
+Sau 7 buổi online (mỗi buổi 3 giờ) và khoảng 5 giờ tự học giữa các buổi, học viên tự viết được trọn quy trình từ dữ liệu thô đến file nộp cho dữ liệu bảng, ảnh, văn bản và âm thanh, cài được các thuật toán tìm kiếm, tác tử và suy luận xác suất, rồi làm một bài thi thử 5 giờ đúng điều kiện chung kết. Trên lớp, từ Buổi 2 giáo viên giới thiệu lý thuyết và kỹ thuật bằng slide, không chạy notebook; học viên tự viết code khi làm bài luyện tập và bài tự học.
 
-**Đã có trong repo:** slides, ghi chú giáo viên (`gv/Ghi_chu_giang_day_BuoiXX.md`) và dữ liệu cho 4 buổi theo khung cũ trong `VAIO-VOAI/Buoi01…Buoi04`; notebook học viên/giáo viên và công cụ chấm cho Buổi 1; bài baseline OJIA trong `VAIO-VOAI/OJIA`. Buổi 1 (đã dạy) khớp với ghi chú giáo viên. Từ Buổi 2, khung chuyển sang 6 buổi. Slides Buổi 2 đã sửa theo khung mới và là mẫu trình bày cho các buổi sau; Buổi 3–6 cần sửa theo bảng sau. Nếu hai nơi lệch nhau thì khung này là bản đúng cho tới khi ghi chú được cập nhật.
+**Đã có trong repo:** slides, ghi chú giáo viên (`gv/Ghi_chu_giang_day_BuoiXX.md`) và dữ liệu cho 4 buổi theo khung cũ trong `VAIO-VOAI/Buoi01…Buoi04`; notebook học viên/giáo viên và công cụ chấm cho Buổi 1; bài baseline OJIA trong `VAIO-VOAI/OJIA`. Buổi 1 (đã dạy) khớp với ghi chú giáo viên. Từ Buổi 2, khung chuyển sang 7 buổi (6 buổi chính và Buổi 7 về kỹ thuật nâng cao). Slides Buổi 2 đã sửa theo khung mới và là mẫu trình bày cho các buổi sau; Buổi 3–7 cần sửa hoặc soạn theo bảng sau. Nếu hai nơi lệch nhau thì khung này là bản đúng cho tới khi ghi chú được cập nhật.
 
 | Buổi mới | Lấy tài liệu từ | Cần soạn thêm |
 | --- | --- | --- |
 | 2 – Dữ liệu bảng nâng cao | `Buoi02` (phần dữ liệu bảng), `OJIA` | Đã xong: thêm phần làm sạch dữ liệu, ghép bảng, ensemble đa dạng, stacking |
 | 3 – Ảnh | `Buoi03` (phần ảnh) | AdamW, lịch learning rate, AMP, kiểm tra trước khi chạy dài |
 | 4 – Văn bản và âm thanh | `Buoi02/slides/de_danh/van_ban_cho_buoi4.tex`, `Buoi03` (phần Transformer, âm thanh) | Chuẩn hóa Unicode tiếng Việt, Naive Bayes |
-| 5 – Tìm kiếm, tác tử, suy luận | `Buoi04` (trừ phần chiến thuật 5 giờ) | Bài Bayes/HMM có test case tự tạo |
-| 6 – Hậu xử lý, chốt mô hình, chiến thuật | `Buoi04` (phần chiến thuật 5 giờ) | Toàn bộ phần hậu xử lý, chốt mô hình cuối, đề thi rút gọn |
+| 5 – Tìm kiếm, tác tử, suy luận | `Buoi04/slides/de_danh/*_cho_buoi5.tex`, `Buoi04/gv/Ghi_chu_de_danh_cho_buoi5_buoi6.md` | Bài Bayes/HMM có test case tự tạo |
+| 6 – Hậu xử lý, chốt mô hình, chiến thuật | `Buoi04/slides/de_danh/chien_thuat_cho_buoi6.tex` | Toàn bộ phần hậu xử lý, chốt mô hình cuối, đề thi rút gọn |
+| 7 – Kỹ thuật nâng cao tăng điểm | Nối tiếp slide augmentation, loss, TTA của `Buoi03`; boosting, ensemble của `Buoi02` | Toàn bộ slides và ghi chú giáo viên |
 
-**Phạm vi:** 6 buổi chỉ gồm các nội dung thực hành quan trọng nhất cho bài thi 5 giờ. Buổi 1–4 luyện quy trình nộp dự đoán trên dữ liệu bảng, ảnh, văn bản và âm thanh. Buổi 5 luyện cài đặt thuật toán tìm kiếm, tác tử và suy luận xác suất, vì syllabus IAIO (29/10/2026) cho phép bài Thực hành dùng phương pháp từ cả 12 chương. Buổi 6 luyện hậu xử lý, chốt mô hình và chiến thuật 5 giờ. Các nội dung còn lại của syllabus nằm ở mục Đọc thêm.
+**Phạm vi:** 7 buổi chỉ gồm các nội dung thực hành quan trọng nhất cho bài thi 5 giờ. Buổi 1–4 luyện quy trình nộp dự đoán trên dữ liệu bảng, ảnh, văn bản và âm thanh. Buổi 5 luyện cài đặt thuật toán tìm kiếm, tác tử và suy luận xác suất, vì syllabus IAIO (29/10/2026) cho phép bài Thực hành dùng phương pháp từ cả 12 chương. Buổi 6 luyện hậu xử lý, chốt mô hình và chiến thuật 5 giờ. Buổi 7 giới thiệu các kỹ thuật nâng cao để tăng điểm khi baseline đã ổn. Các nội dung còn lại của syllabus nằm ở mục Đọc thêm.
 
 **Điều kiện thi giả định** (theo [bài tổng hợp của CodeLab](https://codelab.pro.vn/blog/vaio-iaio-olympic-tri-tue-nhan-tao), chưa phải văn bản thể lệ gốc): thi 5 giờ trên máy cá nhân, không internet trừ cổng nộp bài, cấm công cụ AI sinh mã, chấm dự đoán trên tập test ẩn. Vòng thực hành IAIO 2024 cũng kéo dài 5 giờ, dùng Python và cho [tối đa 20 lần nộp](https://iaio-official.org/competition/).
 
-**Lịch:** Buổi 1 đã dạy. Buổi 2–6 học 2 buổi mỗi tuần, vì từ giữa tháng 12 đến ngày thi 10/01/2027 chỉ còn khoảng 3,5 tuần. Buổi 6 nên xong trước ngày thi ít nhất một tuần để còn thời gian thi thử.
+**Lịch:** Buổi 1 đã dạy. Buổi 2–7 học 2 buổi mỗi tuần, vì từ giữa tháng 12 đến ngày thi 10/01/2027 chỉ còn khoảng 3,5 tuần. Buổi 7 nên xong chậm nhất ngày 03/01/2027, để thi thử trong khoảng 04–07/01. Nếu trễ lịch, thi thử ngay sau Buổi 6 và chuyển Buổi 7 thành tài liệu tự đọc.
 
 **Khung một buổi 3 giờ:**
 
@@ -30,6 +31,8 @@ Sau 6 buổi online (mỗi buổi 3 giờ) và khoảng 5 giờ tự học giữ
 | 60–110 phút | Giáo viên giới thiệu lý thuyết và kỹ thuật bằng slide |
 | 45–70 phút | Học viên làm bài có bấm giờ, tắt AI và internet |
 | 15–20 phút | Chữa lỗi, giới thiệu kiến thức cho bài tự học, giao bài |
+
+Riêng Buổi 7 dành toàn bộ thời gian cho lý thuyết và code mẫu, không có bài bấm giờ.
 
 Buổi 1 đã dạy theo cách cũ, có live-code trên notebook. Từ Buổi 2, slide trình bày giống deck Buổi 2:
 
@@ -175,9 +178,9 @@ Mục tiêu: áp dụng được các kỹ thuật hậu xử lý phổ biến t
 | 10 phút | Chữa bài Buổi 5 | Các test case chưa qua |
 | 40 phút | Giới thiệu: các kỹ thuật hậu xử lý phổ biến | Đi qua bảng bên dưới; mỗi kỹ thuật nêu ý tưởng, code mẫu ngắn, khi nào dùng và lưu ý; cách so điểm CV trước và sau trên dự đoán out-of-fold |
 | 30 phút | Học viên làm: hậu xử lý trên bài Buổi 2 | Dùng dự đoán out-of-fold và test đã lưu của OJIA hoặc AutoValue; áp từng kỹ thuật phù hợp, chỉ giữ kỹ thuật làm CV tốt lên |
-| 25 phút | Giới thiệu: chốt mô hình cuối và dùng máy hiệu quả | Trung bình các mô hình theo fold, hoặc huấn luyện lại trên toàn bộ dữ liệu với số vòng lặp lấy từ CV; boosting bản cuối giảm learning rate, tăng số cây; trung bình theo seed; chạy script ở nền; boosting chạy CPU trong lúc GPU huấn luyện CNN |
+| 25 phút | Giới thiệu: chốt mô hình cuối và dùng máy hiệu quả | Trung bình các mô hình theo fold (K-fold cho CNN ở Buổi 7), hoặc huấn luyện lại trên toàn bộ dữ liệu với số vòng lặp lấy từ CV; boosting bản cuối giảm learning rate, tăng số cây; trung bình theo seed; chạy script ở nền; boosting chạy CPU trong lúc GPU huấn luyện CNN |
 | 25 phút | Giới thiệu: chiến thuật 5 giờ | Phân bổ thời gian bên dưới; ngân sách thời gian cho mỗi thí nghiệm; khi nào dừng tối ưu; đọc kỹ metric và định dạng file nộp trước khi viết code; nếu được chọn 2 bản cuối: một bản CV tốt nhất, một bản ensemble |
-| 45 phút | Thi rút gọn, giao bài | 35 phút làm một bài dự đoán nhỏ từ đầu đến file nộp, 10 phút chữa và giao đề thi thử |
+| 45 phút | Thi rút gọn, giao bài | 35 phút làm một bài dự đoán nhỏ từ đầu đến file nộp, 10 phút chữa và giao bài |
 
 ### Các kỹ thuật hậu xử lý phổ biến
 
@@ -206,14 +209,108 @@ Nguyên tắc chung: mọi tham số hậu xử lý (ngưỡng, hệ số, mô h
 4. 3:30–4:30 — Ensemble, hậu xử lý, chọn bản cuối.
 5. 4:30–5:00 — Kiểm tra file và nộp bản cuối; không thử ý tưởng mới.
 
-**Tự học (khoảng 8 giờ, gồm thi thử)**
+**Tự học (khoảng 4 giờ)**
 
 - [ ] Viết thư viện hậu xử lý cá nhân gồm các hàm: `clip_pred`, `snap_to_levels`, `find_threshold`, `find_class_thresholds`, `cost_decision`, `calibrate`, `rank_average`.
+- [ ] Hoàn thiện bộ template (bảng, ảnh, văn bản, âm thanh, tìm kiếm, hậu xử lý, xuất file nộp) và gõ lại mỗi phần một lần.
+
+Nộp trước Buổi 7: thư viện hậu xử lý, kèm bảng điểm CV trước và sau khi áp từng kỹ thuật trên bài Buổi 2.
+
+## Buổi 7 – Kỹ thuật nâng cao để tăng điểm
+
+Mục tiêu: nhìn kết quả validation, học viên nêu được mô hình đang vướng ở đâu và chọn được một hoặc hai kỹ thuật phù hợp; đọc hiểu và sửa được code mẫu của từng kỹ thuật.
+
+Buổi này chỉ giới thiệu lý thuyết và code mẫu, không chạy code trên lớp. Mỗi kỹ thuật một slide: ý tưởng, ví dụ tính bằng số nhỏ, đoạn code ngắn, khi nào dùng, lỗi hay gặp. Học viên tự thử ở phần tự học.
+
+| Thời lượng | Hoạt động | Nội dung |
+| --- | --- | --- |
+| 5 phút | Mở đầu | Mục tiêu; chỉ dùng kỹ thuật nâng cao khi đã có baseline nộp được và cách chia validation đáng tin |
+| 10 phút | Chữa bài Buổi 6 | Kỹ thuật hậu xử lý nào làm CV tốt lên, kỹ thuật nào không |
+| 15 phút | Giới thiệu: chọn kỹ thuật theo triệu chứng | Bảng "Triệu chứng" bên dưới; mỗi lần thử một kỹ thuật, so với mức dao động giữa các fold hoặc seed |
+| 30 phút | Giới thiệu: xử lý dữ liệu | Nhóm 1 |
+| 35 phút | Giới thiệu: mô hình | Nhóm 2 |
+| 45 phút | Giới thiệu: huấn luyện | Nhóm 3 |
+| 25 phút | Giới thiệu: hậu xử lý | Nhóm 4, chỉ gồm phần chưa có ở Buổi 6 |
+| 10 phút | Hỏi đáp trên giấy | Giáo viên đưa 3–4 tình huống (đường loss, bảng F1 từng lớp, metric của đề); học viên chọn kỹ thuật và nêu lý do, không viết code |
+| 5 phút | Giao bài | Bài tự học và đề thi thử |
+
+### Triệu chứng và kỹ thuật nên thử
+
+| Quan sát | Thử trước | Thử sau |
+| --- | --- | --- |
+| Loss tập học giảm, validation tăng lại (overfit) | RandomErasing, TrivialAugment; label smoothing | MixUp/CutMix, EMA |
+| Cả hai loss đều cao (underfit) | Bớt augmentation và điều chuẩn, tăng kích thước ảnh, mạng lớn hơn | Thêm epoch |
+| Lớp hiếm có F1 thấp | Trọng số lớp, hoặc ngưỡng riêng từng lớp (Buổi 6) | Sampler cân bằng, focal loss |
+| Metric là MAE, hoặc nhãn có ngoại lai | Boosting với loss MAE hoặc Huber | Cắt đặc trưng theo phân vị (mô hình tuyến tính, MLP) |
+| Metric là log loss, xác suất quá tự tin | Temperature scaling | Label smoothing |
+| Điểm đổi nhiều khi đổi seed | Trung bình theo seed, K-fold | EMA |
+| Loss nhảy mạnh hoặc ra `nan` | Giảm learning rate, gradient clipping | Warmup dài hơn |
+| GPU hết bộ nhớ | Giảm batch kèm gradient accumulation, AMP | Giảm kích thước ảnh |
+
+### Nhóm 1 – Xử lý dữ liệu
+
+| Kỹ thuật | Ý tưởng và code mẫu | Dùng khi | Lỗi hay gặp |
+| --- | --- | --- | --- |
+| Cắt ngoại lai theo phân vị | `lo, hi = X_hoc[c].quantile([0.01, 0.99])` rồi `X[c].clip(lo, hi)` | Mô hình tuyến tính, SVM, MLP, K-means | Tính phân vị trên cả validation hoặc test; mô hình cây ít khi cần |
+| Đưa phân phối về dạng dễ học | `RobustScaler()`, `PowerTransformer()`, `QuantileTransformer(output_distribution="normal")` trong `Pipeline` | Cột lệch mạnh, mô hình tuyến tính hoặc MLP | Fit ngoài fold |
+| Mã hóa chu kỳ | `np.sin(2*np.pi*thang/12)` và `np.cos(2*np.pi*thang/12)`: tháng 12 nằm cạnh tháng 1 | Giờ, thứ, tháng, góc với mô hình tuyến tính hoặc MLP | Chỉ tạo một trong hai cột; chia sai chu kỳ |
+| Chia khoảng (binning) | `KBinsDiscretizer(n_bins=10, strategy="quantile")` trong `Pipeline` | Quan hệ không thẳng với mô hình tuyến tính; làm khóa cho `groupby` | Lấy mốc chia riêng cho test |
+| Cột ngẫu nhiên làm mốc chọn đặc trưng | Thêm `rng.normal(size=len(X))`, tính permutation importance, thử bỏ các cột đứng dưới cột này | Rất nhiều cột | Bỏ nhiều cột một lần mà không đo lại CV |
+| Tìm nhãn nghi sai | Lấy xác suất out-of-fold của lớp đúng, xem các dòng thấp nhất: `oof[np.arange(len(y)), y].argsort()[:50]` | Nhãn gán tay, nhiễu | Bỏ cả mẫu khó nhưng đúng; bỏ dòng ở validation nên điểm đẹp giả |
+| Augmentation mạnh cho ảnh | `T.TrivialAugmentWide()` trước `ToTensor`; `T.RandomErasing(p=0.25)` sau `Normalize` | Ít ảnh, overfit | Phép biến đổi làm đổi nhãn (chữ số, ảnh phân biệt theo màu); dùng cho cả validation |
+
+### Nhóm 2 – Mô hình
+
+| Kỹ thuật | Ý tưởng và code mẫu | Dùng khi | Lỗi hay gặp |
+| --- | --- | --- | --- |
+| Loss của boosting theo metric | LightGBM `objective="mae"`, `"huber"`, `"poisson"`; XGBoost `"reg:absoluteerror"`; sklearn `loss="absolute_error"` | Metric là MAE; nhãn có ngoại lai; nhãn là số đếm | Đề chấm RMSE mà dùng MAE: mô hình học trung vị thay vì trung bình |
+| Trọng số lớp cho boosting | `class_weight="balanced"` (LightGBM, sklearn); `scale_pos_weight` (hai lớp); `sample_weight` (XGBoost nhiều lớp) | Macro-F1, lớp lệch | Xác suất bị lệch, không hợp log loss; dùng xong phải chọn lại ngưỡng |
+| K-fold cho CNN và Transformer | Mỗi fold một mô hình mới và một file `best_{k}.pt`; gom xác suất validation thành out-of-fold; test lấy trung bình K mô hình | Còn thời gian chạy, cần out-of-fold để chọn ngưỡng và trộn | Dùng tiếp mô hình của fold trước; quên tạo lại optimizer và scheduler |
+| Trung bình theo seed | Cùng cấu hình, 3–5 seed, lấy trung bình dự đoán | MLP, CNN, Transformer, boosting có lấy mẫu | Chọn seed có điểm cao nhất thay vì lấy trung bình |
+| Tăng kích thước ảnh ở cuối | Huấn luyện ở 128, rồi fine-tune vài epoch ở 224 với learning rate nhỏ | Chi tiết nhỏ quyết định nhãn | Quên đổi kích thước ở transform của test; batch cũ không còn vừa bộ nhớ |
+| Learning rate giảm dần theo tầng | Tầng cách đầu ra $d$ bước dùng `lr * 0.9**d`, đặt bằng nhóm tham số của AdamW | Fine-tune Transformer trên ít dữ liệu | Bỏ sót tham số ngoài các nhóm nên chúng không được học |
+| Tự động chỉnh tham số | Optuna: `study.optimize(f, timeout=900)`; máy không có Optuna thì `RandomizedSearchCV` | Đặc trưng đã ổn, còn dư thời gian | Chỉnh trước khi làm đặc trưng; thử quá nhiều nên khớp vào chính CV |
+
+### Nhóm 3 – Huấn luyện
+
+| Kỹ thuật | Ý tưởng và code mẫu | Dùng khi | Lỗi hay gặp |
+| --- | --- | --- | --- |
+| Label smoothing | `nn.CrossEntropyLoss(label_smoothing=0.1)`: với 10 lớp, nhãn đúng thành 0,91, mỗi lớp còn lại 0,01 | Overfit, nhãn có nhiễu | So loss với lần chạy không dùng smoothing; phải so bằng metric |
+| MixUp | `x = lam*x + (1-lam)*x[perm]`; `loss = lam*CE(out, y) + (1-lam)*CE(out, y[perm])`; `lam` lấy từ phân phối Beta(0,2; 0,2) | Overfit, huấn luyện nhiều epoch | Trộn cả validation; dùng accuracy trên tập học để kết luận underfit |
+| CutMix | Dán một ô chữ nhật của ảnh khác vào; `lam` là tỷ lệ diện tích còn lại của ảnh gốc | Như MixUp, vật chiếm phần lớn ảnh | Không tính lại `lam` khi ô bị cắt ở mép; vật nhỏ bị che mất mà nhãn vẫn giữ |
+| Ba cách xử lý lớp lệch | Weighted CE (Buổi 3); `WeightedRandomSampler` với trọng số 1/số mẫu của lớp; focal loss `(1-p)**gamma * CE` | Lớp hiếm, macro-F1 | Dùng chồng weighted CE với sampler cân bằng; để `shuffle=True` cùng sampler |
+| Gradient clipping | `clip_grad_norm_(model.parameters(), 1.0)` giữa `backward` và `step` | Transformer, loss nhảy mạnh | Có AMP mà quên `scaler.unscale_(opt)` trước khi cắt |
+| Gradient accumulation | Chia loss cho `n`, gọi `step` và `zero_grad` sau mỗi `n` batch | Bộ nhớ chỉ vừa batch nhỏ | Quên chia loss; không giảm số bước của scheduler; BatchNorm vẫn chỉ thấy batch nhỏ |
+| EMA trọng số | `ema = 0.999*ema + 0.001*w` sau mỗi bước, dự đoán bằng bản EMA; có sẵn `AveragedModel` trong `torch.optim.swa_utils` | Điểm validation dao động giữa các epoch | Hệ số quá gần 1 khi huấn luyện ít bước; quên cập nhật thống kê BatchNorm |
+| Early stopping cho mạng | Đếm số epoch liên tiếp không tốt hơn, đủ `kien_nhan` thì dừng, dùng lại `best.pt` | Không biết trước số epoch | Dùng cùng OneCycle hoặc cosine: dừng giữa lịch khi learning rate còn cao |
+| Pseudo-labeling | Thêm dòng test có xác suất trên 0,95 vào phần học, huấn luyện lại | Test lớn, mô hình đã tốt, thể lệ cho phép | Nhãn giả sai bị học lại; đưa dòng có nhãn giả vào validation |
+
+### Nhóm 4 – Hậu xử lý
+
+Các kỹ thuật cơ bản (đảo log, clip, ngưỡng, hiệu chỉnh, trộn) đã có ở Buổi 6. Buổi này thêm:
+
+| Kỹ thuật | Ý tưởng và code mẫu | Dùng khi | Lỗi hay gặp |
+| --- | --- | --- | --- |
+| TTA nhiều phép biến đổi | Trung bình ảnh gốc, ảnh lật, vài vị trí cắt hoặc hai kích thước; ảnh gốc có thể nhận trọng số lớn hơn | Còn thời gian dự đoán | Phép biến đổi mô hình chưa gặp khi học; không so với bản không TTA |
+| Temperature scaling | `softmax(z / T)`, chọn một số `T` làm log loss trên out-of-fold nhỏ nhất | Đề chấm log loss, mạng quá tự tin | Mong accuracy thay đổi: chia cho `T` không đổi lớp được chọn của một mô hình |
+| Ngưỡng ổn định | Chọn ngưỡng trên K-1 fold, chấm ở fold còn lại; nộp bằng trung bình các ngưỡng | Ít mẫu, ngưỡng đổi nhiều giữa các fold | Báo điểm trên chính dữ liệu dùng để chọn ngưỡng |
+| Điểm cắt cho nhãn có thứ bậc | Học như hồi quy, rồi tìm các mốc cắt bằng `minimize(..., method="Nelder-Mead")` trên out-of-fold | Mức độ 0–4, thang điểm; metric QWK hoặc accuracy | Làm tròn mặc định ở 0,5 khi lớp lệch |
+| Chọn ensemble tham lam | Bắt đầu từ mô hình tốt nhất; mỗi bước thêm mô hình (được lặp lại) làm metric out-of-fold tốt nhất, dừng khi không tăng | Nhiều mô hình, metric dạng bậc như F1 | Quá nhiều ứng viên trên ít dữ liệu nên khớp vào out-of-fold |
+
+### Những cặp không nên dùng chồng
+
+- Trọng số lớp, sampler cân bằng và focal loss cùng giải quyết lớp lệch: thử từng cách, đừng bật cả ba.
+- Label smoothing, MixUp và CutMix cùng làm mềm nhãn: bật thêm từng cái, dừng khi loss tập học còn quá cao.
+- Đã dùng trọng số lớp thì phải chọn lại ngưỡng; ngưỡng cũ không còn đúng.
+
+**Tự học (khoảng 8 giờ, gồm thi thử)**
+
+- [ ] Chọn hai kỹ thuật theo bảng "Triệu chứng" cho một bài đã làm ở Buổi 2, 3 hoặc 4. Thử từng kỹ thuật, ghi vào log điểm trước, điểm sau và mức dao động giữa các fold hoặc seed; chỉ giữ khi mức tăng lớn hơn dao động.
+- [ ] Thêm vào template ảnh: label smoothing, MixUp, gradient clipping, K-fold. Mỗi phần có công tắc bật/tắt.
 - [ ] Thi thử 5 giờ trên đề chưa làm, đúng điều kiện thi (ngắt internet, tắt AI, giới hạn số lần nộp), ít nhất 3 ngày trước ngày thi. Đề gồm hai phần:
   - Phần A (khoảng 3,5 giờ): bài dự đoán trên dữ liệu bảng hoặc ảnh, nộp file, chấm theo metric; kèm báo cáo ngắn về sai số theo nhóm và các bước hậu xử lý đã dùng.
   - Phần B (khoảng 1,5 giờ): cài đặt thuật toán tìm kiếm, lập kế hoạch hoặc suy luận xác suất, chấm bằng test case.
 - [ ] Viết một trang rút kinh nghiệm: mất thời gian ở bước nào, lỗi nào lặp lại, bản nộp cuối chọn đúng hay sai.
-- [ ] Hoàn thiện bộ template (bảng, ảnh, văn bản, âm thanh, tìm kiếm, hậu xử lý, xuất file nộp) và gõ lại mỗi phần một lần.
 
 ## Đọc thêm
 
@@ -222,13 +319,10 @@ Các nội dung dưới đây có trong syllabus nhưng ít khả năng quyết 
 | Nhóm | Nội dung | Khi nào cần |
 | --- | --- | --- |
 | Mô hình bổ sung | SVM kernel (chỉnh `C`, `gamma`; `Nystroem` khi dữ liệu lớn), MLP bằng PyTorch có embedding cho cột phân loại, kNN, Gaussian process | Dữ liệu nhỏ, cần thêm mô hình khác loại cho ensemble |
-| Huấn luyện mạng nơ-ron nâng cao | Mixup/CutMix, label smoothing, EMA/SWA, focal loss, `WeightedRandomSampler`, gradient clipping và accumulation | Mô hình overfit, lệch lớp, GPU thiếu bộ nhớ |
 | Kiểm tra dữ liệu | Dòng trùng giữa train và test, cột vô tình chứa đáp án | Trước khi tối ưu; hỏi thể lệ có cho phép khai thác không |
 | Học không giám sát mở rộng | GMM/EM, DBSCAN, t-SNE/UMAP để trực quan hóa, autoencoder để phát hiện bất thường | Đề không có nhãn hoặc tìm điểm bất thường |
-| Học bán giám sát | Pseudo-labeling, đánh giá trong từng fold | Tập test lớn, CV đã ổn định |
 | Giải thích mô hình | SHAP, LIME | Đề yêu cầu giải thích dự đoán |
 | Dạng bài đặc biệt | Hệ gợi ý (matrix factorization); đặc trưng đồ thị (bậc của đỉnh, PageRank với networkx) | Dữ liệu người dùng–sản phẩm, dữ liệu quan hệ |
-| Tinh chỉnh tự động | Optuna với giới hạn thời gian | Khi đặc trưng đã ổn và còn dư thời gian chạy |
 | Thị giác mở rộng | Phân đoạn và phát hiện vật thể (DeepLabV3, Faster R-CNN, tính IoU), optical flow, mô hình sinh/GAN, CLIP cho ảnh + văn bản | Đề ảnh không phải phân loại, hoặc có cả ảnh lẫn văn bản |
 | NLP mở rộng | N-gram và smoothing, gán nhãn từ loại bằng HMM/Viterbi, trích xuất thực thể (NER), truy hồi theo vector space | Đề gán nhãn chuỗi hoặc truy hồi văn bản |
 | Tìm kiếm và tác tử mở rộng | Beam search, giải thuật di truyền, tabu, expectimax, MCTS, policy gradient (REINFORCE), cân bằng Nash đơn giản | Bài cài đặt thuật toán chấm bằng test case |
@@ -274,4 +368,4 @@ Máy thi phải chạy được toàn bộ template khi đã ngắt mạng; ki�
 | Bài Nitro văn bản và âm thanh: Gigel & LLMs, COVID-19 tweets, Hieroglyph Hunter, Digit Tags | Văn bản, vector câu, âm thanh | Buổi 4 |
 | 5 bài Nitro thuật toán: Grid-Based Pathfinding, ANPC, Markov Maze, Vector War, The Stochastic Rift | Tìm kiếm, RL, đối kháng | Buổi 5 |
 | Bài Bayes/HMM giáo viên tự tạo; Sudoku, N-hậu, tic-tac-toe, tập luật chẩn đoán | Suy luận xác suất, ràng buộc, đối kháng, suy diễn logic | Buổi 5 |
-| Đề thi rút gọn và đề thi thử hai phần chưa công bố trước | Dự đoán + cài đặt thuật toán | Buổi 6 và sau Buổi 6 |
+| Đề thi rút gọn và đề thi thử hai phần chưa công bố trước | Dự đoán + cài đặt thuật toán | Buổi 6 (rút gọn) và sau Buổi 7 (thi thử) |
