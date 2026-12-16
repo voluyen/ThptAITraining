@@ -1,0 +1,90 @@
+% ======================= PHẦN 8: LỖI THƯỜNG GẶP =======================
+\section{Lỗi thường gặp}
+
+\begin{frame}{Lỗi có thông báo}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.1cm}}
+\toprule
+Thông báo (rút gọn) & Nguyên nhân & Sửa \\
+\midrule
+\code{'float' object has no attribute 'lower'} & có ô thiếu (\code{NaN}) trong cột chữ & \code{fillna("")} trước khi đưa vào TF-IDF \\
+\code{Iterable over raw text documents expected, string object received} & truyền một chuỗi thay vì danh sách & \code{vec.transform(["pin tốt"])} \\
+\code{empty vocabulary} & \code{min\_df} quá lớn, hoặc mọi từ đều chỉ có một ký tự & giảm \code{min\_df}, đổi \code{token\_pattern} \\
+\code{'LinearSVC' object has no attribute 'predict\_proba'} & LinearSVC không có xác suất & \code{CalibratedClassifierCV} hoặc \code{decision\_function} \\
+\code{Negative values in data passed to MultinomialNB} & có cột âm, thường do \code{StandardScaler} & bỏ cột đó, hoặc dùng LR \\
+\code{index out of range in self}, \code{expanded size of the tensor (600) must match ... (512)} & văn bản dài hơn giới hạn, hoặc tokenizer của mô hình khác & đặt \code{max\_length}, nạp lại tokenizer cùng thư mục \\
+\code{stack expects each tensor to be equal size} & các đoạn âm thanh dài khác nhau & \code{cung\_do\_dai} trước khi gom batch \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2pt}
+{\small Trên GPU, lỗi \code{index out of range} hiện thành \code{device-side assert triggered}. Chạy lại một batch trên CPU để đọc được thông báo rõ hơn.}
+\end{frame}
+
+\begin{frame}{Lỗi không có thông báo}
+Code chạy hết, file nộp đúng định dạng, nhưng điểm thấp.
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.8cm}}
+\toprule
+Lỗi & Dấu hiệu & Cách kiểm tra \\
+\midrule
+Quên chuẩn hóa test giống train & CV tốt, điểm nộp thấp & đếm tỷ lệ từ của test có trong từ điển (trang sau) \\
+Tokenizer không khớp mô hình & loss đứng quanh $\ln K$ & in lại token của vài câu, xem có ra đúng chữ không \\
+Cắt mất nội dung & các văn bản dài sai nhiều hơn văn bản ngắn & tính điểm riêng cho nhóm dài hơn \code{max\_length} \\
+\code{lr} quá lớn khi fine-tune & mọi câu ra cùng một lớp & \code{np.bincount(p\_val.argmax(1))} \\
+\code{vec.fit} lại trên test & điểm như đoán ngẫu nhiên & chỉ gọi \code{transform} hoặc \code{predict} trên test \\
+Coi 48\,kHz là 16\,kHz & nghe thử thấy chậm và trầm & in \code{sr} của từng file \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2pt}
+Tốn ít công nhất là in một mẫu ngay trước khi vào mô hình: chuỗi đã làm sạch, token, hoặc ảnh phổ.
+\end{frame}
+
+\begin{frame}[fragile]{Đo tác dụng của chuẩn hóa NFC}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+def ty_le_biet(tr, te):
+    """Tỷ lệ từ của test có trong từ điển train."""
+    vec = TfidfVectorizer().fit(tr)
+    tach = vec.build_analyzer()
+    tu = [t for s in te for t in tach(s)]
+    return np.mean([t in vec.vocabulary_ for t in tu])
+
+nfc = lambda s: ud.normalize("NFC", s)
+tr, te = train["text"], test["text"]
+print("trước:", ty_le_biet(tr, te))
+print("sau:  ", ty_le_biet(tr.map(nfc), te.map(nfc)))
+\end{minted}
+\begin{itemize}
+  \item Tỷ lệ này không cần nhãn nên tính được ngay trên test
+  \item Nếu tỷ lệ ở test thấp hơn nhiều so với ở các fold validation, test được viết khác train
+\end{itemize}
+\column{0.42\textwidth}
+\textbf{Điền vào bảng của em}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lcc}
+\toprule
+ & Trước NFC & Sau NFC \\
+\midrule
+Tỷ lệ dòng đổi & & \dots \\
+Số cột TF-IDF & \dots & \dots \\
+Tỷ lệ từ đã biết & \dots & \dots \\
+Điểm CV & \dots & \dots \\
+Điểm nộp & \dots & \dots \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Cả train viết cùng một dạng thì điểm CV có thể không đổi, lỗi chỉ lộ ra ở test
+\end{itemize}
+\end{columns}
+\end{frame}

@@ -1,0 +1,218 @@
+% ======================= PHẦN 7: LUYỆN TẬP TRÊN NITRO AI JUDGE =======================
+\section{Luyện tập}
+
+\begin{frame}{Đọc đề văn bản, âm thanh: trả lời trước khi viết code}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Dữ liệu}
+\begin{enumerate}
+  \item Bao nhiêu mẫu train, test? Bao nhiêu lớp, lớp nhỏ nhất có mấy mẫu?
+  \item Văn bản tiếng gì, dài bao nhiêu từ? File âm thanh dài mấy giây, tần số lấy mẫu nào?
+  \item Có cột nào khác ngoài văn bản không?
+  \item Văn bản test có viết theo kiểu khác train không?
+\end{enumerate}
+\column{0.48\textwidth}
+\textbf{Luật và cách chấm}
+\begin{enumerate}\setcounter{enumi}{4}
+  \item Được dùng mô hình pretrained nào?
+  \item Metric là F1 loại nào? Ngưỡng điểm tối đa là bao nhiêu?
+  \item \code{answer} ghi tên lớp, số, hay một chuỗi?
+  \item Subtask nào chỉ cần pandas? Làm trước để có điểm
+\end{enumerate}
+\end{columns}
+\vspace{8pt}
+File nộp vẫn theo dạng chung của Nitro: \code{subtaskID,datapointID,answer}. Mọi subtask nằm chung một file.
+\end{frame}
+
+\begin{frame}{Bài luyện tập hôm nay}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{1.9cm}}
+\toprule
+Bài & Dữ liệu & Chỗ khó & Metric \\
+\midrule
+\textbf{Gigel \& LLMs} (bài 1) & khoảng 2\,500 văn bản & ít dữ liệu, nhiều chủ đề & F1 \\
+COVID-19 & tweet tiếng Anh & nhiều nhiễu, các mức cảm xúc gần nhau & F1 \\
+The Hieroglyph Hunter (học viên khá) & chuỗi emoji và câu tiếng Anh & chỉ có vài cặp ví dụ & accuracy \\
+Digit Tags (học viên khá) & file WAV 15 giây & nhãn là cả một chuỗi chữ số & độ giống chuỗi \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{4pt}
+\begin{itemize}
+  \item Làm bài 1 trước, xong mới sang bài 2. Bài chưa xong thì làm tiếp ở nhà
+  \item Tắt trợ lý AI và internet, trừ trang nộp bài
+  \item Nộp một baseline chạy trên CPU trước, rồi mới cải thiện
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Gigel \& LLMs}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item Khoảng 2\,500 văn bản có nhãn chủ đề (thể thao, văn hóa\dots). Dự đoán chủ đề cho văn bản test
+  \item Một subtask, 100 điểm
+  \item Metric: F1. Dưới 0,56 được 3 điểm, từ 0,56 đến 0,8 được 10 đến 90 điểm, từ 0,8 được 100 điểm
+  \item Nộp sai định dạng được 0 điểm, không tính vào số lần nộp
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item Chuẩn hóa Unicode, làm sạch văn bản
+  \item TF-IDF theo từ, theo ký tự, \code{ngram\_range}
+  \item Naive Bayes, LogisticRegression, LinearSVC
+  \item F1 nhiều lớp: macro, weighted, micro
+  \item \code{StratifiedKFold}: giữ tỷ lệ các lớp trong mỗi fold
+  \item Trộn mô hình bằng dự đoán OOF
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/cram-school-educational-2/2/view}}
+\end{frame}
+
+\begin{frame}{COVID-19}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item Tweet đăng trong đại dịch COVID-19, mỗi tweet có nhãn \code{Sentiment}
+  \item Subtask 1 (10 điểm): ngày có nhiều tweet nhất trong train
+  \item Subtask 2 (90 điểm): dự đoán \code{Sentiment} cho test
+  \item Metric của subtask 2: F1, đề ghi theo thang 0 đến 100. Dưới 30 được 5 điểm, 30 đến 55 được 20 đến 70 điểm, 55 đến 70 được 70 đến 85 điểm, từ 70 được 90 điểm
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item Đọc ngày: \code{pd.to\_datetime}, \code{dt.date}, \code{value\_counts}
+  \item Văn bản mạng xã hội: chữ hoa, @tên, \#hashtag, đường link, emoji. Ảnh hưởng của \code{lowercase}, \code{token\_pattern}
+  \item TF-IDF theo từ và theo ký tự, ghép hai biểu diễn
+  \item LogisticRegression, LinearSVC, tham số \code{C}
+  \item \code{classification\_report} trên OOF
+  \item Transformer, vector câu
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/intermediate-2/2/view}}
+\end{frame}
+
+\begin{frame}{The Hieroglyph Hunter}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item Kho khoảng 1\,000 câu tiếng Anh (\code{train\_data.csv}): câu mô tả, thành ngữ, và nhiều câu gây nhiễu trích từ \textit{Alice in Wonderland}
+  \item \code{support\_examples.csv}: vài cặp chuỗi emoji và \code{sentence\_id}
+  \item Với mỗi chuỗi emoji của test, chọn một câu khớp nghĩa nhất
+  \item Có ba mức (ẩn): nghĩa đen, thành ngữ, tiếng lóng. Ví dụ trong đề: emoji mũ lưỡi trai nghĩa là ``That is a lie''
+  \item Metric: accuracy. Dưới 0,3 được 0 điểm, 0,3 đến 0,75 được 10 đến 90 điểm, trên 0,75 được 100 điểm
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item Emoji là ký tự Unicode, mỗi ký tự có tên chuẩn (module \code{unicodedata})
+  \item Tokenizer đọc emoji thế nào, có thành token không biết không
+  \item Vector câu từ mô hình pretrained, mean pooling
+  \item Tìm câu gần nghĩa nhất bằng cosine (trang sau)
+  \item Đo accuracy@1 trên các cặp ví dụ có sẵn
+  \item TF-IDF làm mốc so sánh
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/nitro/pre-iaio-2026/4/view}}
+\end{frame}
+
+\begin{frame}[fragile]{Tìm câu gần nghĩa nhất bằng vector câu}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{minted}{python}
+Q = embed(cau_hoi)           # n_q x d
+C = embed(kho_van_ban)       # n_c x d
+S = Q @ C.T            # cosine, vì độ dài = 1
+top1 = S.argmax(1)
+top10 = np.argsort(-S, axis=1)[:, :10]
+
+# dung[i]: vị trí câu đúng của câu hỏi i
+hang = 1 + (S > S[np.arange(len(Q)), dung][:, None]
+            ).sum(1)
+acc1     = (hang == 1).mean()
+recall10 = (hang <= 10).mean()
+mrr      = (1 / hang).mean()
+\end{minted}
+Cùng bộ vector này dùng được cho LogisticRegression, K-means và kNN.
+\column{0.46\textwidth}
+\textbf{Cách đo}
+\begin{itemize}
+  \item Accuracy@1: tỷ lệ câu có đáp án đúng đứng đầu
+  \item Recall@$k$: tỷ lệ câu có đáp án đúng trong $k$ kết quả đầu
+  \item MRR: trung bình của $1/\text{hạng}$
+\end{itemize}
+\textbf{Ví dụ:} ba câu hỏi có đáp án đúng ở hạng 1, 4, 2
+\begin{itemize}
+  \item Accuracy@1 $= 1/3 = 0{,}33$
+  \item MRR $= (1 + 0{,}25 + 0{,}5)/3 = 0{,}58$
+\end{itemize}
+\begin{alertblock}{Ít cặp có nhãn}
+Chỉ dùng để so vài phương án khác nhau rõ, không để chỉnh nhiều tham số.
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Digit Tags}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item 500 file WAV, 300 file có nhãn và 200 file test. Mỗi file dài đúng 15 giây, 48\,kHz
+  \item Nhiều người đọc các chữ số 0 đến 9, mỗi chữ số dài 0,5 giây. Xen giữa là các đoạn nhiễu trắng. Số chữ số mỗi file khác nhau
+  \item Dự đoán chuỗi chữ số được đọc trong từng file
+  \item Metric: độ giống giữa chuỗi dự đoán và chuỗi đúng, căn theo các đoạn khớp dài nhất, lấy trung bình. Dưới 0,30 được 5 điểm, 0,30 đến 0,95 được 5 đến 100 điểm, từ 0,95 được 100 điểm
+  \item Được dùng mô hình pretrained và GPU
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item Đọc WAV, resample, cùng âm lượng
+  \item Ảnh phổ mel, thang log
+  \item Năng lượng RMS, độ phẳng phổ: phân biệt tiếng nói, nhiễu trắng, im lặng
+  \item Cửa sổ trượt, phân loại đoạn ngắn bằng CNN trên ảnh phổ
+  \item Nhãn là chuỗi không có vị trí: CTC loss
+  \item Tự chấm bằng \code{difflib.SequenceMatcher}
+  \item Tăng cường dữ liệu cho âm thanh
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/nitro/rise-2026-open-qualifier-2/2/view}}
+\end{frame}
+
+\begin{frame}{Log thí nghiệm cho bài văn bản}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{clccccl}
+\toprule
+\# & Thay đổi so với dòng được giữ gần nhất & CV TB & Số fold tốt hơn & Phút chạy & Giữ? & Nộp \\
+\midrule
+1 & NFC, TF-IDF từ (1,2), LR & \dots & & \dots & có & điểm \dots \\
+2 & đổi LR thành LinearSVC & \dots & \dots & \dots & \dots & \\
+3 & ghép thêm ký tự (2,5) & \dots & \dots & \dots & \dots & \\
+4 & thêm \code{lam\_sach} & \dots & \dots & \dots & \dots & \\
+5 & trộn NB, LR, LinearSVC & \dots & \dots & \dots & \dots & \\
+6 & vector câu + LR, trộn với dòng 5 & \dots & \dots & \dots & \dots & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{4pt}
+\begin{itemize}
+  \item Mỗi dòng đổi một thứ, giữ nguyên \code{cv} và seed
+  \item Chỉ giữ thay đổi khi ít nhất 4 trên 5 fold tốt hơn, như Buổi 2
+  \item Đọc 20 câu bị đoán sai trước khi nghĩ ra dòng tiếp theo: sai do nhiễu, do thiếu từ, hay do nhãn mập mờ?
+\end{itemize}
+\end{frame}

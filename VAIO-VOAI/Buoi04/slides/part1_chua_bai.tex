@@ -1,33 +1,60 @@
 % ======================= PHẦN 1: CHỮA BÀI TỰ HỌC =======================
 \section*{Chữa bài tự học}
 
-\begin{frame}{MNIST: hai phương án, tự kiểm tra}
+\begin{frame}{MNIST: so hai phương án}
 \begin{center}
 \small
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{lcccc}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lccccc}
 \toprule
-Phương án & Val acc. & Điểm nộp & Thời gian & Thiết bị \\
+Phương án & Val & Điểm nộp & Phút trích & Phút huấn luyện & Thiết bị \\
 \midrule
-CNN học từ đầu / fine-tune & \dots & \dots & \dots & CPU / GPU \\
-Trích đặc trưng + LogisticRegression & \dots & \dots & \dots & CPU / GPU \\
+Fine-tune & \dots & \dots & & \dots & \dots \\
+Trích đặc trưng + LR hoặc SVM & \dots & \dots & \dots & \dots & \dots \\
 \bottomrule
 \end{tabular}
 \end{center}
 \begin{columns}[T]
-\column{0.50\textwidth}
-\begin{enumerate}\small
-  \item \textbf{Val và điểm nộp có gần nhau?} Lệch nhiều $\Rightarrow$ xem lại cách chia validation, thứ tự \code{ImageId}
-  \item \textbf{Thời gian đo những gì?} Ghi riêng: trích đặc trưng, huấn luyện, dự đoán test
-  \item \textbf{Ảnh $28\times28$ xám đưa vào mạng pretrained thế nào?} Phóng to, nhân 3 kênh, chuẩn hóa ImageNet
-\end{enumerate}
-\column{0.46\textwidth}
-\begin{enumerate}\small\setcounter{enumi}{3}
-  \item \textbf{Phương án nào hơn, hơn bao nhiêu?} So với mức dao động khi đổi seed
-  \item \textbf{Trong thời gian thi, chọn phương án nào?} Trả lời bằng bảng: điểm đổi được bao nhiêu phút chạy
-\end{enumerate}
-\begin{block}{Dùng lại ở bài thi}
-Bảng ``điểm -- thời gian'' giúp quyết định nhanh khi còn ít giờ.
-\end{block}
+\column{0.48\textwidth}
+\textbf{Bảng của em có so được không?}
+\begin{itemize}
+  \item Hai phương án chấm trên cùng một tập validation
+  \item Thời gian trích đặc trưng đã được cộng vào
+  \item Accuracy trên validation gần với điểm nộp. Nếu lệch nhiều, xem lại thứ tự \code{ImageId} và phép biến đổi của tập test
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Chênh lệch có đáng tin không?}
+
+Accuracy $p$ đo trên $n$ ảnh có sai số ngẫu nhiên khoảng
+\[
+\sqrt{\frac{p(1-p)}{n}}
+\]
+Với $p = 0{,}992$ và $n = 8\,400$: sai số khoảng $0{,}001$. Hai kết quả 0,992 và 0,993 chưa đủ để nói phương án nào tốt hơn.
 \end{columns}
+\end{frame}
+
+\begin{frame}{Chọn phương án theo điểm và thời gian}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lccc}
+\toprule
+Phương án & Accuracy & Tổng số phút & Điểm tăng thêm mỗi phút \\
+\midrule
+Trích đặc trưng + LR & 0,970 & 4 & \\
+Fine-tune 1 epoch & 0,985 & 8 & 0,0038 \\
+Fine-tune 5 epoch & 0,992 & 40 & 0,0002 \\
+Fine-tune 5 epoch, 3 seed & 0,993 & 120 & 0,00001 \\
+\bottomrule
+\end{tabular}
+
+{\scriptsize Số liệu minh họa, không phải kết quả thật trên MNIST.}
+\end{center}
+\begin{itemize}
+  \item Cột cuối là phần accuracy tăng thêm so với dòng trên, chia cho số phút chạy thêm
+  \item Những phút đầu đổi được nhiều điểm nhất, nên luôn nộp phương án rẻ trước
+  \item Khi phần tăng thêm nhỏ ngang sai số ngẫu nhiên thì dừng, chuyển sang subtask khác
+\end{itemize}
+\vspace{4pt}
+Bài văn bản hôm nay cũng có bậc thang như vậy: TF-IDF mất vài giây, vector câu mất vài phút, fine-tune Transformer mất hàng chục phút.
 \end{frame}

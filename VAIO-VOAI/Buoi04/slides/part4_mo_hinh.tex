@@ -1,0 +1,208 @@
+% ======================= PHẦN 4: MÔ HÌNH, CV, TRỘN =======================
+\section{Mô hình cho văn bản}
+
+\begin{frame}{Naive Bayes: đếm từ theo từng lớp}
+\begin{columns}[T]
+\column{0.49\textwidth}
+Xác suất của lớp $c$ khi thấy văn bản $d$:
+\[
+P(c \mid d) \;\propto\; P(c)\prod_{t \in d} P(t \mid c)
+\]
+\[
+P(t \mid c) = \frac{\text{số lần } t \text{ có trong lớp } c + \alpha}{\text{tổng số từ của lớp } c + \alpha V}
+\]
+$V$ là số từ trong từ điển, $\alpha = 1$ là mặc định.
+\begin{itemize}
+  \item ``Naive'': coi các từ độc lập với nhau khi đã biết lớp
+  \item $\alpha$ tránh xác suất 0 cho từ chưa gặp, vì một số 0 làm cả tích bằng 0
+  \item \code{MultinomialNB} chỉ đếm nên học rất nhanh, dùng làm mốc đầu tiên
+  \item Lớp lệch nhiều thì thử \code{ComplementNB}
+\end{itemize}
+\column{0.47\textwidth}
+\textbf{Ví dụ:} khen gồm ``pin tốt'', ``máy tốt đẹp''; chê gồm ``pin yếu'', ``pin tệ''. Từ điển có $V = 6$ từ.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lcc}
+\toprule
+ & khen & chê \\
+\midrule
+$P(c)$ & 0,5 & 0,5 \\
+Tổng số từ & 5 & 4 \\
+$P(\text{pin} \mid c)$ & $\frac{1+1}{5+6} = 0{,}182$ & $\frac{2+1}{4+6} = 0{,}3$ \\
+$P(\text{đẹp} \mid c)$ & $\frac{1+1}{5+6} = 0{,}182$ & $\frac{0+1}{4+6} = 0{,}1$ \\
+\midrule
+Tích & 0,0165 & 0,0150 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Văn bản ``pin đẹp'': $P(\text{khen}) = 0{,}0165/(0{,}0165 + 0{,}0150) = 0{,}52$.
+
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Ba mô hình nên thử đầu tiên}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import LinearSVC
+
+cv = StratifiedKFold(5, shuffle=True,
+                     random_state=SEED)
+mo_hinh = {
+    "nb":  MultinomialNB(alpha=0.1),
+    "lr":  LogisticRegression(C=4, max_iter=2000),
+    "svc": LinearSVC(C=0.5),
+}
+for ten, m in mo_hinh.items():
+    pipe = make_pipeline(ca_hai, m)
+    s = cross_val_score(pipe, train["text"], y,
+                        cv=cv, scoring="f1_macro")
+    print(ten, s.mean().round(4), s.round(3))
+\end{minted}
+\code{TfidfVectorizer} nằm trong Pipeline nên mỗi fold chỉ xây từ điển từ phần học.
+\column{0.42\textwidth}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{3.7cm}}
+\toprule
+Mô hình & Đặc điểm \\
+\midrule
+NB & nhanh nhất. Chỉnh \code{alpha}: 0,01 đến 1 \\
+LR & có xác suất. Thử \code{C} 0,5 đến 10 \\
+LinearSVC & không có \code{predict\_proba}. Thử \code{C} 0,1 đến 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Lưu ý}
+\begin{itemize}
+  \item TF-IDF có hàng chục nghìn cột thưa. Trên dạng này mô hình tuyến tính học nhanh và thường tốt hơn cây
+  \item Lớp lệch: LR và LinearSVC có \code{class\_weight="balanced"}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{F1 cho phân loại nhiều lớp}
+\begin{columns}[T]
+\column{0.48\textwidth}
+Tính $F1_c$ riêng cho từng lớp $c$, rồi gộp:
+\begin{itemize}
+  \item \code{macro}: trung bình cộng, lớp nào cũng như nhau
+  \item \code{weighted}: trung bình có trọng số theo số mẫu của lớp
+  \item \code{micro}: gộp mọi dự đoán. Với bài mỗi mẫu một nhãn thì bằng accuracy
+\end{itemize}
+\textbf{Làm gì với từng loại?}
+\begin{itemize}
+  \item Đề chấm macro mà có lớp hiếm: thử \code{class\_weight="balanced"}
+  \item Đề chỉ ghi ``F1'': hỏi ban tổ chức, hoặc nộp một bản rồi so với ba cách tính trên validation
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Ví dụ:} 100 mẫu, 90 mẫu lớp A và 10 mẫu lớp B. Mô hình đoán tất cả là A.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lc}
+\toprule
+Metric & Giá trị \\
+\midrule
+$F1_A$ & 0,947 \\
+$F1_B$ & 0 \\
+accuracy (micro) & 0,900 \\
+F1 weighted & 0,853 \\
+F1 macro & 0,474 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{minted}{python}
+from sklearn.metrics import classification_report
+# oof_lr: xác suất OOF, N x K
+print(classification_report(y, oof_lr.argmax(1)))
+\end{minted}
+Bảng này cho biết lớp nào kéo điểm xuống.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Trộn các mô hình văn bản}
+\small
+\begin{columns}[T]
+\column{0.57\textwidth}
+\begin{minted}{python}
+from itertools import product
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.metrics import f1_score
+
+mo_hinh["svc"] = CalibratedClassifierCV(
+    LinearSVC(C=0.5), cv=3)   # thêm predict_proba
+oof, pt = {}, {}
+for ten, m in mo_hinh.items():
+    pipe = make_pipeline(ca_hai, m)
+    oof[ten] = cross_val_predict(pipe, train["text"],
+                  y, cv=cv, method="predict_proba")
+    pt[ten] = (pipe.fit(train["text"], y)
+                   .predict_proba(test["text"]))
+
+def tron(P, w):
+    return sum(wi * P[t] for wi, t in zip(w, P))
+luoi = [w for w in product(np.linspace(0, 1, 11),
+            repeat=3) if abs(sum(w) - 1) < 1e-9]
+w = max(luoi, key=lambda w: f1_score(
+        y, tron(oof, w).argmax(1), average="macro"))
+\end{minted}
+\column{0.39\textwidth}
+\begin{itemize}
+  \item \code{y} là số từ \code{LabelEncoder}, cột $k$ ứng với lớp $k$
+  \item \code{CalibratedClassifierCV} đổi điểm của LinearSVC thành xác suất
+  \item Thử 66 bộ trọng số có tổng bằng 1, vì F1 thay đổi theo bậc
+  \item Mô hình theo từ và mô hình theo ký tự cũng đáng trộn với nhau
+\end{itemize}
+\begin{alertblock}{Cùng một \code{cv}}
+Mọi mô hình dùng chung cách chia fold thì mới ghép được cột OOF.
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Ghi file nộp và lưu dự đoán}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{minted}{python}
+from sklearn.preprocessing import LabelEncoder
+le = LabelEncoder()
+y = le.fit_transform(train["label"])   # làm từ đầu
+
+# ... cross-validation, chọn w như trang trước
+
+idx = tron(pt, w).argmax(1)
+sub = pd.DataFrame({
+    "subtaskID": 1,
+    "datapointID": test["id"].values,
+    "answer": le.inverse_transform(idx),
+})
+assert len(sub) == len(test)
+assert sub["answer"].notna().all()
+sub.to_csv("submission.csv", index=False)
+
+np.savez("van_ban.npz", y=y,
+         **{f"oof_{t}": p for t, p in oof.items()},
+         **{f"test_{t}": p for t, p in pt.items()})
+\end{minted}
+\column{0.41\textwidth}
+\textbf{Trình tự cho bài thi}
+\begin{enumerate}
+  \item NFC, TF-IDF theo từ, LR, CV, nộp
+  \item Thêm TF-IDF theo ký tự
+  \item Làm sạch thêm, chỉnh \code{C}
+  \item Trộn ba mô hình
+  \item Sau đó mới nghĩ tới Transformer
+\end{enumerate}
+\textbf{Kiểm tra}
+\begin{itemize}
+  \item Tên cột theo đúng \code{sample\_output}
+  \item Tỷ lệ các lớp trong \code{answer} gần giống train
+  \item Lưu OOF và test cho Buổi 6
+\end{itemize}
+\end{columns}
+\end{frame}

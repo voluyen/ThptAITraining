@@ -1,0 +1,152 @@
+% ======================= PHẦN 3: BIỂU DIỄN VĂN BẢN BẰNG TF-IDF =======================
+\section{Biểu diễn văn bản: TF-IDF}
+
+\begin{frame}{Biến văn bản thành bảng số}
+\begin{center}
+\includegraphics[width=0.88\textwidth]{tfidf}
+\end{center}
+\begin{itemize}
+  \item Túi từ (bag of words): mỗi cột là một từ, mỗi ô là số lần từ đó xuất hiện. Thứ tự từ bị bỏ qua
+  \item TF-IDF: túi từ có trọng số. Từ có mặt ở rất nhiều văn bản (``là'', ``và'') được giảm trọng số
+  \item Sau bước này là bài toán bảng quen thuộc, chỉ khác là bảng rất rộng và hầu hết ô bằng 0
+\end{itemize}
+\end{frame}
+
+\begin{frame}{TF-IDF tính thế nào?}
+\begin{columns}[T]
+\column{0.50\textwidth}
+Với từ $t$ trong văn bản $d$, trên $n$ văn bản:
+\begin{itemize}
+  \item $\text{tf}(t,d)$: số lần $t$ xuất hiện trong $d$
+  \item $\text{df}(t)$: số văn bản chứa $t$
+  \item $\text{idf}(t) = \ln\dfrac{1+n}{1+\text{df}(t)} + 1$
+  \item $w(t,d) = \text{tf}(t,d)\cdot\text{idf}(t)$, rồi chia mỗi dòng cho độ dài của nó (chuẩn hóa L2)
+\end{itemize}
+Đây là công thức mặc định của \code{TfidfVectorizer}.
+
+\vspace{4pt}
+Chuẩn hóa L2 giúp văn bản dài và văn bản ngắn có cùng thang.
+\column{0.46\textwidth}
+\textbf{Ví dụ:} 3 văn bản
+\begin{center}
+\small
+\begin{tabular}{l}
+d1: ``pin yếu quá'' \\
+d2: ``pin tốt'' \\
+d3: ``giao hàng nhanh'' \\
+\end{tabular}
+
+\vspace{4pt}
+\begin{tabular}{lccc}
+\toprule
+Từ & df & idf & $w$ trong d1 \\
+\midrule
+pin & 2 & 1,29 & 0,47 \\
+yếu & 1 & 1,69 & 0,62 \\
+quá & 1 & 1,69 & 0,62 \\
+\bottomrule
+\end{tabular}
+\end{center}
+``pin'' có ở hai văn bản nên nhẹ hơn ``yếu''. Từ càng hiếm càng giúp phân biệt văn bản này với văn bản khác.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tách theo từ và theo ký tự}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+from sklearn.feature_extraction.text import (
+    TfidfVectorizer)
+from sklearn.pipeline import make_union
+
+tu = TfidfVectorizer(preprocessor=lam_sach,
+        ngram_range=(1, 2), min_df=2,
+        sublinear_tf=True)
+ky_tu = TfidfVectorizer(preprocessor=lam_sach,
+        analyzer="char_wb", ngram_range=(2, 5),
+        min_df=3, sublinear_tf=True)
+ca_hai = make_union(tu, ky_tu)  # ghép cột
+
+# xem một câu bị tách thế nào
+tu.build_analyzer()("Pin không tốt")
+# ['pin', 'không', 'tốt', 'pin không', 'không tốt']
+\end{minted}
+\begin{itemize}
+  \item Cặp từ (2-gram) giữ lại ``không tốt'', và giữ được các từ ghép như ``điện thoại''
+\end{itemize}
+\column{0.42\textwidth}
+\textbf{Theo ký tự:} cắt mỗi từ thành các chuỗi 2 đến 5 ký tự
+\begin{itemize}
+  \item Chịu được lỗi gõ. Với chuỗi 2 và 3 ký tự, ``không'' và ``khôngg'' có chung 10 trên 11 chuỗi của ``không''
+  \item ``không'' và ``khong'' chỉ chung 6 trên 11. Viết thiếu dấu vẫn mất nhiều thông tin
+  \item Không cần công cụ tách từ tiếng Việt
+\end{itemize}
+\textbf{Lưu ý}
+\begin{itemize}
+  \item Rất nhiều cột. Chạy chậm thì tăng \code{min\_df}
+  \item Đo riêng từng loại bằng CV trước khi ghép
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Các tham số của \code{TfidfVectorizer}}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{6.9cm}}
+\toprule
+Tham số & Mặc định & Ý nghĩa, khi nào đổi \\
+\midrule
+\code{ngram\_range} & \code{(1, 1)} & độ dài cụm từ hoặc chuỗi ký tự. Thử \code{(1, 2)} cho từ, \code{(2, 5)} cho ký tự \\
+\code{min\_df} & \code{1} & bỏ từ có ở ít hơn \code{min\_df} văn bản: lỗi gõ, mã số \\
+\code{max\_df} & \code{1.0} & bỏ từ có ở quá nhiều văn bản, ví dụ \code{0.9} \\
+\code{max\_features} & \code{None} & giới hạn số cột, giữ các từ gặp nhiều nhất \\
+\code{sublinear\_tf} & \code{False} & \code{True} dùng $1+\ln(\text{tf})$, từ lặp 10 lần không nặng gấp 10 \\
+\code{token\_pattern} & từ 2 ký tự trở lên & từ một ký tự và dấu câu bị bỏ, kể cả ``k'', ``ạ'', ``:)'' \\
+\code{strip\_accents} & \code{None} & \code{"unicode"} xóa dấu tiếng Việt, chỉ bật khi có chủ ý \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2pt}
+\begin{itemize}
+  \item Muốn giữ từ một ký tự: \code{token\_pattern=r"(?u)\textbackslash b\textbackslash w+\textbackslash b"}
+  \item Sau khi fit: \code{vec.get\_feature\_names\_out()} cho tên các cột, \code{X.shape} cho số cột
+  \item Thứ tự nên thử: \code{ngram\_range}, \code{min\_df}, \code{sublinear\_tf}, rồi tới tham số \code{C} của mô hình
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Văn bản và cột số trong cùng một mô hình}
+\small
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{minted}{python}
+# đặc trưng thống kê, tính trên chữ gốc
+def them_cot(df):
+    s = df["text"]
+    df["so_tu"]     = s.str.split().str.len()
+    df["so_ky_tu"]  = s.str.len()
+    df["ty_le_hoa"] = (s.map(lambda t:
+                         sum(c.isupper() for c in t))
+                       / df["so_ky_tu"].clip(lower=1))
+    df["cham_than"] = s.str.count("!")
+    return df
+
+pre = ColumnTransformer([
+    ("chu", ca_hai, "text"),       # chuỗi
+    ("so", StandardScaler(), cot_so),   # danh sách
+])
+model = make_pipeline(pre,
+            LogisticRegression(max_iter=2000))
+\end{minted}
+\column{0.40\textwidth}
+\begin{alertblock}{\code{"text"} hay \code{["text"]}?}
+\code{TfidfVectorizer} cần một dãy chuỗi nên ghi tên cột là \code{"text"}. Ghi \code{["text"]} thì nó nhận bảng một cột, coi tên cột là văn bản duy nhất và trả về 1 dòng.
+\end{alertblock}
+\begin{itemize}
+  \item Cột số phải chuẩn hóa để cùng thang với các cột TF-IDF (từ 0 đến 1)
+  \item \code{[A-Z]} không đếm được chữ hoa có dấu như ``Đ'', ``Ố''. Dùng \code{isupper()}
+  \item Cách khác: lấy xác suất OOF của mô hình văn bản làm cột mới cho boosting
+\end{itemize}
+\end{columns}
+\end{frame}

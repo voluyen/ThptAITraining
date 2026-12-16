@@ -2,87 +2,80 @@
 
 Lịch trình, thời lượng và mốc thời gian dưới đây **không** đưa vào slide hay tài liệu của học viên.
 
-Slide: `slides/main.pdf` (59 trang). Biên dịch: `slides/build.sh`. Sơ đồ: `slides/diagrams/ve_so_do.py` sinh HTML, `xuat_pdf.py` xuất PDF (cần Chrome và mạng để tải font). Lưới, cây trò chơi, mạng Bayes, hành lang HMM vẽ thẳng bằng TikZ trong slide.
+Slide: `slides/main.pdf` (51 trang theo số ở chân trang, không tính trang mục lục đầu mỗi phần). Biên dịch: `slides/build.sh`. Sơ đồ: `slides/diagrams/ve_so_do.py` sinh HTML, `xuat_pdf.py` xuất PDF (cần Chrome và mạng để tải font).
 
-## Lịch buổi học (3 giờ online)
+Bản 4 buổi của deck này dạy tìm kiếm, tác tử và suy luận xác suất. Các phần đó nằm ở `slides/de_danh/`: các file `*_cho_buoi5.tex` dùng cho Buổi 5, `chien_thuat_cho_buoi6.tex` dùng cho Buổi 6. Ghi chú đi kèm: `gv/Ghi_chu_de_danh_cho_buoi5_buoi6.md`.
+
+## Lịch buổi học (3 giờ online, theo khung 6 buổi)
+
+Giáo viên giới thiệu bằng slide, không chạy notebook trên lớp.
 
 | Thời lượng | Hoạt động | Slide |
 | --- | --- | --- |
-| 5 phút | Mục tiêu, bốn họ thuật toán, khác biệt bài thuật toán / bài dự đoán | 3–5 |
-| 10 phút | Chữa MNIST: so điểm và thời gian hai phương án | 6 |
-| 30 phút | Live-code tìm đường: BFS, truy vết, UCS, A*, lập lại kế hoạch, trạng thái trừu tượng | 8–16 |
-| 20 phút | Học viên làm bài 1 (Grid-Based Pathfinding) trên Nitro | 41 |
-| 25 phút | Live-code tác tử và RL: bandit, MDP, Bellman, value iteration, Q-learning, ước lượng mô hình từ log | 18–25 |
-| 20 phút | Học viên làm bài 3 (Markov Maze) | 43 |
-| 15 phút | Đối kháng: minimax, ghi nhớ, alpha-beta, negamax (trình bày, live-code Nim) | 27–30 |
-| 20 phút | Live-code suy luận xác suất: Bayes, liệt kê, Monte Carlo, HMM forward | 32–37 |
-| 20 phút | Đọc đề, giới thiệu 5 bài, tự kiểm tra; chiến thuật 5 giờ; tự học, giao bài | 39–40, 46, 48–58 |
+| 5 phút | Mục tiêu, các kỹ thuật mới, từ vựng | 3–5 |
+| 10 phút | Chữa MNIST: so điểm và thời gian của fine-tune và trích đặc trưng | 6–7 |
+| 45 phút | Baseline văn bản: NFC, link, emoji, teencode; TF-IDF theo từ và ký tự; Naive Bayes, LogisticRegression, LinearSVC; F1 nhiều lớp; trộn; file nộp | 8–21 |
+| 30 phút | Transformer và vector câu: khi nào đáng dùng, chọn mô hình, chạy không có mạng, tokenizer, văn bản dài, fine-tune, ước lượng thời gian, phương án CPU | 22–30 |
+| 15 phút | Âm thanh: tần số lấy mẫu, cùng độ dài và âm lượng, ảnh phổ mel, CNN của Buổi 3 | 31–34 |
+| 55 phút | Học viên làm Gigel & LLMs, ai xong làm COVID-19; Hieroglyph Hunter và Digit Tags cho học viên khá; tắt AI và internet trừ cổng nộp | 35–42 |
+| 20 phút | Chữa lỗi, đo tác dụng của NFC, kiến thức tự học, giao bài | 43–50 |
 
-So với khung 4 buổi: ba bài "học viên làm có test case" (A*, value iteration, Bayes/HMM) được thay bằng bài Nitro có cổng chấm thật. Không tìm được bài Bayes/HMM nào trên Nitro (đã đọc hết 87 đề), nên phần suy luận xác suất chỉ có live-code; nếu muốn có bài chấm, dùng bài tự tạo theo khung cũ (so P(truy vấn | bằng chứng) sai số ≤ 0,001, Monte Carlo ≤ 0,02). Phần đối kháng không có trong lịch khung gốc nhưng cần cho bài 4 và bài tự học tic-tac-toe; nếu thiếu giờ, chỉ trình bày slide 27–29.
+Nếu thiếu giờ: bỏ qua slide 16 (văn bản và cột số, hai bài chính không bắt buộc cần tới) và slide 24 (bảng mô hình, học viên đọc ở nhà). Slide 40 (tìm câu gần nghĩa) chỉ cần cho Hieroglyph Hunter. Slide 47–48 (cửa sổ trượt, CTC, tăng cường dữ liệu) chủ yếu cho Digit Tags.
 
-## Năm bài luyện tập trên Nitro AI Judge
+Lúc học viên làm bài phải tắt internet, nên ai muốn thử vector câu hay Transformer cần tải mô hình về **trước buổi học**. Nhắc học viên chạy đoạn "lúc còn mạng" ở slide 25 trong phần tự học của Buổi 3. Bài Gigel & LLMs và COVID-19 không cần mô hình pretrained để có baseline.
 
-Đã quét cả 41 cuộc thi trên `judge.nitro-ai.org/competitions` (3 trang, ngày 15/12/2026) và đọc toàn bộ 87 đề. Mọi bài chọn đều ở chế độ "Solve Tasks" (ai có tài khoản cũng nộp được); nút tải dữ liệu cần đăng nhập.
+## Bài luyện tập trên Nitro AI Judge
+
+Chọn từ các cuộc thi đã kết thúc, ở chế độ "Solve Tasks" (ai có tài khoản cũng nộp được). Học viên cần đăng nhập để tải dữ liệu.
 
 | # | Bài | Cuộc thi | Link | Lý do xếp ở bậc này |
 | --- | --- | --- | --- | --- |
-| 1 | Grid-Based Pathfinding | Bucharest Cram School Christmas Training Special | https://judge.nitro-ai.org/competitions/cram-school/christmas-special-2025/2/view | lưới ≤ 20×20 cho sẵn; BFS (30 điểm) rồi Dijkstra + truy vết (70 điểm) |
-| 2 | ANPC: Agenția Națională de Protecție a Cercetătorilor | ROAI 2025 – Local Stage (vòng địa phương Romania) | https://judge.nitro-ai.org/competitions/roai-2025/oaia/3/view | tìm kiếm trên trạng thái trừu tượng (qua sông có đảo); phải tự mô hình trạng thái và luật an toàn; n tới 8 thì số trạng thái lớn |
-| 3 | Markov Maze | Algolymp PreONIA XI-XII 2026 | https://judge.nitro-ai.org/competitions/algolymp/preonia-xi-xii-2026/1/view | MDP 6×6 có trượt 0,8/0,1/0,1; value iteration ra V (MSE) và chính sách (accuracy) |
-| 4 | Vector War | PreIAIO (Nitro Association) | https://judge.nitro-ai.org/competitions/nitro/pre-iaio-2026/2/view | trò chơi hai người, minimax có ghi nhớ; ba mức kết quả (thắng ngay / thắng điểm / hòa) |
-| 5 | The Stochastic Rift | CEOAI 2026 – Practice Round 1 | https://judge.nitro-ai.org/competitions/ceoai/ceoai-2026-practice-1/1/view | MDP không biết P, R; chỉ có ~6 000 dòng log thưa, nhiễu; γ = 0,99; điểm theo mũ 4 của MSE |
+| 1 | Gigel & LLMs | Cram School Beginner 2 | https://judge.nitro-ai.org/competitions/cram-school/cram-school-educational-2/2/view | một subtask phân loại văn bản khoảng 2 500 mẫu; đạt tối đa ở F1 0,8 |
+| 2 | COVID-19 | Cram School Intermediate 2 | https://judge.nitro-ai.org/competitions/cram-school/intermediate-2/2/view | tweet nhiễu, nhiều lớp cảm xúc; subtask 1 chỉ đếm theo ngày |
+| 3 | The Hieroglyph Hunter | PreIAIO (Nitro) | https://judge.nitro-ai.org/competitions/nitro/pre-iaio-2026/4/view | emoji → câu tiếng Anh; chỉ có vài cặp ví dụ, phải dùng vector câu pretrained |
+| 4 | Digit Tags | RISE Open Qualifier 2 | https://judge.nitro-ai.org/competitions/nitro/rise-2026-open-qualifier-2/2/view | âm thanh 15 giây, 48 kHz, nhiễu trắng xen giữa; nhãn là cả chuỗi chữ số; chỉ 300 file có nhãn |
 
-**Số liệu bảng xếp hạng chính thức** (trang `/leaderboard/complete`, chỉ tính người nộp trong giờ thi; "thử" = điểm > 0):
+Số liệu bảng xếp hạng chính thức (ghi ngày 15/12/2026): Hieroglyph Hunter 15 người thử, trung vị 100, 8 người đạt 100; Digit Tags 22 người thử, trung vị 7, 3 người đạt 100. Digit Tags khó hơn hẳn ba bài còn lại, nên giao làm bài tự học dài.
 
-| Bài | Số người thử | Trung vị điểm | Số người đạt 100 |
-| --- | --- | --- | --- |
-| Grid-Based Pathfinding | 14 | 100 | 11 (79%) |
-| ANPC | 229 | 100 | 206 (90%) |
-| Markov Maze | 26 | 100 | 21 (81%) |
-| Vector War | 23 | 86 | 9 (39%) |
-| The Stochastic Rift | 4 | 61 | 0 |
+Trang bài luyện tập chỉ nêu đề, lý thuyết và kỹ thuật liên quan, **không** hướng dẫn giải. Khi học viên hỏi, gợi ý bằng câu hỏi:
 
-Theo số liệu, ANPC dễ nhất, nhưng đó là vòng địa phương Romania có hơn 500 thí sinh, nhiều người biết sẵn bài qua sông kinh điển, nên số liệu không so trực tiếp với vòng Christmas Training (vòng dành cho học sinh khá). Thứ tự trên slide theo mức khái niệm: lưới cho sẵn → tự định nghĩa trạng thái → thêm xác suất → thêm đối thủ → không biết mô hình. Bài 1–3 là phần cốt lõi; bài 4–5 dành cho học viên khá.
-
-Ứng viên đã xem nhưng không chọn: Pixel Quest (AICC Round 8; RL từ ảnh 64×64 trong môi trường gymnasium riêng, cần CNN + RL, trung vị 40, không ai đạt 100 – quá nặng cho một buổi, hợp làm bài thêm cho học viên rất khá); Meaning of Life, The Hidden Noise (đại số tuyến tính, không thuộc chủ đề); Project KRAKEN (học hình học từ bóng 5 chiều); Artsa Min (phân cụm + truy hồi văn bản); các bài dự đoán còn lại thuộc Buổi 1–3. Không có bài mạng Bayes / HMM / CSP / suy diễn logic nào.
-
-Slide chỉ nêu lý thuyết và kỹ thuật liên quan, **không** hướng dẫn giải. Khi học viên hỏi, gợi ý bằng câu hỏi, ví dụ:
-- Bài 1: "có ô chi phí 0 thì heuristic Manhattan còn chấp nhận được không?"
-- Bài 2: "một trạng thái cần ghi những gì? với n = 3 em đếm được bao nhiêu trạng thái hợp lệ?"
-- Bài 3: "ô 35 và ô vật cản ghi V bằng bao nhiêu – xem sample_output"
-- Bài 4: "trạng thái của ván cần những thông tin nào? có thông tin nào suy ra được từ thông tin khác không?"
-- Bài 5: "một cặp (s, a) chỉ xuất hiện 1 lần với phần thưởng 300 – em tin con số đó bao nhiêu?"
+- Gigel & LLMs: "lớp nào kéo F1 xuống? đọc thử 10 văn bản của lớp đó bị đoán sai".
+- COVID-19: "chữ hoa, @tên và đường link có giúp phân biệt cảm xúc không? em đo bằng cách nào?".
+- Hieroglyph Hunter: "in token của một chuỗi emoji ra, mô hình đang nhìn thấy gì?".
+- Digit Tags: "nhìn ảnh phổ, đoạn nhiễu trắng trông khác đoạn có tiếng nói thế nào?".
 
 Ghi chú đề:
-- Bài 1: tiêu đề cột trong đề là `SubpunctID, datapointID, answer` (không phải `subtaskID`) – học viên nên làm theo sample output. Đề không nói toạ độ S, T là (hàng, cột) hay (x, y); file mẫu trong Train Data giúp kiểm tra. Ô có chi phí 0 làm Manhattan không còn là heuristic chấp nhận được.
-- Bài 2: đề có bản tiếng Romania, Anh, Hungary trên cùng trang. Đề không định nghĩa rõ "một lần di chuyển" (một lần chèo qua một đoạn bờ–đảo hay cả quãng) và luật có áp dụng trên thuyền không; Subtask 1 (n = 3) là dịp kiểm tra cách hiểu. Không rõ có n nào vô nghiệm không (đề chỉ nói đáp án là số tự nhiên).
-- Bài 3: đề gọi chiều lệch là "clockwise / counterclockwise" so với hướng định đi; đề ghi mọi bước không vào đích bị −0,01; hiểu tự nhiên là kể cả bước đâm tường đứng yên. Phải có dòng cho mọi ô 0–35 ở Subtask 1.
-- Bài 4: không xem được kích thước N trong dữ liệu khi chưa đăng nhập; nhắc học viên ước lượng số trạng thái (2^N) trước khi chạy.
-- Bài 5: đề nói baseline (MSE 4 000) là mức của "tác tử ngây thơ tin hoàn toàn thống kê thô hoặc code mô phỏng có sẵn"; có starter kit (PDF + notebook baseline). Giới hạn 30 phút trên 1 lõi CPU.
+
+- Tweet COVID-19 là tiếng Anh, nên chuẩn hóa NFC gần như không làm điểm thay đổi. Ngôn ngữ của Gigel & LLMs chưa xem được vì cần đăng nhập, giáo viên kiểm tra trước buổi học. Muốn học viên thấy tác dụng, cho chạy `ty_le_biet` (slide 45) trên vài câu tiếng Việt, một nửa đổi sang NFD.
+- COVID-19: thang F1 trong đề viết theo 0–100.
+- Digit Tags: metric mô tả giống `difflib.SequenceMatcher.ratio()`, đề không ghi tên hàm. Slide chỉ gợi ý dùng để tự chấm.
 
 ## Số liệu và code trên slide (đã chạy thử)
 
-Toàn bộ code trên slide được gom và chạy trong một script kiểm tra (Python 3, numpy; seed cố định). Mọi khối code Python trên slide đều qua `ast.parse`.
+Môi trường kiểm tra ngày 16/12/2026: torch 2.16.0 và torchaudio 2.11.1 bản CPU, transformers 5.27.1, scikit-learn 1.10.0, Linux. Toàn bộ khối code Python trên slide đã chạy hết, trên văn bản tiếng Việt tự sinh và file WAV giả lập. Mô hình dùng để thử là `paraphrase-multilingual-MiniLM-L12-v2` thật. Riêng slide 25 chỉ chạy phần tải và lưu, chưa thử bằng cách ngắt mạng hẳn.
 
-- Slide 8–14 (lưới 5×6, S = (0,0), T = (4,5)): BFS ra 9 bước, chi phí 17, duyệt 25 ô; UCS chi phí 9, duyệt 24; A* (Manhattan) chi phí 9, duyệt 20.
-- Slide 15: đi theo đường A*, tới (2,1) thì (2,2) bị chặn; kế hoạch mới từ (2,1) tốn 8; tổng đã đi 11; nếu biết trước bản đồ, tối ưu là 9.
-- Slide 16: bình 4 lít + 3 lít, đong 2 lít: BFS ra 6 bước.
-- Slide 19: bandit 3 tay (0,2 / 0,5 / 0,7), 2 000 lượt, seed 0: ε = 0,1 kéo tay 3 1 787 lần; UCB (c = 2) 1 746 lần.
-- Slide 21–23: lưới 4×4 (vật cản ô 5, hố ô 7 = −1, đích ô 15 = +1, bước −0,04, γ = 0,9, trượt 0,8/0,1/0,1): value iteration hội tụ sau 29 vòng (tol 1e−8); bảng V và chính sách trên slide 23 lấy từ lần chạy này. Kiểm tra Bellman ô 14: 0,8 + 0,0813 + 0,0668 = 0,948.
-- Slide 24: Q-learning 20 000 tập, α = 0,1, ε = 0,2, seed 0: chính sách khớp 12/13 ô; max Q(0) = 0,331 so với V(0) = 0,306.
-- Slide 25: 3 000 dòng log ngẫu nhiên, seed 1: N(0, phải) = 49, P̂(ô 1 | 0, phải) = 0,837.
-- Slide 28: Nim 1–3 que: người đi đầu thua khi n ∈ {4, 8}.
-- Slide 29: cây [[3,12,8],[2,4,6],[14,5,2]]: giá trị 3, xem 7/9 lá (bỏ 4 và 6).
-- Slide 32: P(cửa | báo cửa) = 0,54 / 0,62 = 0,871.
-- Slide 34–35: P(Mưa | Ướt) liệt kê = 0,1604 / 0,4484 = 0,3577; Monte Carlo 100 000 mẫu, seed 0: giữ 44 607 mẫu, ước lượng 0,3592.
-- Slide 37: HMM hành lang 5 ô, cửa ở 0, 2, 4: sau "cửa" [0,290 0,065 0,290 0,065 0,290]; sau "tường" [0,013 0,443 0,025 0,443 0,077]; sau "cửa" [0,003 0,026 0,428 0,029 0,514].
-- Slide 53: số lời giải N-hậu: n = 4 → 2, n = 6 → 4, n = 8 → 92.
-- Slide 54: SA 8 hậu, seed 0–4: tìm được lời giải sau 921, 711, 1 793, 69, 308 bước.
-- Slide 55: suy diễn tiến từ {quạt quay, màn hình đen, tiếng bíp} ra lỗi màn hình rồi lỗi RAM.
-- Slide 6 và 30 (bảng MNIST, các mức ưu tiên): không có số liệu thật, chỉ là khung câu hỏi.
+Chưa kiểm tra: fine-tune trên GPU; PhoBERT (giới hạn 256 token và yêu cầu tách từ ghi theo tài liệu của mô hình); điểm thật trên các bài Nitro, vì tải dữ liệu cần đăng nhập.
+
+- Slide 6: √(0,992 × 0,008 / 8 400) = 0,00097. 8 400 là 20% của 42 000 ảnh MNIST.
+- Slide 7: số liệu minh họa, đã ghi rõ trên slide.
+- Slide 9: "tốt" NFC dài 3, NFD dài 5. `TfidfVectorizer` mặc định tách "sản phẩm tốt" dạng NFD thành "sa", "pha", "to", vì dấu rời không khớp `\w`, còn các mảnh một ký tự bị bỏ.
+- Slide 10: ba ví dụ trong bảng là kết quả thật của `lam_sach`.
+- Slide 13: kiểm bằng `TfidfVectorizer()` mặc định; idf 1,288 và 1,693; trọng số trong d1 là 0,474 / 0,623 / 0,623.
+- Slide 14: `char_wb`, chuỗi 2–3 ký tự: "không" có 11 chuỗi, chung 10 với "khôngg", chung 6 với "khong". Bản cũ ghi "tốt" và "tôt" chung nhiều chuỗi con là không đúng (chỉ 2 trên 7), đã bỏ.
+- Slide 17: kiểm bằng `MultinomialNB()`: P(khen | "pin đẹp") = 0,524.
+- Slide 19: accuracy 0,900; F1 weighted 0,853; F1 macro 0,474.
+- Slide 20: 66 bộ trọng số bước 0,1 có tổng bằng 1.
+- Slide 24: dung lượng là kích thước file trọng số trên Hugging Face: 471, 542, 540, 1 116 và 91 MB.
+- Slide 26: token in ra từ mô hình trên. Ký tự đầu từ thật là `▁` (U+2581), slide in bằng `_` vì font không có.
+- Slide 29: số giây mỗi batch là minh họa; 8 000 / 16 × 3 = 1 500 batch.
+- Slide 32: RMS (0,3; −0,4) = 0,354.
+- Slide 33–34: 1 giây ở 16 kHz cho ảnh phổ 64 × 63; 2 giây cho 64 × 126.
+- Slide 31: `torchaudio.load` bản 2.11 báo lỗi nếu không cài thêm `torchcodec`, nên slide dùng `scipy` và `soundfile`.
+- Slide 43: thông báo lấy từ lần chạy thật, riêng `device-side assert triggered` là dạng phổ biến trên GPU NVIDIA. Văn bản quá dài ở mô hình kiểu BERT báo `expanded size of the tensor`, ở mô hình kiểu RoBERTa thường báo `index out of range in self`.
+- Slide 47: file 15 giây, cửa sổ 0,5 giây, trượt 0,25 giây cho 59 đoạn. Độ phẳng phổ trên dữ liệu giả lập: nhiễu trắng khoảng 0,57, âm 440 Hz gần 0.
 
 ## Chỉ tiêu giáo viên theo dõi (không ghi trên tài liệu học viên)
 
-- Trên lớp: mọi học viên có bản nộp đạt điểm tối đa Subtask 1 của bài 1 (BFS) và đã chạy được value iteration cho bài 3.
-- Tự học: viết lại A* từ trí nhớ dưới 15 phút; hoàn thành bài 2 và bài 3; ai khá làm bài 4–5.
-- Thi thử 5 giờ ít nhất 3 ngày trước ngày thi (10/01/2027), có trang rút kinh nghiệm.
+- Trên lớp: mọi học viên có bản nộp hợp lệ cho Gigel & LLMs trong 30 phút đầu, bằng TF-IDF và mô hình tuyến tính trên CPU.
+- Tự học: viết lại baseline TF-IDF có NFC từ trí nhớ dưới 15 phút.
+- Trước Buổi 5: nhận đủ notebook văn bản kèm điểm CV của từng mô hình và bản trộn; mỗi học viên đã nạp được một mô hình vector câu khi ngắt mạng.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bốn họ thuật toán: tìm kiếm, ra quyết định, đối kháng, suy luận xác suất</title>
+  <title>Bốn nhóm kỹ thuật cho văn bản và âm thanh</title>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -20,72 +20,70 @@
 <body>
   <div class="frame">
     <p class="eyebrow">Diagram Design</p>
-    <h1>Bốn họ thuật toán: tìm kiếm, ra quyết định, đối kháng, suy luận xác suất</h1>
+    <h1>Bốn nhóm kỹ thuật cho văn bản và âm thanh</h1>
     <div class="diagram-container">
-<svg viewBox="0 0 660 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tong-quan-title tong-quan-desc">
-<title id="tong-quan-title">Bốn họ thuật toán: tìm kiếm, ra quyết định, đối kháng, suy luận xác suất</title>
-<desc id="tong-quan-desc">Bốn cột, mỗi cột một họ thuật toán và các kỹ thuật trong đó; hàng dưới là phần chung.</desc>
+<svg viewBox="0 0 660 218" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tong-quan-title tong-quan-desc">
+<title id="tong-quan-title">Bốn nhóm kỹ thuật cho văn bản và âm thanh</title>
+<desc id="tong-quan-desc">Bốn nhóm kỹ thuật nối tiếp; ô vuông cam là kỹ thuật mới của buổi này.</desc>
 <defs>
   <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
   <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
   <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
 </defs>
 <rect width="100%" height="100%" fill="#f5f5f5"/>
-<rect x="12" y="16" width="150" height="48" rx="6" fill="#f5f5f5"/>
-<rect x="12" y="16" width="150" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-<text x="87.0" y="37.0" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Tìm kiếm</text>
-<text x="87.0" y="54.0" fill="#4f5d75" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ĐƯỜNG ĐI TỐT NHẤT</text>
-<rect x="16" y="85" width="4" height="4" fill="#2d3142"/>
-<text x="26" y="91" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">BFS: ít bước nhất</text>
-<rect x="16" y="107" width="4" height="4" fill="#2d3142"/>
-<text x="26" y="113" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">UCS / Dijkstra: rẻ nhất</text>
-<rect x="16" y="129" width="4" height="4" fill="#2d3142"/>
-<text x="26" y="135" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">A*: thêm heuristic</text>
-<rect x="16" y="151" width="4" height="4" fill="#2d3142"/>
-<text x="26" y="157" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">lập lại kế hoạch</text>
-<rect x="16" y="173" width="4" height="4" fill="#2d3142"/>
-<text x="26" y="179" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">trạng thái trừu tượng</text>
-<rect x="174" y="16" width="150" height="48" rx="6" fill="#f5f5f5"/>
-<rect x="174" y="16" width="150" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-<text x="249.0" y="37.0" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ra quyết định</text>
-<text x="249.0" y="54.0" fill="#4f5d75" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">MDP, HỌC TĂNG CƯỜNG</text>
-<rect x="178" y="85" width="4" height="4" fill="#2d3142"/>
-<text x="188" y="91" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">bandit: ε-greedy, UCB</text>
-<rect x="178" y="107" width="4" height="4" fill="#2d3142"/>
-<text x="188" y="113" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">phương trình Bellman</text>
-<rect x="178" y="129" width="4" height="4" fill="#2d3142"/>
-<text x="188" y="135" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">value iteration → V, π</text>
-<rect x="178" y="151" width="4" height="4" fill="#2d3142"/>
-<text x="188" y="157" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Q-learning</text>
-<rect x="178" y="173" width="4" height="4" fill="#2d3142"/>
-<text x="188" y="179" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">ước lượng P, R từ log</text>
-<rect x="336" y="16" width="150" height="48" rx="6" fill="#f5f5f5"/>
-<rect x="336" y="16" width="150" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-<text x="411.0" y="37.0" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Đối kháng</text>
-<text x="411.0" y="54.0" fill="#4f5d75" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TRÒ CHƠI HAI NGƯỜI</text>
+<rect x="12" y="16" width="148" height="48" rx="6" fill="#f5f5f5"/>
+<rect x="12" y="16" width="148" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="86.0" y="37.0" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Tiền xử lý</text>
+<text x="86.0" y="54.0" fill="#4f5d75" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CHỮ, SÓNG ÂM</text>
+<line x1="160" y1="40" x2="172" y2="40" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="16" y="85" width="4" height="4" fill="#bf4520"/>
+<text x="26" y="91" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">chuẩn hóa NFC</text>
+<rect x="16" y="107" width="4" height="4" fill="#bf4520"/>
+<text x="26" y="113" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">link, emoji, teencode</text>
+<rect x="16" y="129" width="4" height="4" fill="#bf4520"/>
+<text x="26" y="135" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">cùng sr, cùng độ dài</text>
+<rect x="16" y="151" width="4" height="4" fill="#bf4520"/>
+<text x="26" y="157" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">cùng âm lượng</text>
+<rect x="174" y="16" width="148" height="48" rx="6" fill="#f5f5f5"/>
+<rect x="174" y="16" width="148" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="248.0" y="37.0" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Tạo đặc trưng</text>
+<text x="248.0" y="54.0" fill="#4f5d75" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">THÀNH SỐ</text>
+<line x1="322" y1="40" x2="334" y2="40" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="178" y="85" width="4" height="4" fill="#bf4520"/>
+<text x="188" y="91" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">TF-IDF từ, ký tự</text>
+<rect x="178" y="107" width="4" height="4" fill="#bf4520"/>
+<text x="188" y="113" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">vector câu</text>
+<rect x="178" y="129" width="4" height="4" fill="#bf4520"/>
+<text x="188" y="135" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">ảnh phổ mel</text>
+<rect x="336" y="16" width="148" height="48" rx="6" fill="#f5f5f5"/>
+<rect x="336" y="16" width="148" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="410.0" y="37.0" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Huấn luyện</text>
+<text x="410.0" y="54.0" fill="#4f5d75" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">MÔ HÌNH, VALIDATION</text>
+<line x1="484" y1="40" x2="496" y2="40" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
 <rect x="340" y="85" width="4" height="4" fill="#2d3142"/>
-<text x="350" y="91" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">cây trò chơi</text>
-<rect x="340" y="107" width="4" height="4" fill="#2d3142"/>
-<text x="350" y="113" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">minimax</text>
+<text x="350" y="91" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">StratifiedKFold, OOF</text>
+<rect x="340" y="107" width="4" height="4" fill="#bf4520"/>
+<text x="350" y="113" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">NB, LinearSVC</text>
 <rect x="340" y="129" width="4" height="4" fill="#2d3142"/>
-<text x="350" y="135" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">cắt tỉa alpha-beta</text>
-<rect x="340" y="151" width="4" height="4" fill="#2d3142"/>
-<text x="350" y="157" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">ghi nhớ trạng thái</text>
-<rect x="498" y="16" width="150" height="48" rx="6" fill="#f5f5f5"/>
-<rect x="498" y="16" width="150" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-<text x="573.0" y="37.0" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Suy luận xác suất</text>
-<text x="573.0" y="54.0" fill="#4f5d75" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">BAYES, HMM</text>
+<text x="350" y="135" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">LogisticRegression</text>
+<rect x="340" y="151" width="4" height="4" fill="#bf4520"/>
+<text x="350" y="157" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">fine-tune Transformer</text>
+<rect x="340" y="173" width="4" height="4" fill="#2d3142"/>
+<text x="350" y="179" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">CNN trên ảnh phổ</text>
+<rect x="498" y="16" width="148" height="48" rx="6" fill="#f5f5f5"/>
+<rect x="498" y="16" width="148" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="572.0" y="37.0" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Hậu xử lý</text>
+<text x="572.0" y="54.0" fill="#4f5d75" font-size="11.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">RA FILE NỘP</text>
 <rect x="502" y="85" width="4" height="4" fill="#2d3142"/>
-<text x="512" y="91" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">công thức Bayes</text>
+<text x="512" y="91" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">trộn xác suất</text>
 <rect x="502" y="107" width="4" height="4" fill="#2d3142"/>
-<text x="512" y="113" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">mạng Bayes: liệt kê</text>
+<text x="512" y="113" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">chỉ số → tên lớp</text>
 <rect x="502" y="129" width="4" height="4" fill="#2d3142"/>
-<text x="512" y="135" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">lấy mẫu Monte Carlo</text>
-<rect x="502" y="151" width="4" height="4" fill="#2d3142"/>
-<text x="512" y="157" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">HMM: thuật toán tiến</text>
-<rect x="12" y="206" width="636" height="34" rx="6" fill="#f5f5f5"/>
-<rect x="12" y="206" width="636" height="34" rx="6" fill="rgba(45,49,66,0.08)" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
-<text x="330.0" y="227.55" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Chung: định nghĩa trạng thái, hành động, kết quả · kiểm tra bằng ví dụ nhỏ tính tay</text>
+<text x="512" y="135" fill="#2d3142" font-size="12.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">kiểm tra file nộp</text>
+<rect x="12" y="203" width="6" height="6" fill="#bf4520"/>
+<text x="24" y="210" fill="#4f5d75" font-size="11.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">mới ở buổi này</text>
+<rect x="130" y="203" width="6" height="6" fill="#2d3142"/>
+<text x="142" y="210" fill="#4f5d75" font-size="11.5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">đã dùng ở các buổi trước</text>
 </svg>
     </div>
   </div>

@@ -1,0 +1,157 @@
+% ======================= PHẦN 9: KIẾN THỨC CHO BÀI TỰ HỌC, TỔNG KẾT =======================
+\section{Kiến thức cho bài tự học}
+
+\begin{frame}[fragile]{Trộn TF-IDF với vector câu hoặc Transformer}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\textbf{Vector câu + LR:} chạy đủ 5 fold, trộn bằng OOF
+\begin{minted}{python}
+d = np.load("vec.npz")
+lr = LogisticRegression(C=10, max_iter=3000)
+oof["vec"] = cross_val_predict(lr, d["V"], y,
+                 cv=cv, method="predict_proba")
+pt["vec"] = lr.fit(d["V"], y).predict_proba(
+                 d["V_test"])
+\end{minted}
+\textbf{Transformer:} thường chỉ đủ thời gian cho một fold
+\begin{minted}{python}
+hoc, val = next(iter(cv.split(train["text"], y)))
+# fine-tune trên hoc, dự đoán val -> p_tf (n_val x K)
+a, yv = oof["lr"][val], y[val]
+def f1(w):
+    p = w * p_tf + (1 - w) * a
+    return f1_score(yv, p.argmax(1), average="macro")
+w = max(np.linspace(0, 1, 21), key=f1)
+nop = w * p_tf_test + (1 - w) * pt["lr"]
+\end{minted}
+\column{0.42\textwidth}
+\begin{itemize}
+  \item So và trộn trên những dòng cả hai mô hình chưa học, nên lấy một fold của cùng \code{cv}
+  \item Cột lớp phải cùng thứ tự
+  \item Chọn \code{w} trên một fold thì kém chắc chắn. Nhiều \code{w} cho điểm gần nhau thì lấy giá trị ở giữa
+\end{itemize}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lcc}
+\toprule
+Mô hình & Điểm CV & Phút \\
+\midrule
+TF-IDF + LR & \dots & \dots \\
+Vector câu + LR & \dots & \dots \\
+Bản trộn & \dots & \dots \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Một file dài chứa nhiều sự kiện}
+\small
+\begin{columns}[T]
+\column{0.52\textwidth}
+\textbf{Cửa sổ trượt:} cắt file thành các đoạn ngắn chồng lên nhau, phân loại từng đoạn, ghép lại theo thời gian
+\begin{minted}{python}
+N, buoc = 8000, 4000     # 0,5 giây, trượt 0,25 giây
+doan = w[0].unfold(0, N, buoc)     # số đoạn x N
+# file 15 giây, 16 kHz -> 59 đoạn
+
+rms = doan.pow(2).mean(1).sqrt()
+P = torch.fft.rfft(doan * torch.hann_window(N))
+P = P.abs().pow(2) + 1e-10
+do_phang = P.log().mean(1).exp() / P.mean(1)
+\end{minted}
+\textbf{So hai chuỗi}
+\begin{minted}{python}
+from difflib import SequenceMatcher
+SequenceMatcher(None, "1234", "124").ratio()
+# 2 * 3 / (4 + 3) = 0.857
+\end{minted}
+\column{0.44\textwidth}
+\textbf{Đoạn nào có gì?}
+\begin{itemize}
+  \item RMS thấp: im lặng
+  \item Độ phẳng phổ là trung bình nhân chia trung bình cộng của phổ công suất. Nhiễu trắng trải đều mọi tần số nên giá trị cao, tiếng nói thì thấp
+\end{itemize}
+\textbf{Nhãn có vị trí hay không?}
+\begin{itemize}
+  \item Biết vị trí sự kiện: cắt đúng đoạn, học như phân loại thường
+  \item Chỉ biết chuỗi nhãn: đoán nhãn cho từng khung, học bằng \code{nn.CTCLoss}. Khi dự đoán, gộp các nhãn giống nhau liền kề rồi bỏ nhãn trống (dấu \code{-}): \code{-11-1-2} thành \code{112}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tăng cường dữ liệu cho âm thanh}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Trên dạng sóng}
+\begin{minted}{python}
+def them_nhieu(w, snr_db):
+    p_s = w.pow(2).mean()
+    p_n = p_s / 10 ** (snr_db / 10)
+    return w + torch.randn_like(w) * p_n.sqrt()
+
+w = them_nhieu(w, np.random.uniform(5, 30))
+k = np.random.randint(-1600, 1600)
+w = torch.roll(w, k, 1)
+\end{minted}
+\begin{itemize}
+  \item SNR là tỷ lệ công suất tín hiệu trên công suất nhiễu, tính bằng dB. 10 dB là tín hiệu mạnh gấp 10 lần nhiễu, 0 dB là mạnh ngang nhau
+  \item Dịch tối đa 1\,600 mẫu là 0,1 giây
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Trên ảnh phổ} (SpecAugment)
+\begin{minted}{python}
+aug = nn.Sequential(
+    AT.FrequencyMasking(freq_mask_param=8),
+    AT.TimeMasking(time_mask_param=20))
+S = aug(S)    # ô bị che thành 0
+\end{minted}
+\begin{itemize}
+  \item Áp sau khi đã chuẩn hóa \code{S}, khi đó 0 là giá trị trung bình
+  \item Che một dải tần số (tối đa 8 dải mel) và một đoạn thời gian (tối đa 20 khung), để mô hình không dựa vào một chỗ duy nhất
+  \item Chỉ dùng cho tập học, đặt trong \code{\_\_getitem\_\_} khi \code{hoc=True}
+  \item Giữ nguyên nhãn: không che hết cả sự kiện, không thêm nhiễu lớn tới mức người nghe cũng không nhận ra
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\section{Tổng kết}
+
+\begin{frame}{Bài tự học}
+\footnotesize
+\begin{columns}[T]
+\column{0.58\textwidth}
+\begin{enumerate}
+  \item Viết lại baseline TF-IDF có chuẩn hóa NFC từ trí nhớ, từ đọc dữ liệu đến file nộp, mục tiêu dưới 15 phút
+  \item Làm tiếp các bài Nitro chưa xong: Gigel \& LLMs, COVID-19, The Hieroglyph Hunter, Digit Tags
+  \item Trên Gigel \& LLMs hoặc COVID-19: trộn TF-IDF tuyến tính với vector câu hoặc Transformer, so điểm CV
+  \item Ngắt mạng, kiểm tra nạp được tokenizer và mô hình từ thư mục trên máy mang đi thi
+  \item Bổ sung template văn bản: \code{lam\_sach}, TF-IDF, ba mô hình, trộn, vector câu, fine-tune
+  \item Bổ sung template âm thanh: đọc WAV, cùng tần số, độ dài và âm lượng, ảnh phổ mel, \code{Dataset}
+\end{enumerate}
+\column{0.38\textwidth}
+\begin{block}{Nộp trước Buổi 5}
+\begin{itemize}
+  \item Notebook bài văn bản
+  \item Điểm CV của từng mô hình và của bản trộn
+\end{itemize}
+\end{block}
+\vspace{4pt}
+Buổi 5 chuyển sang bài cài đặt thuật toán: tìm đường, ra quyết định, trò chơi hai người, suy luận xác suất. Chỉ cần Python và numpy.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ba điều cần nhớ}
+\vfill
+\begin{enumerate}
+  \item Chuẩn hóa NFC và làm sạch bằng cùng một hàm cho train và test, đặt trong Pipeline
+  \vspace{8pt}
+  \item Nộp TF-IDF với mô hình tuyến tính trước. Chỉ lên vector câu, rồi fine-tune, khi điểm validation tốt lên rõ và còn đủ thời gian
+  \vspace{8pt}
+  \item Âm thanh: đưa về cùng tần số lấy mẫu, cùng độ dài, cùng âm lượng, đổi thành ảnh phổ mel, rồi làm như bài ảnh
+\end{enumerate}
+\vfill
+\end{frame}

@@ -1,0 +1,136 @@
+% ======================= PHẦN 6: ÂM THANH =======================
+\section{Âm thanh}
+
+\begin{frame}[fragile]{Âm thanh số và tần số lấy mẫu}
+\small
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+from scipy.io import wavfile
+import torchaudio.functional as AF
+
+def doc_wav(p, sr_moi=16000):
+    sr, x = wavfile.read(p)
+    if x.dtype == np.int16:
+        x = x / 32768    # -32768..32767 -> -1..1
+    if x.ndim == 2:               # stereo -> mono
+        x = x.mean(axis=1)
+    w = torch.from_numpy(x.astype(np.float32))[None]
+    return AF.resample(w, sr, sr_moi)  # 1 x số mẫu
+
+# xem các file có đồng nhất không
+tt = [(sr, len(x) / sr) for sr, x in
+      map(wavfile.read, paths)]
+print(pd.DataFrame(tt, columns=["sr", "giây"])
+        .describe())
+\end{minted}
+Nghe thử trong Jupyter: \code{IPython.display.Audio}.
+\column{0.44\textwidth}
+\begin{itemize}
+  \item Dạng sóng là dãy biên độ đo đều đặn. Tần số lấy mẫu \code{sr} là số lần đo mỗi giây
+  \item Thời lượng bằng số mẫu chia \code{sr}. Ví dụ 15 giây ở 48\,kHz là 720\,000 số
+  \item Đưa mọi file về cùng 16\,kHz: 15 giây còn 240\,000 số. Mức này đủ cho giọng nói
+\end{itemize}
+\begin{alertblock}{Không resample thì sao?}
+Cùng một âm thanh lưu ở 48\,kHz và 16\,kHz sẽ cho hai ảnh phổ khác hẳn nhau.
+\end{alertblock}
+File MP3, FLAC: đọc bằng \code{soundfile}.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Cùng độ dài, cùng âm lượng}
+\small
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+from torch.nn.functional import pad
+
+def cung_do_dai(w, N, hoc=False):
+    thua = w.shape[1] - N
+    if thua > 0:                 # dài: cắt N mẫu
+        a = (np.random.randint(thua + 1) if hoc
+             else thua // 2)
+        return w[:, a:a + N]
+    return pad(w, (0, -thua))    # ngắn: thêm số 0
+
+def cung_am_luong(w, rms=0.1):
+    r = w.pow(2).mean().sqrt()
+    return w * rms / (r + 1e-6)
+
+w = cung_am_luong(doc_wav(p))
+w = cung_do_dai(w, 16000 * 2)    # 2 giây
+\end{minted}
+\column{0.44\textwidth}
+\begin{itemize}
+  \item Chọn độ dài \code{N} từ phân phối thời lượng, giống cách chọn \code{max\_length}
+  \item Khi học cắt ở vị trí ngẫu nhiên, khi chấm cắt ở giữa
+  \item RMS đo độ to: căn bậc hai của trung bình bình phương biên độ
+\end{itemize}
+\textbf{Ví dụ:} $w = (0{,}3;\ -0{,}4)$
+có RMS $= \sqrt{(0{,}09 + 0{,}16)/2} = 0{,}354$. Nhân với $0{,}1 / 0{,}354 = 0{,}283$ được $(0{,}085;\ -0{,}113)$.
+\begin{itemize}
+  \item Chuẩn hóa âm lượng trước khi đệm, vì các số 0 thêm vào làm RMS nhỏ đi
+  \item Bỏ bước này nếu độ to là thông tin của nhãn
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ảnh phổ: nhìn âm thanh như một bức ảnh}
+\begin{center}
+\includegraphics[width=0.90\textwidth]{am_thanh}
+\end{center}
+\vspace{-4pt}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{itemize}
+  \item STFT: cắt sóng thành các khung \code{n\_fft} mẫu, mỗi lần trượt \code{hop\_length} mẫu, tính năng lượng của từng tần số trong khung
+  \item Trục ngang là thời gian, trục dọc là tần số
+\end{itemize}
+\column{0.46\textwidth}
+\begin{itemize}
+  \item Thang mel: gom tần số thành \code{n\_mels} dải, chia dày ở tần số thấp như tai người
+  \item Log (dB): nén các giá trị chênh nhau hàng nghìn lần
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Đưa ảnh phổ mel vào CNN của Buổi 3}
+\small
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{minted}{python}
+import torchaudio.transforms as AT
+mel = nn.Sequential(
+    AT.MelSpectrogram(sample_rate=16000, n_fft=1024,
+                      hop_length=256, n_mels=64),
+    AT.AmplitudeToDB())
+
+class AmThanhDataset(Dataset):
+    def __init__(self, paths, nhan=None, hoc=False):
+        self.w = [cung_am_luong(doc_wav(p))
+                  for p in paths]       # đọc một lần
+        self.nhan, self.hoc = nhan, hoc
+    def __len__(self):
+        return len(self.w)
+    def __getitem__(self, i):
+        S = mel(cung_do_dai(self.w[i], 32000, self.hoc))
+        S = (S - S.mean()) / (S.std() + 1e-6)
+        if self.nhan is None:
+            return S, 0
+        return S, int(self.nhan[i])  # S: 1 x 64 x 126
+
+model = CNNNho(K, kenh=1).to(DEVICE)
+\end{minted}
+\column{0.41\textwidth}
+\begin{itemize}
+  \item Từ đây dùng lại \code{train\_one\_epoch}, \code{predict}, checkpoint của Buổi 3
+  \item Mạng pretrained ImageNet cần 3 kênh: \code{S.repeat(3, 1, 1)}
+  \item Số khung: $1 + \lfloor 32000/256 \rfloor = 126$
+  \item Không lật ảnh phổ: lật ngang là phát ngược thời gian, lật dọc là đảo âm trầm với âm cao
+\end{itemize}
+\textbf{Không có GPU:} lấy mean, std của \code{mel(w)} theo thời gian, được 128 số mỗi file, rồi dùng LR hoặc boosting.
+
+\vspace{3pt}
+\textbf{Không có torchaudio:} \code{scipy.signal.spectrogram} rồi \code{10 * np.log10(Sxx + 1e-10)}.
+\end{columns}
+\end{frame}

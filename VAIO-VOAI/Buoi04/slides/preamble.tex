@@ -23,7 +23,7 @@
 \usepackage{amsmath,amssymb,booktabs,mathtools,graphicx,hyperref,tikz,array}
 \usepackage{colortbl,pgfplots}
 \pgfplotsset{compat=1.17}
-\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usetikzlibrary{arrows.meta,positioning,calc}
 
 % Màu: giữ bảng màu xanh mặc định của Madrid (đậm, rõ khi chia sẻ màn hình).
 % Chữ màu chỉ dùng rất hạn chế: \alert{} cho đúng vài chỗ sai/nguy hiểm.
@@ -47,14 +47,14 @@
 \colorlet{barfill}{structure!35}
 \colorlet{barline}{structure}
 
-\title[VAIO Buổi 4 · Tìm kiếm, ra quyết định, suy luận]{Tìm kiếm, lập kế hoạch, tác tử và suy luận xác suất}
-\subtitle{Ôn thực hành VAIO chung kết · Buổi 4/4}
+\title[VAIO Buổi 4 · Văn bản và âm thanh]{Văn bản và âm thanh: baseline trên CPU, Transformer, ảnh phổ}
+\subtitle{Ôn thực hành VAIO chung kết · Buổi 4/6}
 \author{Võ Luyện}
 \institute[Viện Chuyển đổi số]{Viện Chuyển đổi số\\Trường Đại học Công Thương Thành phố Hồ Chí Minh}
 \date{}
 
-% Mục lục hai cột. "Chữa bài tự học" là \section* nên ẩn khỏi mục lục nhưng beamer vẫn đếm là phần 1: cột trái 2-5, cột phải 6-9.
-\newcommand{\toccols}[1][]{\begin{columns}[T]\column{0.46\textwidth}\tableofcontents[#1hideallsubsections,sections={2-5}]\column{0.46\textwidth}\tableofcontents[#1hideallsubsections,sections={6-9}]\end{columns}}
+% Mục lục hai cột. "Chữa bài tự học" là \section* nên ẩn khỏi mục lục nhưng beamer vẫn đếm là phần 1: cột trái 2-5, cột phải 6-10.
+\newcommand{\toccols}[1][]{\begin{columns}[T]\column{0.46\textwidth}\tableofcontents[#1hideallsubsections,sections={2-5}]\column{0.46\textwidth}\tableofcontents[#1hideallsubsections,sections={6-10}]\end{columns}}
 % Mục lục và trang chuyển phần: đầu mỗi \section hiện lại mục lục, phần hiện tại được làm nổi.
 \setbeamertemplate{section in toc}[sections numbered]
 \AtBeginSection[]{%

@@ -2,60 +2,63 @@
 
 \begin{frame}{Mục tiêu buổi học}
 \begin{columns}[T]
-\column{0.52\textwidth}
-\textbf{Sau buổi này, em tự cài được bằng Python và numpy:}
+\column{0.54\textwidth}
+\textbf{Sau buổi này, em tự làm được:}
 \begin{itemize}
-  \item \textbf{Tìm đường}: BFS, UCS (Dijkstra), A*; lập lại kế hoạch khi bản đồ thay đổi
-  \item \textbf{Ra quyết định khi kết quả ngẫu nhiên}: value iteration ra bảng giá trị và chính sách; Q-learning
-  \item \textbf{Trò chơi hai người}: minimax, cắt tỉa alpha-beta
-  \item \textbf{Suy luận xác suất}: mạng Bayes (liệt kê, Monte Carlo), HMM
+  \item Làm sạch văn bản tiếng Việt: chuẩn hóa Unicode, đường link, emoji, teencode
+  \item Dựng baseline TF-IDF với mô hình tuyến tính, có cross-validation, chạy trên CPU
+  \item Trộn các mô hình văn bản bằng dự đoán out-of-fold
+  \item Quyết định khi nào đáng fine-tune Transformer, khi nào chỉ cần vector câu
+  \item Đổi âm thanh thành ảnh phổ mel rồi dùng lại CNN của Buổi 3
 \end{itemize}
-\column{0.44\textwidth}
-\textbf{Luyện tập:} 5 bài thật trên \textbf{Nitro AI Judge} (\code{judge.nitro-ai.org}), độ khó tăng dần
+\column{0.42\textwidth}
+\textbf{Luyện tập trên Nitro AI Judge} (\code{judge.nitro-ai.org})
 \begin{itemize}
-  \item 2 bài tìm kiếm
-  \item 2 bài ra quyết định trên MDP
-  \item 1 bài trò chơi hai người
+  \item Bài 1: Gigel \& LLMs, phân loại chủ đề văn bản
+  \item Làm thêm: COVID-19, cảm xúc của tweet
+  \item Học viên khá: The Hieroglyph Hunter (vector câu), Digit Tags (âm thanh)
 \end{itemize}
 \vspace{4pt}
-\textbf{Khác với ba buổi trước:} không huấn luyện mô hình dự đoán; đáp án được tính đúng bằng thuật toán và so với đáp án chuẩn.
+Mục tiêu khi làm bài: có baseline và file nộp hợp lệ trong 30 phút, chỉ dùng CPU.
 \end{columns}
 \end{frame}
 
-\begin{frame}{Bốn họ thuật toán của buổi này}
+\begin{frame}{Các kỹ thuật mới trong quy trình bốn bước}
 \begin{center}
-\includegraphics[width=0.86\textwidth]{tong_quan}
+\includegraphics[width=0.92\textwidth]{tong_quan}
 \end{center}
 \begin{itemize}
-  \item Cả bốn họ đều bắt đầu bằng một câu hỏi: \textbf{trạng thái} là gì, từ một trạng thái làm được gì, kết quả ra sao
-  \item Đáp án thường là một con số hay một danh sách chính xác $\Rightarrow$ kiểm tra bằng ví dụ nhỏ tính được bằng tay trước khi chạy trên dữ liệu thật
+  \item Quy trình vẫn gồm bốn bước như các buổi trước. Ô vuông cam đánh dấu kỹ thuật học hôm nay
+  \item Việc mới nằm ở hai bước đầu: đổi chữ và sóng âm thành số. Sau đó là bài toán bảng (Buổi 2) hoặc bài toán ảnh (Buổi 3)
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Bài cài đặt thuật toán khác bài dự đoán thế nào?}
+\begin{frame}{Từ vựng cho văn bản và âm thanh}
 \begin{columns}[T]
-\column{0.48\textwidth}
-\textbf{Bài dự đoán} (Buổi 1--3)
-\begin{itemize}\small
-  \item Học từ dữ liệu có nhãn, đoán cho dữ liệu mới
-  \item Không có đáp án ``đúng tuyệt đối''; điểm tăng dần theo metric
-  \item Kiểm tra bằng cross-validation
+\column{0.38\textwidth}
+\textbf{Khác gì bảng và ảnh?}
+\begin{itemize}
+  \item Mỗi văn bản, mỗi file âm thanh dài ngắn khác nhau, trong khi mô hình cần đầu vào cùng kích thước
+  \item Cùng một ý có nhiều cách viết, và cùng một chữ có thể được lưu bằng nhiều dãy ký tự
+  \item Vài nghìn văn bản có nhãn thường đã đủ để có một baseline tuyến tính dùng được
 \end{itemize}
-\textbf{Bài cài đặt thuật toán} (buổi này)
-\begin{itemize}\small
-  \item Đề mô tả đầy đủ luật: bản đồ, xác suất, phần thưởng
-  \item Có một đáp án chuẩn (chi phí nhỏ nhất, giá trị tối ưu\dots); ban tổ chức tính sẵn bằng thuật toán đúng
-  \item Kiểm tra bằng ví dụ nhỏ và các tính chất phải đúng
-\end{itemize}
-\column{0.48\textwidth}
-\textbf{Từ vựng dùng suốt buổi}
-\begin{itemize}\small
-  \item \textbf{Trạng thái}: mô tả đủ tình huống hiện tại để quyết định bước tiếp (ví dụ: ô robot đang đứng)
-  \item \textbf{Hành động}: việc làm được từ một trạng thái (lên, xuống, trái, phải)
-  \item \textbf{Đồ thị}: các trạng thái nối với nhau bằng hành động; mỗi cạnh có thể có \textbf{chi phí}
-  \item \textbf{Heuristic}: ước lượng nhanh chi phí còn lại tới đích
-  \item \textbf{Chính sách} $\pi$: quy tắc chọn hành động ở mỗi trạng thái
-  \item \textbf{Hệ số chiết khấu} $\gamma$: phần thưởng sau $t$ bước được nhân với $\gamma^t$ ($0 \le \gamma < 1$)
-\end{itemize}
+\column{0.58\textwidth}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{5.5cm}}
+\toprule
+Từ & Nghĩa \\
+\midrule
+Token & đơn vị nhỏ nhất mô hình đọc: một từ, một phần của từ \\
+Từ điển & danh sách mọi token mô hình biết \\
+$n$-gram & $n$ token (hoặc ký tự) đứng liền nhau \\
+Ma trận thưa & hầu hết ô bằng 0, chỉ lưu các ô khác 0 \\
+Vector câu & dãy số cố định độ dài, câu gần nghĩa thì vector gần nhau \\
+Tần số lấy mẫu & số lần đo biên độ âm thanh trong một giây \\
+Ảnh phổ & bảng năng lượng theo thời gian và tần số \\
+\bottomrule
+\end{tabular}
+\end{center}
 \end{columns}
 \end{frame}

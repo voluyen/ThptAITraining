@@ -107,10 +107,105 @@ class Svg:
         print("->", name)
 
 
-
-
-# 1. Tổng quan: bốn họ thuật toán của buổi này ------------------------------------------
+# 1. Tổng quan: bốn nhóm kỹ thuật cho văn bản và âm thanh
 def tong_quan():
+    s = Svg(660, 218, "Bốn nhóm kỹ thuật cho văn bản và âm thanh",
+            "Bốn nhóm kỹ thuật nối tiếp; ô vuông cam là kỹ thuật mới của buổi này.")
+    cols = [("Tiền xử lý", "CHỮ, SÓNG ÂM", [("chuẩn hóa NFC", 1), ("link, emoji, teencode", 1),
+                                               ("cùng sr, cùng độ dài", 1), ("cùng âm lượng", 1)]),
+            ("Tạo đặc trưng", "THÀNH SỐ", [("TF-IDF từ, ký tự", 1), ("vector câu", 1),
+                                           ("ảnh phổ mel", 1)]),
+            ("Huấn luyện", "MÔ HÌNH, VALIDATION", [("StratifiedKFold, OOF", 0), ("NB, LinearSVC", 1),
+                                                   ("LogisticRegression", 0), ("fine-tune Transformer", 1),
+                                                   ("CNN trên ảnh phổ", 0)]),
+            ("Hậu xử lý", "RA FILE NỘP", [("trộn xác suất", 0), ("chỉ số → tên lớp", 0),
+                                          ("kiểm tra file nộp", 0)])]
+    x = 12
+    for i, (t, sub, items) in enumerate(cols):
+        s.box(x, 16, 148, 48, t, sub)
+        if i < 3:
+            s.arrow(x + 148, 40, x + 160, 40)
+        y = 91
+        for it, new in items:
+            s.bullet(x + 4, y, it, new=bool(new))
+            y += 22
+        x += 162
+    s.add(f'<rect x="12" y="203" width="6" height="6" fill="{ACCENT}"/>')
+    s.text(24, 210, "mới ở buổi này", size=11.5, color=MUTED)
+    s.add(f'<rect x="130" y="203" width="6" height="6" fill="{INK}"/>')
+    s.text(142, 210, "đã dùng ở các buổi trước", size=11.5, color=MUTED)
+    s.save("tong_quan")
+
+
+# 2. Văn bản -> TF-IDF
+def tfidf():
+    s = Svg(660, 200, "Văn bản → ma trận TF-IDF → mô hình tuyến tính",
+            "Văn bản được tách thành từ hoặc chuỗi ký tự, đếm, nhân trọng số IDF, chuẩn hóa thành ma trận thưa rồi vào mô hình.")
+    steps = [("Văn bản", "\"pin yếu quá\""), ("Tách", "TỪ HOẶC KÝ TỰ"), ("Đếm", "TF"),
+             ("× IDF", "TỪ HIẾM NẶNG HƠN"), ("Chuẩn hóa", "ĐỘ DÀI = 1")]
+    x = 12
+    for i, (t, sub) in enumerate(steps):
+        w = 112 if i == 0 else 122
+        s.box(x, 20, w, 50, t, sub, kind="soft" if i == 0 else "node", tsize=14)
+        if i < 4:
+            s.arrow(x + w, 45, x + w + 10, 45)
+        x += w + 12
+    s.label(12, 104, "MA TRẬN THƯA")
+    s.text(12, 126, "mỗi văn bản 1 dòng, mỗi từ / n-gram 1 cột; hầu hết ô bằng 0", size=12.5)
+    s.box(480, 92, 166, 50, "Mô hình tuyến tính", "NB, LR, LINEARSVC", kind="dark", tsize=14)
+    s.arrow(563, 70, 563, 90)
+    s.text(12, 164, "Ví dụ n-gram ký tự (3) của \"pin yếu\":", size=12.5)
+    s.text(12, 184, "\" pi\"  \"pin\"  \"in \"  \" yế\"  \"yếu\"  \"ếu \"", size=12.5, mono=True, color=MUTED)
+    s.save("tfidf")
+
+
+# 3. Transformer cho văn bản
+def transformer_text():
+    s = Svg(660, 214, "Văn bản qua Transformer pretrained",
+            "Văn bản được tokenizer đổi thành mã token, qua Transformer thành vector theo ngữ cảnh; "
+            "dùng cho phân loại hoặc gộp thành vector câu để so độ giống.")
+    s.box(12, 80, 96, 50, "Văn bản", "CHUỖI", kind="soft", tsize=14)
+    s.box(126, 80, 132, 50, "Tokenizer", "ID + MASK")
+    s.box(276, 80, 134, 50, "Transformer", "VECTOR MỖI TOKEN")
+    s.arrow(108, 105, 124, 105)
+    s.arrow(258, 105, 274, 105)
+    s.box(450, 18, 198, 50, "Đầu phân loại", "FINE-TUNE → K LỚP", kind="accent")
+    s.box(450, 142, 198, 50, "Gộp trung bình", "VECTOR CÂU → COSINE", kind="accent")
+    s.path("M410 105 L430 105 L430 43 L448 43")
+    s.path("M430 105 L430 167 L448 167")
+    s.text(12, 30, "Tokenizer và mô hình phải", size=12.5, color=MUTED)
+    s.text(12, 48, "lấy từ cùng một checkpoint", size=12.5, color=MUTED)
+    s.text(12, 170, "max_length: cắt bớt token thừa,", size=12.5, color=MUTED)
+    s.text(12, 188, "padding: thêm token đệm cho đủ dài", size=12.5, color=MUTED)
+    s.save("transformer_text")
+
+
+# 4. Âm thanh -> ảnh phổ mel
+def am_thanh():
+    s = Svg(660, 196, "Âm thanh → ảnh phổ mel → CNN",
+            "Sóng âm được cắt thành các khung chồng lên nhau, biến đổi Fourier từng khung, gom theo thang mel, lấy log, rồi vào CNN.")
+    steps = [("Sóng âm", "MẪU / GIÂY", "soft"), ("Cắt khung", "N_FFT, HOP", "node"),
+             ("STFT", "PHỔ MỖI KHUNG", "node"), ("Thang mel", "N_MELS DẢI", "node"),
+             ("Log (dB)", "NÉN GIÁ TRỊ", "node"), ("CNN", "ẢNH 1 KÊNH", "dark")]
+    x = 12
+    for i, (t, sub, k) in enumerate(steps):
+        s.box(x, 22, 100, 50, t, sub, kind=k, tsize=14)
+        if i < 5:
+            s.arrow(x + 100, 47, x + 108, 47)
+        x += 108
+    s.label(12, 108, "SHAPE")
+    s.text(12, 132, "ảnh phổ: n_mels × số khung", size=13)
+    s.text(12, 154, "số khung = 1 + ⌊số mẫu / hop_length⌋", size=13, mono=True)
+    s.text(12, 176, "(mặc định center=True của torchaudio)", size=12, color=MUTED)
+    s.label(400, 108, "VÍ DỤ")
+    s.text(400, 132, "1 giây, 16 kHz → 16 000 mẫu", size=13)
+    s.text(400, 154, "n_fft=1024, hop=256, n_mels=64", size=13, mono=True)
+    s.text(400, 176, "→ ảnh phổ 64 × 63", size=13)
+    s.save("am_thanh")
+
+
+# Để dành cho Buổi 5: bốn họ thuật toán ------------------------------------------
+def bon_ho_thuat_toan():
     s = Svg(660, 250, "Bốn họ thuật toán: tìm kiếm, ra quyết định, đối kháng, suy luận xác suất",
             "Bốn cột, mỗi cột một họ thuật toán và các kỹ thuật trong đó; hàng dưới là phần chung.")
     cols = [("Tìm kiếm", "ĐƯỜNG ĐI TỐT NHẤT", ["BFS: ít bước nhất", "UCS / Dijkstra: rẻ nhất",
@@ -133,10 +228,10 @@ def tong_quan():
         x += 162
     s.box(12, 206, 636, 34, "Chung: định nghĩa trạng thái, hành động, kết quả · kiểm tra bằng ví dụ nhỏ tính tay",
           kind="soft", tsize=13)
-    s.save("tong_quan")
+    s.save("bon_ho_thuat_toan")
 
 
-# 2. Vòng lặp tác tử – môi trường -----------------------------------------------------
+# Để dành cho Buổi 5: vòng lặp tác tử – môi trường -----------------------------------------------------
 def tac_tu():
     s = Svg(660, 200, "Tác tử và môi trường",
             "Tác tử quan sát trạng thái, chọn hành động theo chính sách; môi trường trả trạng thái mới và phần thưởng.")
@@ -151,7 +246,7 @@ def tac_tu():
     s.save("tac_tu")
 
 
-# 3. Bậc thang 5 bài -----------------------------------------------------------------
+# Để dành cho Buổi 5: bậc thang 5 bài -----------------------------------------------------------------
 def bac_thang():
     s = Svg(660, 222, "Năm bài luyện tập, độ khó tăng dần",
             "Năm bài trên Nitro AI Judge xếp theo độ khó; mỗi bậc ghi dạng bài và thuật toán liên quan.")
@@ -171,5 +266,6 @@ def bac_thang():
 
 
 if __name__ == "__main__":
-    for f in (tong_quan, tac_tu, bac_thang):
+    for f in (tong_quan, tfidf, transformer_text, am_thanh,
+              bon_ho_thuat_toan, tac_tu, bac_thang):
         f()

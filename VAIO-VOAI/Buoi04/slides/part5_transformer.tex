@@ -1,0 +1,314 @@
+% ======================= PHẦN 5: TRANSFORMER VÀ VECTOR CÂU =======================
+\section{Transformer và vector câu}
+
+\begin{frame}{Từ TF-IDF đến Transformer}
+\begin{center}
+\includegraphics[width=0.74\textwidth]{transformer_text}
+\end{center}
+\vspace{-4pt}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{TF-IDF}
+\begin{itemize}
+  \item Mỗi từ một cột cố định, không xét từ đứng cạnh
+  \item ``Đường rất ngọt'' và ``đường rất đông'': chữ ``đường'' rơi vào cùng một cột
+  \item ``rẻ'' và ``giá tốt'' là những cột không liên quan
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Transformer} (BERT, RoBERTa, PhoBERT)
+\begin{itemize}
+  \item Self-attention: vector của mỗi token được tính từ mọi token khác trong câu, nên ``đường'' ở hai câu có hai vector khác nhau
+  \item Đã học trên lượng văn bản rất lớn, từ gần nghĩa có vector gần nhau
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Khi nào đáng fine-tune Transformer?}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Cần đủ ba điều kiện}
+\begin{enumerate}
+  \item Đề và ban tổ chức cho dùng mô hình pretrained, và file mô hình đã có trên máy
+  \item Có GPU, hoặc dữ liệu nhỏ và văn bản ngắn để chạy kịp trên CPU
+  \item Baseline TF-IDF đã nộp, và điểm còn cách ngưỡng tối đa của đề
+\end{enumerate}
+\textbf{Thường có lợi khi}
+\begin{itemize}
+  \item Nhãn phụ thuộc nghĩa cả câu: mỉa mai, phủ định, so sánh hai câu
+  \item Từ ở test khác nhiều so với từ ở train
+\end{itemize}
+Nếu nhãn lộ ra qua từ khóa, TF-IDF có thể đã đủ.
+\column{0.46\textwidth}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{2.1cm}}
+\toprule
+Cách làm & Phần cứng & Công sức \\
+\midrule
+TF-IDF + tuyến tính & CPU & thấp, làm trước \\
+Vector câu + LR & CPU hoặc GPU & thấp, cần file mô hình \\
+Fine-tune & nên có GPU & cao, phải canh thời gian \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{block}{Cách quyết định}
+Đi từ trên xuống. Chỉ giữ bước sau khi điểm validation tốt lên rõ và còn đủ thời gian dự đoán test.
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Chọn mô hình pretrained cho tiếng Việt}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.6cm}r>{\raggedright\arraybackslash}p{6.6cm}}
+\toprule
+Mô hình (Hugging Face) & Dung lượng & Đặc điểm \\
+\midrule
+\code{paraphrase-multilingual-} \code{MiniLM-L12-v2} & 0,47 GB & cho vector câu 384 số, hơn 50 ngôn ngữ có tiếng Việt \\
+\code{distilbert-base-} \code{multilingual-cased} & 0,54 GB & 6 lớp, fine-tune nhanh hơn các mô hình 12 lớp \\
+\code{phobert-base-v2} & 0,54 GB & riêng cho tiếng Việt, tối đa 256 token. Đầu vào phải tách từ trước: ``điện\_thoại tốt'' \\
+\code{xlm-roberta-base} & 1,1 GB & đa ngôn ngữ, tối đa 512 token, không cần tách từ \\
+\code{all-MiniLM-L6-v2} & 0,09 GB & vector câu, chỉ cho tiếng Anh \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Văn bản tiếng Anh thì dùng mô hình tiếng Anh, tiếng Việt thì dùng PhoBERT hoặc mô hình đa ngôn ngữ
+  \item PhoBERT cần thêm công cụ tách từ (VnCoreNLP, \code{underthesea}). Máy thi không có công cụ này thì chọn mô hình đa ngôn ngữ
+  \item Mô hình có chữ \code{uncased} đổi về chữ thường và bỏ dấu, nên không hợp với tiếng Việt
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Dùng mô hình khi không có mạng internet}
+\begin{columns}[T]
+\column{0.53\textwidth}
+\textbf{Lúc còn mạng:} tải rồi lưu vào thư mục
+\begin{minted}{python}
+from transformers import AutoTokenizer, AutoModel
+ten = ("sentence-transformers/"
+       "paraphrase-multilingual-MiniLM-L12-v2")
+DIR = "models/minilm-dn"
+AutoTokenizer.from_pretrained(ten).save_pretrained(DIR)
+AutoModel.from_pretrained(ten).save_pretrained(DIR)
+\end{minted}
+\textbf{Lúc thi:} chỉ đọc từ thư mục
+\begin{minted}{python}
+import os     # đặt trước khi import transformers
+os.environ["HF_HUB_OFFLINE"] = "1"
+
+tok = AutoTokenizer.from_pretrained(
+    DIR, local_files_only=True)
+\end{minted}
+\column{0.43\textwidth}
+\begin{itemize}
+  \item Thư mục phải có \code{config.json}, file trọng số \code{.safetensors} và các file tokenizer. Thiếu một file là không nạp được
+  \item Tokenizer và mô hình nạp từ cùng một thư mục, vì mỗi mô hình có từ điển riêng
+  \item Hỏi ban tổ chức: được mang mô hình nào
+\end{itemize}
+\begin{alertblock}{Kiểm tra trước ngày thi}
+Ngắt mạng, khởi động lại notebook, chạy từ đoạn nạp mô hình tới khi ra dự đoán.
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tokenizer: văn bản thành dãy số}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+enc = tok(["pin tốt", "giao hàng quá chậm"],
+          padding=True, truncation=True,
+          max_length=128, return_tensors="pt")
+enc["input_ids"].shape   # 2 câu x 6 token
+enc["attention_mask"]    # 1: token thật, 0: đệm
+# [[1, 1, 1, 1, 0, 0], [1, 1, 1, 1, 1, 1]]
+
+tok.convert_ids_to_tokens(enc["input_ids"][0])
+# ['<s>', '_pin', '_tốt', '</s>', '<pad>', '<pad>']
+\end{minted}
+\textbf{Chọn \code{max\_length}} từ độ dài thật:
+\begin{minted}{python}
+dai = [len(tok(t)["input_ids"]) for t in train["text"]]
+print(np.percentile(dai, [50, 90, 95, 100]))
+\end{minted}
+Lấy mức 95\%, làm tròn lên 64, 128, 256. Thời gian chạy tăng ít nhất theo tỷ lệ với độ dài.
+\column{0.42\textwidth}
+\begin{itemize}
+  \item Từ hiếm bị tách thành vài mảnh (subword). Dấu \code{\_} ở ví dụ đánh dấu đầu một từ
+  \item Token đặc biệt ở đầu và cuối câu: \code{<s>}, \code{</s>} ở RoBERTa, \code{[CLS]}, \code{[SEP]} ở BERT
+  \item Padding: thêm token đệm để các câu trong batch dài bằng nhau. \code{attention\_mask} đánh dấu chỗ đệm
+  \item Truncation: cắt phần vượt quá \code{max\_length}, mặc định là cắt đuôi
+\end{itemize}
+\textbf{Kiểm tra:} in token của vài câu. Nếu nhiều \code{<unk>} hoặc tiếng Việt mất dấu thì chọn sai mô hình.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Văn bản dài: giữ phần đầu và phần cuối}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+def dau_cuoi(text, L=256, ty_le=0.5):
+    ids = tok(text, add_special_tokens=False).input_ids
+    n = L - 2       # chừa chỗ cho 2 token đặc biệt
+    if len(ids) > n:
+        d = int(n * ty_le)
+        ids = ids[:d] + ids[-(n - d):]
+    return ([tok.cls_token_id] + ids
+            + [tok.sep_token_id])
+
+def gom(texts):          # một batch đã đệm
+    return tok.pad({"input_ids": [dau_cuoi(t)
+                                  for t in texts]},
+                   return_tensors="pt")
+\end{minted}
+\begin{center}
+\begin{tikzpicture}[x=0.062cm,y=0.5cm,font=\scriptsize]
+\draw[fill=structure!35] (0,0) rectangle (25,1) node[midway] {đầu};
+\draw (25,0) rectangle (85,1) node[midway] {bỏ};
+\draw[fill=structure!35] (85,0) rectangle (110,1) node[midway] {cuối};
+\end{tikzpicture}
+\end{center}
+\column{0.42\textwidth}
+\textbf{Ví dụ:} văn bản 600 token, $L = 256$
+\begin{itemize}
+  \item Còn 254 chỗ: giữ 127 token đầu và 127 token cuối, bỏ 346 token ở giữa
+\end{itemize}
+\textbf{Dùng khi}
+\begin{itemize}
+  \item Nhiều văn bản dài hơn giới hạn của mô hình
+  \item Ý chính nằm ở mở bài và kết luận
+\end{itemize}
+\textbf{Cách khác}
+\begin{itemize}
+  \item Chia thành nhiều đoạn, lấy trung bình xác suất. Chậm hơn nhưng không bỏ nội dung
+  \item Trộn với TF-IDF, vốn đọc cả văn bản
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Fine-tune Transformer để phân loại}
+\small
+\begin{columns}[T]
+\column{0.57\textwidth}
+\begin{minted}{python}
+import transformers as tf
+model = (tf.AutoModelForSequenceClassification
+         .from_pretrained(DIR, num_labels=K).to(DEVICE))
+
+def gop(lo):                # lo: list (văn bản, nhãn)
+    t, y = zip(*lo)
+    return gom(t), torch.tensor(y)
+dl_hoc = DataLoader(list(zip(X_hoc, y_hoc)),
+    batch_size=16, shuffle=True, collate_fn=gop)
+
+# w: trọng số lớp, tính như Buổi 3
+loss_fn = nn.CrossEntropyLoss(w.to(DEVICE))
+opt = torch.optim.AdamW(model.parameters(), lr=2e-5,
+                        weight_decay=0.01)
+for ep in range(3):
+    model.train()
+    for enc, yb in dl_hoc:
+        out = model(**enc.to(DEVICE))
+        loss = loss_fn(out.logits, yb.to(DEVICE))
+        opt.zero_grad(); loss.backward(); opt.step()
+\end{minted}
+\column{0.39\textwidth}
+\begin{itemize}
+  \item Vẫn là vòng lặp Buổi 3, đầu vào đổi thành \code{input\_ids} và \code{attention\_mask}
+  \item \code{num\_labels=K} thêm đầu phân loại có trọng số ngẫu nhiên. Cảnh báo lúc nạp về các trọng số này là bình thường
+\end{itemize}
+\textbf{Giá trị để bắt đầu}
+\begin{itemize}
+  \item \code{lr} từ \code{2e-5} đến \code{5e-5}. Mức \code{1e-3} làm hỏng trọng số pretrained
+  \item 2 đến 4 epoch, batch 16 hoặc 32
+  \item Warmup, AMP, checkpoint như Buổi 3
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Ước lượng thời gian trước khi chạy}
+\small
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+import time
+from itertools import islice
+model.train()
+moc = []
+for enc, yb in islice(dl_hoc, 12):
+    out = model(**enc.to(DEVICE))
+    loss = loss_fn(out.logits, yb.to(DEVICE))
+    opt.zero_grad(); loss.backward(); opt.step()
+    loss.item()              # chờ GPU tính xong
+    moc.append(time.perf_counter())
+
+giay = (moc[-1] - moc[1]) / (len(moc) - 2)
+print("phút:", giay * len(dl_hoc) * EPOCHS / 60)
+# nạp lại mô hình rồi mới chạy thật
+\end{minted}
+Bỏ hai batch đầu vì thường chậm hơn. Cộng thêm thời gian chấm validation và dự đoán test.
+\column{0.44\textwidth}
+\textbf{Ví dụ:} 8\,000 câu, batch 16, 3 epoch
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lcc}
+\toprule
+ & giây/batch & Tổng phút \\
+\midrule
+GPU & 0,12 & 3 \\
+CPU & 4 & 100 \\
+\bottomrule
+\end{tabular}
+
+{\scriptsize Số giây mỗi batch là số minh họa.}
+\end{center}
+\textbf{Quá lâu thì thử lần lượt}
+\begin{enumerate}
+  \item Giảm \code{max\_length}
+  \item Mô hình nhỏ hơn (tên có \code{distil}, \code{MiniLM}, \code{small})
+  \item Bớt epoch, hoặc chỉ học trên một phần dữ liệu
+  \item Đóng băng thân, tức là dùng vector câu với LogisticRegression
+\end{enumerate}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Phương án CPU: vector câu và LogisticRegression}
+\small
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{minted}{python}
+from torch.nn.functional import normalize
+than = AutoModel.from_pretrained(DIR).eval()
+
+@torch.no_grad()
+def embed(texts, bs=64):
+    texts, ra = list(texts), []
+    for i in range(0, len(texts), bs):
+        e = tok(texts[i:i + bs], padding=True,
+                truncation=True, max_length=128,
+                return_tensors="pt")
+        h = than(**e).last_hidden_state    # B x L x d
+        m = e["attention_mask"].unsqueeze(-1)
+        v = (h * m).sum(1) / m.sum(1)      # B x d
+        ra.append(normalize(v, dim=1))
+    return torch.cat(ra).numpy()
+
+V, V_test = embed(train["text"]), embed(test["text"])
+np.savez("vec.npz", V=V, V_test=V_test)
+lr = LogisticRegression(C=10, max_iter=3000)
+cross_val_score(lr, V, y, cv=cv, scoring="f1_macro")
+\end{minted}
+\column{0.41\textwidth}
+\begin{itemize}
+  \item Giống trích đặc trưng ảnh ở Buổi 3: mỗi câu qua mô hình đúng một lần rồi lưu lại
+  \item Mean pooling: lấy trung bình vector các token thật. Nhân với mask để bỏ token đệm
+  \item Chọn mô hình được huấn luyện riêng cho vector câu
+  \item \code{normalize} đưa vector về độ dài 1 nên cần \code{C} lớn hơn: thử 1, 10, 100
+\end{itemize}
+\textbf{Ví dụ mean pooling:} hai token thật $(1, 3)$, $(3, 5)$ và một token đệm $(9, 9)$. Vector câu là $(2, 4)$. Quên mask thì ra $(4{,}3;\ 5{,}7)$.
+\end{columns}
+\end{frame}

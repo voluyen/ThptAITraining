@@ -1,0 +1,170 @@
+% ======================= PHẦN 2: LÀM SẠCH VĂN BẢN =======================
+\section{Làm sạch văn bản}
+
+\begin{frame}[fragile]{Xem dữ liệu trước khi làm sạch}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+import unicodedata as ud
+
+for ten, df in [("train", train), ("test", test)]:
+    s = df["text"]
+    print(ten, len(s), "thiếu:", s.isna().sum(),
+          "trùng:", s.duplicated().sum())
+    s = s.fillna("")
+    print(s.str.split().str.len()
+            .quantile([.05, .5, .95, 1]).tolist())
+    # tỷ lệ dòng có từng loại nhiễu
+    print("link", s.str.contains(r"https?://").mean())
+    print("@tên", s.str.contains(r"@\w+").mean())
+    nfc = s.map(lambda t: ud.normalize("NFC", t))
+    print("không NFC", (s != nfc).mean())
+
+print(train["label"].value_counts(normalize=True))
+print(train["text"].sample(5, random_state=0).tolist())
+\end{minted}
+\column{0.42\textwidth}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.1cm}}
+\toprule
+Thấy & Làm \\
+\midrule
+Có ô thiếu & \code{fillna("")}, không xóa dòng ở test \\
+Văn bản trùng ở train & giữ một dòng. Cùng văn bản mà khác nhãn thì xem lại \\
+Vài văn bản rất dài & chọn cách cắt khi dùng Transformer \\
+Một lớp dưới 5\% & \code{stratify}, \code{class\_weight} \\
+Tỷ lệ nhiễu ở test khác train & làm sạch để hai tập giống nhau hơn \\
+\bottomrule
+\end{tabular}
+\end{center}
+In \code{tolist()} để thấy cả \code{\textbackslash n}, khoảng trắng thừa và ký tự lạ. Bảng của pandas cắt bớt chữ.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Chuẩn hóa Unicode: nhìn giống nhau chưa chắc bằng nhau}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{minted}{python}
+import unicodedata as ud
+
+a = ud.normalize("NFC", "tốt")   # dựng sẵn
+b = ud.normalize("NFD", "tốt")   # tách rời dấu
+a == b            # False, dù in ra giống hệt
+len(a), len(b)    # (3, 5)
+
+ud.normalize("NFC", b) == a      # True
+
+# áp cho cả train và test
+for df in (train, test):
+    df["text"] = df["text"].fillna("").map(
+        lambda s: ud.normalize("NFC", s))
+\end{minted}
+\begin{itemize}
+  \item NFC gộp chữ và dấu thành một ký tự. NFD tách ``ố'' thành ba: o, dấu mũ, dấu sắc
+  \item Văn bản từ web, PDF có thể lẫn cả hai dạng
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Hậu quả khi quên:} \code{TfidfVectorizer} coi dấu rời là chỗ ngắt từ
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{ll}
+\toprule
+Dạng của ``sản phẩm tốt'' & Các từ tách được \\
+\midrule
+NFC & sản, phẩm, tốt \\
+NFD & sa, pha, to \\
+\bottomrule
+\end{tabular}
+\end{center}
+Train viết NFC, test viết NFD thì hầu hết từ có dấu ở test không có trong từ điển.
+\begin{alertblock}{NFC không sửa vị trí đặt dấu}
+``hoà'' và ``hòa'' vẫn là hai chuỗi khác nhau sau NFC. Gặp nhiều thì thay thêm bằng bảng: \code{oà} thành \code{òa}.
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Link, tên người dùng, emoji, teencode}
+\small
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{minted}{python}
+import re
+TEEN = {"ko": "không", "k": "không", "dc": "được",
+        "đc": "được", "sp": "sản phẩm"}
+EMOJI = re.compile(
+    "[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+
+def ten_emoji(m):           # emoji -> một từ
+    return (" " + ud.name(m[0], "emoji").lower()
+            .replace(" ", "_") + " ")
+
+def lam_sach(s):
+    s = ud.normalize("NFC", s).lower()
+    s = re.sub(r"https?://\S+|www\.\S+", " link ", s)
+    s = re.sub(r"@\w+", " nguoidung ", s)
+    s = EMOJI.sub(ten_emoji, s)
+    # chữ cái lặp từ 3 lần: "đẹpppp" -> "đẹp"
+    s = re.sub(r"([^\W\d_])\1{2,}", r"\1", s)
+    s = re.sub(r"\w+",
+               lambda m: TEEN.get(m[0], m[0]), s)
+    return " ".join(s.split())
+\end{minted}
+\column{0.39\textwidth}
+\textbf{Ví dụ}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.4cm}}
+\toprule
+Trước & Sau \\
+\midrule
+SP đẹpppp, ko lỗi! & sản phẩm đẹp, không lỗi! \\
+@shop xem https://a.vn/1 & nguoidung xem link \\
+Giá 1000đ & giá 1000đ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Đổi link thành từ \code{link}, không xóa, vì việc có link cũng là thông tin
+  \item \code{[\textasciicircum\textbackslash W\textbackslash d\_]} chỉ nhận chữ cái, nên 1000 không bị rút thành 10
+  \item Lập \code{TEEN} từ các từ hay gặp trong train
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Làm sạch đến mức nào?}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{4.6cm}}
+\toprule
+Bước & Khi nào không nên làm \\
+\midrule
+Chuẩn hóa NFC & luôn làm \\
+Đổi về chữ thường & CHỮ HOA thể hiện cảm xúc, hoặc cần nhận ra tên riêng \\
+Bỏ dấu câu, emoji & bài cảm xúc: ``!!!'' và mặt cười có ích \\
+Bỏ từ phổ biến & ``không'', ``chưa'' đổi nghĩa cả câu \\
+Bỏ dấu tiếng Việt & ``bán'', ``bạn'', ``bàn'' thành một từ. Chỉ cân nhắc khi nhiều câu viết không dấu \\
+Sửa teencode & đầu vào là Transformer đã học trên văn bản mạng xã hội \\
+\bottomrule
+\end{tabular}
+\end{center}
+\column{0.42\textwidth}
+\textbf{Đặt hàm làm sạch vào Pipeline}
+\begin{minted}{python}
+TfidfVectorizer(preprocessor=lam_sach)
+\end{minted}
+\begin{itemize}
+  \item Train, validation và test chắc chắn đi qua cùng một hàm
+  \item Khi truyền \code{preprocessor}, tham số \code{lowercase} và \code{strip\_accents} không còn tác dụng. Vì vậy \code{lam\_sach} phải tự gọi \code{lower()}
+\end{itemize}
+\textbf{Chọn bằng CV:} thêm từng bước, mỗi bước một dòng trong log. Bước nào không làm điểm CV tốt lên thì bỏ, trừ NFC.
+\end{columns}
+\end{frame}
