@@ -1,0 +1,188 @@
+% ======================= PHẦN 7: LUYỆN TẬP TRÊN NITRO AI JUDGE =======================
+\section{Luyện tập}
+
+\begin{frame}{Đọc đề bài ảnh: trả lời trước khi viết code}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Dữ liệu}
+\begin{enumerate}
+  \item Bao nhiêu ảnh train, bao nhiêu ảnh test? Mỗi lớp bao nhiêu ảnh?
+  \item Ảnh cỡ bao nhiêu, màu hay xám?
+  \item Nhãn nằm ở đâu: file CSV, tên thư mục hay tên file?
+  \item Ảnh test có khác ảnh train không, ví dụ nhiễu hơn hoặc khác nguồn?
+\end{enumerate}
+\column{0.48\textwidth}
+\textbf{Luật và cách chấm}
+\begin{enumerate}\setcounter{enumi}{4}
+  \item Được dùng mạng pretrained nào? Có cấm trọng số hay dữ liệu ngoài không?
+  \item Metric và các ngưỡng điểm của từng subtask?
+  \item \code{answer} ghi số, tên lớp hay danh sách?
+  \item Subtask nào chỉ cần numpy? Làm trước để có điểm
+\end{enumerate}
+\end{columns}
+\vspace{8pt}
+File nộp vẫn theo dạng chung của Nitro: \code{subtaskID,datapointID,answer}. Mọi subtask nằm chung một file.
+\end{frame}
+
+\begin{frame}{Bài luyện tập hôm nay}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{1.7cm}}
+\toprule
+Bài & Dữ liệu & Chỗ khó & Metric \\
+\midrule
+\textbf{Brain Anomaly Detection} (bài 1) & ảnh xám, lát cắt não & có thêm subtask tính trên pixel & F1 \\
+Down the Rabbit Hole & ảnh màu, lá bài & 53 lớp, hai lá có thể chỉ khác một ký hiệu nhỏ & F1 weighted \\
+Gabi's coloring book (học viên khá) & tranh vẽ và ảnh chụp & subtask chính không có nhãn & accuracy, ARI \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{4pt}
+\begin{itemize}
+  \item Làm bài 1 trước, xong mới sang bài 2. Bài chưa xong thì làm tiếp ở nhà
+  \item Tắt trợ lý AI và internet, trừ trang nộp bài
+  \item Làm đủ các bước kiểm tra trước khi chạy dài. Nộp một baseline sớm rồi mới cải thiện
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Brain Anomaly Detection}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item Ảnh xám PNG, mỗi ảnh là một lát cắt 2D của não. Nhãn 0 là bình thường, 1 là bất thường
+  \item Subtask 1: tính vector trung bình các pixel trên toàn bộ ảnh train, trừ vector đó khỏi từng ảnh train. Nộp các vector đã trừ, chấp nhận sai số $10^{-5}$
+  \item Subtask 2: phân loại ảnh test thành bình thường hoặc bất thường
+  \item Metric của subtask 2: F1
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item Ảnh thành mảng numpy: \code{flatten}, \code{mean(axis=0)}, phép trừ tự khớp shape (broadcasting)
+  \item \code{uint8} và số thực: tránh tràn số khi trừ
+  \item Ảnh xám 1 kênh vào mạng: \code{Conv2d(1, ...)} hoặc \code{.convert("RGB")}
+  \item CNN nhỏ, transfer learning, trích đặc trưng
+  \item Lớp lệch: \code{stratify}, trọng số lớp trong loss
+  \item F1 nhị phân, chọn ngưỡng xác suất trên validation
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/cram-school-practice/2/view}}
+\end{frame}
+
+\begin{frame}{Down the Rabbit Hole}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item Ảnh lá bài $128\times128\times3$ (JPG), mỗi ảnh một lá chiếm hơn nửa ảnh
+  \item 53 lớp: 52 lá và lá joker. Train chia thành 53 thư mục, mỗi thư mục một loại lá
+  \item Một subtask, 100 điểm: dự đoán lá bài cho ảnh test
+  \item Metric: F1 weighted. Dưới 0,4 được 5 điểm, từ 0,4 đến 0,74 được 20 đến 85 điểm, từ 0,75 được 100 điểm
+  \item Đề lưu ý: hai lá có thể chỉ khác nhau một ký hiệu hoặc một chữ
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item \code{ImageFolder}, \code{class\_to\_idx}
+  \item Softmax và \code{CrossEntropyLoss} với nhiều lớp
+  \item Augmentation giữ nhãn
+  \item Transfer learning: đóng băng, mở dần
+  \item AdamW, lịch learning rate, AMP
+  \item F1 weighted: trung bình F1 của các lớp, trọng số là số mẫu của lớp
+  \item Ma trận nhầm lẫn: xem cặp lớp nào hay bị nhầm
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/intermediate-2/1/view}}
+\end{frame}
+
+\begin{frame}{Gabi's coloring book}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item Bộ ảnh của Gabi gồm tranh hoạt hình tự vẽ và ảnh chụp thật
+  \item Task 1 (20 điểm): ảnh là \code{cartoon} hay \code{photo}. Metric: accuracy, từ 0,99 được điểm tối đa
+  \item Task 2 (80 điểm): ảnh nào là \code{elephant}, ảnh nào là \code{house}, không có nhãn để học. Metric: ARI, từ 0,5 đến 0,9 điểm tăng dần, từ 0,9 được tối đa
+  \item Được dùng ResNet-18 pretrained
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item Trích đặc trưng bằng ResNet-18, chuẩn hóa theo ImageNet
+  \item LogisticRegression trên vector đặc trưng
+  \item So độ giống bằng cosine, K-means trên vector (trang sau)
+  \item PCA
+  \item ARI (Adjusted Rand Index) đo mức khớp giữa hai cách chia nhóm, không phụ thuộc tên nhóm. Khớp hoàn toàn thì bằng 1, chia ngẫu nhiên thì quanh 0. Hàm \code{adjusted\_rand\_score}
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/algolymp/preonia-ix-x-2026/2/view}}
+\end{frame}
+
+\begin{frame}[fragile]{So sánh và phân cụm ảnh bằng vector đặc trưng}
+\small
+\begin{columns}[T]
+\column{0.52\textwidth}
+Hai ảnh giống nhau thì vector đặc trưng gần nhau. Đo bằng cosine:
+\[
+\cos(u, v) = \frac{u \cdot v}{\lVert u\rVert\,\lVert v\rVert}
+\]
+\begin{minted}{python}
+from sklearn.preprocessing import normalize
+from sklearn.cluster import KMeans
+
+Fn = normalize(F)            # mỗi dòng có độ dài 1
+S = Fn @ Fn.T                # S[i, j] = cosine
+# 5 ảnh gần nhất, bỏ chính nó ở cột 0
+gan = np.argsort(-S, axis=1)[:, 1:6]
+
+km = KMeans(n_clusters=3, n_init=10,
+            random_state=SEED)
+cum = km.fit_predict(Fn)
+\end{minted}
+\column{0.44\textwidth}
+\textbf{Ví dụ:} $u = (3, 4)$, $v = (6, 8)$, $t = (4, -3)$
+\begin{itemize}
+  \item $\cos(u, v) = \dfrac{18 + 32}{5 \cdot 10} = 1$: cùng hướng
+  \item $\cos(u, t) = \dfrac{12 - 12}{5 \cdot 5} = 0$: không liên quan
+\end{itemize}
+\textbf{Dùng khi}
+\begin{itemize}
+  \item Ảnh không có nhãn
+  \item Cần tìm ảnh giống một ảnh cho trước, hoặc tìm ảnh trùng
+\end{itemize}
+\begin{alertblock}{Xem bằng mắt}
+Hiện vài ảnh của mỗi cụm. Các ảnh trong cụm giống nhau ở điểm nào?
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Log thí nghiệm cho bài ảnh}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{clccccl}
+\toprule
+\# & Thay đổi so với dòng được giữ gần nhất & Val & Epoch tốt nhất & Phút chạy & Giữ? & Nộp \\
+\midrule
+1 & trích đặc trưng resnet18 + LR & \dots & & \dots & có & điểm \dots \\
+2 & fine-tune đầu mới, ảnh 128 & \dots & \dots & \dots & \dots & \\
+3 & mở \code{layer4}, \code{lr=1e-4} & \dots & \dots & \dots & \dots & \\
+4 & thêm một phép augmentation & \dots & \dots & \dots & \dots & \\
+5 & TTA & \dots & & \dots & \dots & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{4pt}
+\begin{itemize}
+  \item Mỗi lần chỉ đổi một thứ, giữ nguyên tập validation và seed
+  \item Ghi số phút chạy để biết còn thử được mấy lần nữa
+  \item Chỉ có một tập validation nên không đếm fold được. Chạy lại bản tốt nhất với một seed khác, mức lệch giữa hai lần cho biết cải thiện bao nhiêu mới đáng tin
+\end{itemize}
+\end{frame}

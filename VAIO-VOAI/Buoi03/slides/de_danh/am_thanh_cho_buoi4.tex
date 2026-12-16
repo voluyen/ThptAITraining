@@ -1,3 +1,5 @@
+% Để dành cho Buổi 4 (khung 6 buổi): tách từ slides Buổi 3 bản 4 buổi, không biên dịch trong main.tex.
+% Sơ đồ đi kèm: ../diagrams/am_thanh.pdf
 % ======================= PHẦN 5: ÂM THANH =======================
 \section{Âm thanh}
 
@@ -129,4 +131,32 @@ S_aug = aug(S)   # che ngẫu nhiên vài dải
   \item Như với ảnh: chỉ cho tập học, và phải giữ nhãn (không che mất toàn bộ sự kiện)
 \end{itemize}
 \end{columns}
+\end{frame}
+
+% ----------------------- Bài luyện tập âm thanh -----------------------
+\begin{frame}{Bài 5 · Digit Tags}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}\small
+  \item 500 file WAV (300 có nhãn, 200 test); mỗi file đúng 15 giây, 48 kHz
+  \item Nhiều người đọc các chữ số 0--9, mỗi chữ số dài 0,5 giây; xen giữa là các đoạn \textbf{nhiễu trắng}; số chữ số mỗi file khác nhau
+  \item Dự đoán \textbf{chuỗi chữ số} được đọc trong từng file
+  \item Metric: độ giống giữa chuỗi dự đoán và chuỗi đúng (căn hai chuỗi theo các đoạn khớp dài nhất), lấy trung bình; $<$ 0,30: 5 điểm; 0,30--0,95: 5--100; $\ge$ 0,95: 100
+  \item Được dùng mô hình pretrained và GPU
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}\small
+  \item Đọc WAV, tần số lấy mẫu, resample
+  \item Ảnh phổ, thang mel, log
+  \item Năng lượng RMS, độ phẳng phổ: tiếng nói, nhiễu trắng, im lặng
+  \item Cửa sổ trượt; phân loại đoạn ngắn bằng CNN trên ảnh phổ
+  \item Nhãn là chuỗi không có vị trí: CTC loss
+  \item Tự chấm bằng \code{difflib.SequenceMatcher}
+  \item Augmentation âm thanh, SpecAugment
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/nitro/rise-2026-open-qualifier-2/2/view}}
 \end{frame}

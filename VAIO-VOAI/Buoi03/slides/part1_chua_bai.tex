@@ -1,55 +1,95 @@
 % ======================= PHẦN 1: CHỮA BÀI TỰ HỌC =======================
 \section*{Chữa bài tự học}
 
-\begin{frame}{Log thí nghiệm: tự kiểm tra bốn câu hỏi}
+\begin{frame}[fragile]{OJIA: chia validation theo khách hàng}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+Mỗi khách có nhiều dòng, mỗi dòng một tháng. Các tháng của cùng một khách gần giống nhau.
+\begin{minted}{python}
+from sklearn.model_selection import (
+    StratifiedGroupKFold)
+cv = StratifiedGroupKFold(5, shuffle=True,
+                          random_state=SEED)
+folds = list(cv.split(X, y,
+             groups=train["Customer_ID"]))
+
+# kiểm tra: không khách nào nằm ở cả hai phần
+for hoc, val in folds:
+    a = set(train["Customer_ID"].iloc[hoc])
+    b = set(train["Customer_ID"].iloc[val])
+    assert not (a & b)
+\end{minted}
+\column{0.42\textwidth}
+\begin{itemize}
+  \item Chia ngẫu nhiên: tháng 3 ở phần học, tháng 4 của cùng khách ở validation. Mô hình chỉ cần nhớ khách đó
+  \item Chia theo khách: validation chỉ gồm khách chưa gặp
+  \item \code{StratifiedGroupKFold} giữ thêm tỷ lệ ba lớp gần bằng nhau giữa các fold
+\end{itemize}
+\textbf{Cách chia nào giống đề?} Đếm số khách có ở cả train và test:
+\begin{minted}{python}
+test["Customer_ID"].isin(
+    train["Customer_ID"]).mean()
+\end{minted}
+Gần 0: test là khách mới, chia theo khách là đúng. Gần 1: test là khách cũ, xem thêm test lấy từ tháng nào.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{OJIA: đặc trưng tổng hợp theo khách hàng}
+\small
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{minted}{python}
+ca = pd.concat([X_train, X_test], keys=["tr", "te"])
+ma = pd.concat([train["Customer_ID"],
+                test["Customer_ID"]],
+               keys=["tr", "te"])
+
+cot = ["Outstanding_Debt", "Interest_Rate",
+       "Delay_from_due_date"]
+g = ca[cot].groupby(ma)
+for c in cot:
+    ca[c + "_tb"]   = g[c].transform("median")
+    ca[c + "_lech"] = ca[c] - ca[c + "_tb"]
+
+# ô thiếu: lấy giá trị của cùng khách ở tháng khác
+ca[cot] = ca[cot].fillna(g.transform("median"))
+
+X_train, X_test = ca.loc["tr"], ca.loc["te"]
+\end{minted}
+\column{0.40\textwidth}
+\begin{itemize}
+  \item Một tháng có thể bị nhập sai. Trung vị qua các tháng ít bị ảnh hưởng hơn
+  \item Cột \code{\_lech} cho biết tháng này khác thường lệ bao nhiêu
+  \item Thông tin cố định của khách (nghề, thu nhập năm) bị thiếu ở một tháng thì lấy từ tháng khác
+  \item Chỉ dùng cột đặc trưng. Nếu tổng hợp \code{Credit\_Score} theo khách thì phải tính trong từng fold
+\end{itemize}
+\textbf{Tự kiểm tra:} số dòng trước và sau khi thêm cột có bằng nhau không?
+\end{columns}
+\end{frame}
+
+\begin{frame}{Đọc log thí nghiệm}
 \begin{center}
 \small
 \renewcommand{\arraystretch}{1.12}
 \begin{tabular}{clcccl}
 \toprule
-\# & Thay đổi & CV TB & Lệch fold & Giữ? & Nộp \\
+\# & Thay đổi so với dòng được giữ gần nhất & CV TB & Số fold tốt hơn & Giữ? & Nộp \\
 \midrule
-1 & baseline HistGradientBoosting & 0,842 & 0,006 & có & 0,838 \\
-2 & thêm 3 cột tỷ lệ & 0,846 & 0,007 & \alert{có?} & \\
-3 & thêm cụm K-means \textbf{và} đổi \code{learning\_rate} & 0,851 & 0,006 & \alert{?} & \\
-4 & target encoding cột \code{city} & 0,871 & 0,005 & có & \alert{0,829} \\
+1 & baseline HGB, chia theo khách & 0,702 & & có & 0,699 \\
+2 & thêm trung vị theo khách & 0,716 & 5/5 & có & 0,712 \\
+3 & thêm 3 cột tỷ lệ & 0,718 & 3/5 & \alert{?} & \\
+4 & đổi \code{learning\_rate} và thêm CatBoost & 0,724 & 5/5 & \alert{?} & \\
+5 & target encoding cho cột nghề & 0,748 & 5/5 & \alert{?} & \alert{0,705} \\
 \bottomrule
 \end{tabular}
 
-{\scriptsize Bảng ví dụ minh họa, không phải số liệu thật.}
+{\scriptsize Số liệu minh họa, không phải kết quả thật của bài OJIA.}
 \end{center}
-\begin{enumerate}\small
-  \item \textbf{Mỗi dòng chỉ đổi một thứ?} Dòng 3 đổi hai thứ: không biết cái nào làm điểm tăng $\Rightarrow$ tách làm hai dòng
-  \item \textbf{Cải thiện lớn hơn độ lệch giữa các fold?} Dòng 2 tăng 0,004, nhỏ hơn độ lệch 0,007 $\Rightarrow$ chưa chắc là tốt lên thật
-  \item \textbf{CV và điểm nộp cùng chiều?} Dòng 4: CV tăng mạnh nhưng điểm nộp giảm $\Rightarrow$ nghi rò rỉ (target encoding tính ngoài fold?)
-  \item \textbf{Bản cuối có lý do bằng số?} Ghi rõ: chọn dòng nào, CV bao nhiêu, vì sao tin
-\end{enumerate}
-\end{frame}
-
-\begin{frame}{Notebook phân cụm: tự kiểm tra}
-\begin{columns}[T]
-\column{0.50\textwidth}
-\textbf{Câu hỏi} và \textbf{nếu chưa thì làm gì}
-\begin{enumerate}\small
-  \item Đã \textbf{chuẩn hóa} trước K-means chưa? \\
-        Chưa $\Rightarrow$ cột có đơn vị lớn (thu nhập) lấn át cột nhỏ (tuổi)
-  \item Elbow và silhouette \textbf{chọn cùng $k$} không? \\
-        Không $\Rightarrow$ ghi cả hai, chọn $k$ mà cụm \textbf{mô tả được}
-  \item Hình PCA 2D có bị hiểu thành ``cụm thật'' không? \\
-        PCA 2D chỉ để nhìn; hai cụm chồng nhau trên 2D vẫn có thể tách nhau ở nhiều chiều
-\end{enumerate}
-\column{0.46\textwidth}
-\begin{enumerate}\small\setcounter{enumi}{3}
-  \item Mô tả cụm bằng \textbf{cột gốc} (có đơn vị) chưa? \\
-        Bảng trung bình theo cụm, so với trung bình chung
-  \item Có ghi \textbf{kích thước từng cụm}? \\
-        Cụm rất nhỏ: nhiễu hoặc ngoại lai
-  \item Chạy lại với seed khác, cụm \textbf{có giữ nguyên}? \\
-        Thay đổi nhiều $\Rightarrow$ cấu trúc cụm yếu, đừng diễn giải quá
-\end{enumerate}
-\vspace{4pt}
-\begin{block}{Dùng lại ở buổi này}
-K-means và PCA chạy được trên \textbf{vector đặc trưng của ảnh, của câu}, không chỉ trên bảng.
-\end{block}
-\end{columns}
+\begin{itemize}
+  \item Dòng 3: chỉ 3 trên 5 fold tốt hơn, chưa đủ để giữ
+  \item Dòng 4: đổi hai thứ cùng lúc nên không biết thứ nào giúp. Tách thành hai dòng
+  \item Dòng 5: CV tăng mạnh mà điểm nộp giảm. Kiểm tra xem target encoding có tính ngoài fold không
+\end{itemize}
+So với log của em: bản nộp cuối là dòng nào, và chọn vì lý do gì?
 \end{frame}

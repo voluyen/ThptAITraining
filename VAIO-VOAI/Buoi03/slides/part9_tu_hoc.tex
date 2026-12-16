@@ -1,0 +1,178 @@
+% ======================= PHẦN 9: KIẾN THỨC CHO BÀI TỰ HỌC, TỔNG KẾT =======================
+\section{Kiến thức cho bài tự học}
+
+\begin{frame}[fragile]{Digit Recognizer: ảnh cho dưới dạng bảng}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+from torch.utils.data import TensorDataset
+
+train = pd.read_csv("train.csv")
+# cột: label, pixel0, ..., pixel783
+X = train.drop(columns="label").values
+X = X.reshape(-1, 1, 28, 28).astype(np.float32) / 255
+y = train["label"].values
+X.shape          # (42000, 1, 28, 28)
+
+ds = TensorDataset(torch.from_numpy(X),
+                   torch.from_numpy(y))
+\end{minted}
+File nộp của Kaggle có dạng riêng:
+\begin{minted}{text}
+ImageId,Label
+1,2
+2,0
+\end{minted}
+\column{0.42\textwidth}
+\begin{itemize}
+  \item Mỗi dòng là một ảnh xám $28\times28$ đã duỗi thành 784 cột. \code{reshape} đưa về dạng ảnh
+  \item Dữ liệu đã nằm trong RAM nên dùng \code{TensorDataset}, không cần viết \code{Dataset}
+  \item Mạng nhận 1 kênh: \code{CNNNho(10, kenh=1)}
+  \item \code{ImageId} bắt đầu từ 1, theo thứ tự dòng của \code{test.csv}
+\end{itemize}
+\textbf{Augmentation:} chữ số không lật được. Xoay và dịch nhẹ thì được, ví dụ \code{T.RandomAffine(10, translate=(0.1, 0.1))}.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{MNIST qua mạng pretrained}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+from torch.nn.functional import interpolate
+
+tb = torch.tensor(MEAN).view(1, 3, 1, 1)
+lech = torch.tensor(STD).view(1, 3, 1, 1)
+
+def doi(x):                    # N x 1 x 28 x 28
+    x = x.repeat(1, 3, 1, 1)   # thành 3 kênh
+    x = interpolate(x, size=112, mode="bilinear",
+                    align_corners=False)
+    return (x - tb) / lech      # N x 3 x 112 x 112
+\end{minted}
+Đưa từng batch qua \code{doi} rồi qua mạng, lưu vector đặc trưng ra file. Sau đó thử vài mô hình sklearn:
+\begin{minted}{python}
+from sklearn.svm import SVC
+clf = make_pipeline(StandardScaler(), SVC(C=10))
+\end{minted}
+\column{0.42\textwidth}
+\textbf{Hai phương án cần so}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm}cc}
+\toprule
+Phương án & Điểm & Phút \\
+\midrule
+Fine-tune & \dots & \dots \\
+Trích đặc trưng + LR hoặc SVM & \dots & \dots \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Cộng cả thời gian trích đặc trưng
+  \item Chấm hai phương án trên cùng một tập validation
+  \item SVM chậm khi có hàng chục nghìn dòng. Thử trên 5\,000 ảnh trước
+  \item Đổi \code{size} 112 thành 224 thì mỗi ảnh tính lâu hơn khoảng 4 lần
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Đo thời gian một epoch trên máy mang đi thi}
+\small
+\begin{columns}[T]
+\column{0.53\textwidth}
+\begin{minted}{python}
+import time
+
+def do_tai(**kw):      # chỉ đọc dữ liệu, không học
+    dl = DataLoader(ds_hoc, batch_size=64,
+                    shuffle=True, **kw)
+    t0 = time.perf_counter()
+    for x, y in dl:
+        pass
+    return time.perf_counter() - t0
+
+for nw in (0, 2, 4):
+    print(nw, round(do_tai(num_workers=nw), 1))
+
+t0 = time.perf_counter()
+train_one_epoch(model, dl_hoc, loss_fn, opt)
+predict(model, dl_val)
+print("1 epoch:", time.perf_counter() - t0)
+\end{minted}
+\column{0.43\textwidth}
+\begin{itemize}
+  \item \code{num\_workers}: số tiến trình đọc ảnh song song. Có ích khi đọc và biến đổi ảnh chiếm phần lớn thời gian
+  \item \code{pin\_memory=True}: chép batch sang GPU NVIDIA nhanh hơn. Không có GPU thì không cần
+  \item Windows, macOS: khi \code{num\_workers} lớn hơn 0, đặt lớp \code{Dataset} trong một file \code{.py} rồi import vào notebook
+  \item Epoch đầu thường chậm hơn, nên đo từ epoch thứ hai
+\end{itemize}
+\textbf{Ví dụ:} còn 20 phút, một epoch 40 giây thì chạy được tối đa 30 epoch. Đặt 24 epoch để còn thời gian dự đoán và ghi file.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tra cứu PyTorch khi không có internet}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{text}
+nn.Conv2d?              # tham số, mô tả (Jupyter)
+T.RandomResizedCrop??   # xem cả mã nguồn
+\end{minted}
+\begin{minted}{python}
+help(nn.CrossEntropyLoss)
+help(torch.optim.lr_scheduler.OneCycleLR)
+
+print(m)               # mọi lớp của mạng
+[n for n, _ in m.named_children()]
+
+models.list_models()   # tên các mạng có sẵn
+dir(T)                 # tên các phép biến đổi
+\end{minted}
+\column{0.44\textwidth}
+\textbf{Tìm gì trong docstring?}
+\begin{itemize}
+  \item Mục Shape: đầu vào và đầu ra có shape thế nào
+  \item Giá trị mặc định của tham số, ví dụ \code{padding=0}
+  \item Ví dụ ở cuối: chép ra chạy thử với \code{torch.randn}
+\end{itemize}
+Khi viết lại vòng lặp từ trí nhớ, dùng các lệnh này thay cho mở ghi chép.
+\end{columns}
+\end{frame}
+
+\section{Tổng kết}
+
+\begin{frame}{Bài tự học}
+\footnotesize
+\begin{columns}[T]
+\column{0.58\textwidth}
+\begin{enumerate}
+  \item Viết lại vòng lặp huấn luyện có AMP, lịch learning rate và checkpoint từ trí nhớ, mục tiêu dưới 25 phút
+  \item Digit Recognizer (MNIST, Kaggle): làm trọn tới file nộp
+  \item Phương án không cần GPU: trích đặc trưng một lần, lưu lại, rồi huấn luyện LogisticRegression hoặc SVM
+  \item Làm tiếp các bài Nitro ảnh chưa xong
+  \item Đo thời gian một epoch trên máy mang đi thi, thử \code{num\_workers} và \code{pin\_memory}
+  \item Ngắt mạng, kiểm tra nạp được trọng số resnet18
+  \item Bổ sung template ảnh: \code{Dataset}, vòng lặp huấn luyện, transfer learning, trích đặc trưng, TTA, file nộp
+\end{enumerate}
+\column{0.38\textwidth}
+\begin{block}{Nộp trước Buổi 4}
+\begin{itemize}
+  \item Notebook MNIST
+  \item Điểm và thời gian chạy của hai phương án: fine-tune và trích đặc trưng
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ba điều cần nhớ}
+\vfill
+\begin{enumerate}
+  \item Trước khi chạy dài: xem một batch, overfit một batch, dò learning rate, chạy thử trên tập con, đo thời gian một epoch
+  \vspace{8pt}
+  \item Bắt đầu bằng trích đặc trưng từ mạng pretrained để có file nộp sớm, sau đó mới fine-tune
+  \vspace{8pt}
+  \item Lưu checkpoint theo metric của đề. Khi dự đoán, nạp lại bản tốt nhất, gọi \code{model.eval()} và biến đổi ảnh test giống validation
+\end{enumerate}
+\vfill
+\end{frame}

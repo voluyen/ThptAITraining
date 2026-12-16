@@ -1,0 +1,134 @@
+% ======================= PHẦN 4: TRANSFER LEARNING =======================
+\section{Transfer learning}
+
+\begin{frame}{Transfer learning: dùng lại mạng đã học sẵn}
+\begin{center}
+\includegraphics[width=0.82\textwidth]{transfer}
+\end{center}
+\vspace{-4pt}
+\begin{itemize}
+  \item ImageNet có khoảng 1,28 triệu ảnh, 1\,000 lớp. Mạng học trên đó đã nhận ra được cạnh, kết cấu, hình dạng, và các đặc trưng này dùng lại được cho nhiều bài ảnh khác
+  \item Thân (backbone) là mọi lớp trừ lớp cuối. Đầu (head) là lớp cuối, thay bằng lớp mới có $K$ đầu ra
+  \item Khi chỉ có vài trăm đến vài nghìn ảnh, cách này thường tốt hơn hẳn CNN học từ đầu
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Chọn mạng nào?}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{lrll}
+\toprule
+Mạng (torchvision) & Số tham số & Lớp cuối & Đặc điểm \\
+\midrule
+\code{mobilenet\_v3\_small} & 2,5 triệu & \code{classifier[3]} & rất nhẹ, hợp với CPU \\
+\code{efficientnet\_b0} & 5,3 triệu & \code{classifier[1]} (1280 vào) & ít tham số, độ chính xác tốt \\
+\code{resnet18} & 11,7 triệu & \code{fc} (512 vào) & đơn giản, nên thử đầu tiên \\
+\code{resnet50} & 25,6 triệu & \code{fc} (2048 vào) & mạnh hơn, chậm hơn \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Đọc đề trước: đề cho dùng mạng nào, có cấm trọng số pretrained không
+  \item Các mạng trên học với ảnh $224\times224$. Ảnh nhỏ như $32\times32$ vẫn chạy được, nhưng phóng lên thường cho kết quả tốt hơn
+  \item Bắt đầu bằng mạng nhẹ, có file nộp rồi mới thử mạng lớn
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Nạp trọng số, kể cả khi không có mạng internet}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+from torchvision import models
+
+# có internet: tự tải về thư mục cache
+W = models.ResNet18_Weights.DEFAULT
+m = models.resnet18(weights=W)
+
+# không internet: nạp từ file đã chép sẵn
+m = models.resnet18()        # trọng số ngẫu nhiên
+sd = torch.load("resnet18-f37072fd.pth")
+m.load_state_dict(sd)
+
+# phép biến đổi lúc pretrain, không cần internet
+tf = W.transforms()
+# Resize 256, CenterCrop 224, Normalize ImageNet
+\end{minted}
+\column{0.42\textwidth}
+\begin{itemize}
+  \item File tải về nằm trong thư mục \code{checkpoints} của \code{torch.hub.get\_dir()}. Chép sang máy thi nếu được phép
+  \item \code{W.transforms()} dùng cho validation và test
+  \item Tập học: thêm augmentation, giữ nguyên \code{Normalize} của ImageNet
+  \item \code{CenterCrop} cắt mất viền ảnh. Vật nằm sát viền thì dùng \code{Resize((224, 224))}
+\end{itemize}
+\begin{alertblock}{Kiểm tra trước ngày thi}
+Ngắt mạng rồi chạy lại đoạn nạp trọng số.
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Đóng băng rồi mở dần}
+\small
+\begin{columns}[T]
+\column{0.53\textwidth}
+\textbf{Bước 1:} đóng băng thân, chỉ học đầu mới
+\begin{minted}{python}
+for p in m.parameters():
+    p.requires_grad = False
+m.fc = nn.Linear(m.fc.in_features, K)  # lớp mới
+m = m.to(DEVICE)
+opt = torch.optim.AdamW(m.fc.parameters(), lr=1e-3)
+\end{minted}
+\textbf{Bước 2:} mở khối cuối, learning rate nhỏ hơn
+\begin{minted}{python}
+for p in m.layer4.parameters():
+    p.requires_grad = True
+opt = torch.optim.AdamW([
+    {"params": m.layer4.parameters(), "lr": 1e-4},
+    {"params": m.fc.parameters(), "lr": 1e-3}])
+\end{minted}
+\textbf{Bước 3 (tùy chọn):} mở toàn bộ, \code{lr=1e-4}
+\column{0.43\textwidth}
+\begin{itemize}
+  \item Đầu mới có trọng số ngẫu nhiên nên gradient lúc đầu lớn. Học nó trước để thân không bị phá hỏng
+  \item Với $K = 10$, bước 1 chỉ học 5\,130 trọng số
+  \item Learning rate của thân nhỏ hơn của đầu khoảng 10 lần
+  \item Với \code{efficientnet\_b0}: thay \code{m.classifier[1]} bằng \code{nn.Linear(1280, K)}
+\end{itemize}
+\textbf{Dừng ở bước nào?} So trên validation. Ít ảnh và ảnh giống ImageNet thì bước 1 có thể đã đủ. Ảnh y tế, ảnh vẽ khác ImageNet nhiều nên thường phải mở thêm.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Không có GPU: trích đặc trưng một lần}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+m = models.resnet18(weights=W)
+m.fc = nn.Identity()         # bỏ lớp cuối
+m = m.eval().to(DEVICE)
+
+@torch.no_grad()
+def trich(loader):
+    return torch.cat([m(x.to(DEVICE)).cpu()
+                      for x, _ in loader]).numpy()
+
+# dl_all, dl_test: shuffle=False, dùng W.transforms()
+F, F_test = trich(dl_all), trich(dl_test)  # N x 512
+np.savez("r18.npz", F=F, F_test=F_test)
+
+clf = make_pipeline(StandardScaler(),
+        LogisticRegression(C=0.1, max_iter=3000))
+cross_val_score(clf, F, y, cv=5, scoring="f1_macro")
+\end{minted}
+\column{0.42\textwidth}
+\begin{itemize}
+  \item Mỗi ảnh đi qua mạng đúng một lần, không tính gradient, nên CPU cũng làm được
+  \item \code{nn.Identity()} trả lại đúng đầu vào. Đầu ra của mạng là vector 512 số
+  \item Từ đây là bài toán bảng: có CV 5 fold, thử LogisticRegression, SVM trong thời gian ngắn
+  \item Lưu ra file để không phải trích lại
+\end{itemize}
+Cách này thường kém fine-tune một chút nhưng có kết quả sớm. Nên dùng làm baseline đầu tiên, kể cả khi có GPU.
+\end{columns}
+\end{frame}

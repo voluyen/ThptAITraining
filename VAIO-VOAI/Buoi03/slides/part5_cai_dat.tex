@@ -1,0 +1,199 @@
+% ======================= PHẦN 5: CÀI ĐẶT HUẤN LUYỆN =======================
+\section{Cài đặt huấn luyện}
+
+\begin{frame}[fragile]{AdamW và weight decay}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+Cách sửa trọng số đơn giản nhất (SGD):
+\[
+w \leftarrow w - \text{lr}\cdot g, \qquad g = \frac{\partial\,\text{loss}}{\partial w}
+\]
+AdamW đổi hai điểm:
+\begin{itemize}
+  \item Bước đi riêng cho từng trọng số, dựa trên trung bình của $g$ và $g^2$ ở các bước trước
+  \item Weight decay: mỗi bước kéo $w$ về 0 một chút, chống overfit
+  \[
+  w \leftarrow w - \text{lr}\cdot\lambda\cdot w
+  \]
+\end{itemize}
+\begin{minted}{python}
+opt = torch.optim.AdamW(model.parameters(),
+                        lr=1e-3, weight_decay=0.01)
+\end{minted}
+\column{0.46\textwidth}
+\textbf{Giá trị để bắt đầu}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{ll}
+\toprule
+Trường hợp & \code{lr} \\
+\midrule
+CNN học từ đầu & \code{1e-3} \\
+Đầu mới, thân đóng băng & \code{1e-3} \\
+Fine-tune thân pretrained & \code{1e-4} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \code{weight\_decay}: thử 0,01, sau đó 0,05 nếu overfit
+  \item \code{lr} quá lớn: loss nhảy mạnh hoặc ra \code{nan}
+  \item \code{lr} quá nhỏ: loss giảm rất chậm
+  \item Chỉnh \code{lr} trước tiên
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Lịch learning rate: warmup, cosine, OneCycle}
+\small
+\begin{columns}[T]
+\column{0.42\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=0.94\linewidth, height=4.3cm, xlabel={bước}, ylabel={lr},
+  xmin=0, xmax=100, ymin=0, ymax=1.75, xtick={0,100}, xticklabels={0,$T$},
+  ytick={1}, yticklabels={lớn nhất}, ylabel near ticks, tick label style={font=\scriptsize},
+  legend style={font=\scriptsize, at={(0.97,0.97)}, anchor=north east}]
+\addplot[structure, thick, domain=5:100, samples=60] {0.5*(1+cos(180*(x-5)/95))};
+\addlegendentry{warmup + cosine}
+\addplot[black, thick, dashed, domain=0:30, samples=40] {0.04+0.96*0.5*(1-cos(180*x/30))};
+\addlegendentry{OneCycle}
+\addplot[black, thick, dashed, domain=30:100, samples=50, forget plot] {0.5*(1+cos(180*(x-30)/70))};
+\addplot[structure, thick, domain=0:5, samples=2, forget plot] {0.01+0.99*x/5};
+\end{axis}
+\end{tikzpicture}
+\begin{itemize}
+  \item Warmup: tăng \code{lr} từ rất nhỏ trong những bước đầu, khi gradient còn lớn và thất thường
+  \item Giảm dần về cuối: bước nhỏ lại để loss ổn định
+\end{itemize}
+\column{0.54\textwidth}
+\begin{minted}{python}
+from torch.optim.lr_scheduler import (LinearLR,
+    CosineAnnealingLR, SequentialLR, OneCycleLR)
+T_buoc = EPOCHS * len(dl_hoc)     # tổng số bước
+nong = max(1, T_buoc // 20)       # 5% đầu là warmup
+
+# cách 1: warmup rồi cosine
+sch = SequentialLR(opt, [
+    LinearLR(opt, start_factor=0.01,
+             total_iters=nong),
+    CosineAnnealingLR(opt, T_max=T_buoc - nong)],
+    milestones=[nong])
+
+# cách 2: OneCycle, warmup có sẵn
+sch = OneCycleLR(opt, max_lr=1e-3,
+    total_steps=T_buoc, pct_start=0.3)
+\end{minted}
+Chọn một trong hai. Gọi \code{sch.step()} sau \code{opt.step()} ở mỗi batch, không phải mỗi epoch.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Mixed precision (AMP)}
+\small
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{minted}{python}
+AMP = DEVICE == "cuda"
+scaler = torch.amp.GradScaler("cuda", enabled=AMP)
+
+def train_one_epoch(model, loader, loss_fn, opt,
+                    sch=None):
+    model.train()
+    tong = 0.0
+    for x, y in loader:
+        x, y = x.to(DEVICE), y.to(DEVICE)
+        opt.zero_grad()
+        with torch.autocast(DEVICE, torch.float16,
+                            enabled=AMP):
+            loss = loss_fn(model(x), y)
+        scaler.scale(loss).backward()
+        scaler.step(opt)
+        scaler.update()
+        if sch is not None:
+            sch.step()
+        tong += loss.item() * len(x)
+    return tong / len(loader.dataset)
+\end{minted}
+\column{0.41\textwidth}
+Tính phần lớn phép toán bằng số 16 bit thay cho 32 bit. Trên GPU NVIDIA cách này thường nhanh hơn và tốn ít bộ nhớ hơn.
+\begin{itemize}
+  \item \code{autocast} tự chọn phép toán nào dùng 16 bit. Chỉ bọc phần tính \code{model(x)} và loss
+  \item \code{GradScaler}: gradient quá nhỏ sẽ thành 0 ở 16 bit, nên nhân loss lên trước \code{backward}, rồi chia lại trước khi sửa trọng số
+  \item Ví dụ: $10^{-8}$ ở 16 bit thành 0. Nhân $65\,536$ được $6{,}6\cdot10^{-4}$, còn giữ được
+  \item Máy không có GPU NVIDIA thì \code{AMP} là \code{False}, hàm vẫn chạy như cũ
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{TTA: dự đoán trên vài bản của cùng một ảnh}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+@torch.no_grad()
+def predict_tta(model, loader):
+    model.eval()
+    ra = []
+    for x, _ in loader:
+        x = x.to(DEVICE)
+        p = model(x).softmax(1)
+        # lật ngang
+        p = p + model(x.flip(3)).softmax(1)
+        ra.append((p / 2).cpu())
+    return torch.cat(ra).numpy()
+\end{minted}
+\textbf{Ví dụ:} xác suất lớp 1 của một ảnh
+\begin{center}
+\small
+\begin{tabular}{ccc}
+\toprule
+Ảnh gốc & Ảnh lật & Trung bình \\
+\midrule
+0,46 & 0,62 & 0,54 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\column{0.44\textwidth}
+\begin{itemize}
+  \item Chỉ dùng phép biến đổi không làm đổi nhãn, giống các phép đã dùng lúc học
+  \item \code{flip(3)} lật theo chiều rộng, vì tensor có thứ tự $N\times C\times H\times W$
+  \item Thời gian dự đoán tăng gấp đôi, không phải huấn luyện lại
+  \item So trên validation, chỉ giữ khi metric tốt lên
+\end{itemize}
+\vspace{4pt}
+\textbf{Trộn mô hình} cũng làm trên xác suất: ví dụ mạng fine-tune với LogisticRegression trên đặc trưng. Chọn trọng số trên validation như Buổi 2.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Khi không có trọng số pretrained}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+Đề cấm trọng số pretrained, hoặc máy thi không có file trọng số. Khi đó học từ đầu:
+\begin{itemize}
+  \item Bắt đầu với \code{CNNNho} ở phần trước, thêm khối nếu loss trên tập học vẫn cao
+  \item Hoặc lấy kiến trúc có sẵn với trọng số ngẫu nhiên:
+\end{itemize}
+\begin{minted}{python}
+m = models.resnet18(num_classes=K)
+\end{minted}
+\begin{itemize}
+  \item Cần nhiều epoch hơn, thường vài chục
+  \item Augmentation và lịch learning rate quan trọng hơn so với khi có pretrained
+  \item Tính mean, std của tập học thay cho ImageNet
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Ảnh gốc lớn:} thu nhỏ một lần, lưu ra thư mục mới. Nếu không, mỗi epoch phải đọc và thu nhỏ lại từ đầu.
+\begin{minted}{python}
+from pathlib import Path
+Path("nho").mkdir(exist_ok=True)
+for p in paths:
+    im = Image.open(p).convert("RGB")
+    im.resize((128, 128)).save(
+        f"nho/{Path(p).stem}.png")
+\end{minted}
+\begin{itemize}
+  \item Ảnh nhỏ thì chạy nhanh nhưng mất chi tiết. Thử 64, 128, 224 và so trên validation
+  \item Hai ảnh trùng tên ở hai thư mục sẽ ghi đè nhau. Khi đó thêm tên lớp vào tên file
+\end{itemize}
+\end{columns}
+\end{frame}

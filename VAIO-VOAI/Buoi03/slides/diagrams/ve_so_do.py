@@ -109,18 +109,17 @@ class Svg:
 
 # 1. Tổng quan: bốn nhóm kỹ thuật cho học sâu -------------------------------------------
 def tong_quan():
-    s = Svg(660, 240, "Bốn nhóm kỹ thuật cho ảnh, văn bản, âm thanh",
+    s = Svg(660, 218, "Bốn nhóm kỹ thuật cho bài ảnh",
             "Bốn nhóm kỹ thuật nối tiếp; ô vuông cam là kỹ thuật mới của buổi này.")
-    cols = [("Tiền xử lý", "ĐƯA VỀ TENSOR", [("đổi cỡ ảnh (resize)", 1), ("chuẩn hóa từng kênh", 1),
-                                                ("tăng cường dữ liệu", 1), ("tokenizer (văn bản)", 1),
-                                                ("ảnh phổ mel (âm thanh)", 1)]),
-            ("Biểu diễn", "ĐẶC TRƯNG", [("TF-IDF, PCA", 0), ("CNN tự học đặc trưng", 1),
-                                        ("đặc trưng pretrained", 1), ("embedding câu", 1)]),
-            ("Huấn luyện", "MÔ HÌNH, VALIDATION", [("chia train/val, seed", 0), ("vòng lặp train/val", 1),
-                                                   ("transfer learning", 1), ("đóng băng, mở dần", 1),
-                                                   ("lưu checkpoint tốt nhất", 1)]),
-            ("Hậu xử lý", "RA FILE NỘP", [("eval() + no_grad()", 1), ("softmax, argmax", 1),
-                                          ("chỉ số → tên lớp", 1), ("kiểm tra file nộp", 0)])]
+    cols = [("Tiền xử lý", "ĐƯA VỀ TENSOR", [("lọc ảnh hỏng", 1), ("cùng số kênh, cùng cỡ", 1),
+                                                ("chuẩn hóa từng kênh", 1), ("tăng cường dữ liệu", 1)]),
+            ("Tạo đặc trưng", "TỪ PIXEL", [("CNN tự học đặc trưng", 1), ("thân mạng pretrained", 1),
+                                           ("vector đặc trưng", 1)]),
+            ("Huấn luyện", "MÔ HÌNH, VALIDATION", [("chia validation, seed", 0), ("vòng lặp, checkpoint", 1),
+                                                   ("đóng băng, mở dần", 1), ("AdamW, lịch lr, AMP", 1),
+                                                   ("overfit 1 batch, dò lr", 1)]),
+            ("Hậu xử lý", "RA FILE NỘP", [("TTA", 1), ("chỉ số → tên lớp", 1), ("trộn mô hình", 0),
+                                          ("kiểm tra file nộp", 0)])]
     x = 12
     for i, (t, sub, items) in enumerate(cols):
         s.box(x, 16, 148, 48, t, sub)
@@ -131,10 +130,10 @@ def tong_quan():
             s.bullet(x + 4, y, it, new=bool(new))
             y += 22
         x += 162
-    s.add(f'<rect x="12" y="223" width="6" height="6" fill="{ACCENT}"/>')
-    s.text(24, 230, "mới ở buổi này", size=11.5, color=MUTED)
-    s.add(f'<rect x="130" y="223" width="6" height="6" fill="{INK}"/>')
-    s.text(142, 230, "đã dùng ở các buổi trước", size=11.5, color=MUTED)
+    s.add(f'<rect x="12" y="203" width="6" height="6" fill="{ACCENT}"/>')
+    s.text(24, 210, "mới ở buổi này", size=11.5, color=MUTED)
+    s.add(f'<rect x="130" y="203" width="6" height="6" fill="{INK}"/>')
+    s.text(142, 210, "đã dùng ở các buổi trước", size=11.5, color=MUTED)
     s.save("tong_quan")
 
 
@@ -253,25 +252,6 @@ def am_thanh():
     s.save("am_thanh")
 
 
-# 7. Bậc thang 5 bài -----------------------------------------------------------------
-def bac_thang():
-    s = Svg(660, 222, "Năm bài luyện tập, độ khó tăng dần",
-            "Năm bài trên Nitro AI Judge xếp theo độ khó; mỗi bậc ghi loại dữ liệu và metric.")
-    tasks = [("1", "Brain Anomaly", "ẢNH XÁM · F1"),
-             ("2", "Rabbit Hole", "53 LỚP · F1"),
-             ("3", "Hieroglyph", "EMOJI → CÂU"),
-             ("4", "Gabi", "ẢNH · ACC + ARI"),
-             ("5", "Digit Tags", "ÂM THANH · CHUỖI")]
-    for i, (n, t, sub) in enumerate(tasks):
-        x = 12 + i * 128
-        y = 160 - i * 32
-        s.box(x, y, 124, 50, t, sub, kind="accent" if i == 4 else "node", tsize=14)
-        s.add(f'<rect x="{x}" y="{y + 50}" width="124" height="{210 - y - 50}" fill="{SOFT}"/>')
-        s.text(x + 4, y - 6, f"BÀI {n}", size=11, color=MUTED, mono=True, spacing="0.1em")
-    s.label(12, 22, "DỄ → KHÓ")
-    s.save("bac_thang_5_bai")
-
-
 if __name__ == "__main__":
-    for f in (tong_quan, vong_lap, cnn, transfer, transformer_text, am_thanh, bac_thang):
+    for f in (tong_quan, vong_lap, cnn, transfer, transformer_text, am_thanh):
         f()

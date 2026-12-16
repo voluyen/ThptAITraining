@@ -2,24 +2,31 @@
 
 Lịch trình, thời lượng và mốc thời gian dưới đây **không** đưa vào slide hay tài liệu của học viên.
 
-Slide: `slides/main.pdf` (62 trang). Biên dịch: `slides/build.sh`. Sơ đồ: `slides/diagrams/ve_so_do.py` sinh HTML, `xuat_pdf.py` xuất PDF (cần Chrome và mạng để tải font).
+Slide: `slides/main.pdf` (52 trang theo số ở chân trang, không tính trang mục lục đầu mỗi phần). Biên dịch: `slides/build.sh`. Sơ đồ: `slides/diagrams/ve_so_do.py` sinh HTML, `xuat_pdf.py` xuất PDF (cần Chrome và mạng để tải font).
 
-## Lịch buổi học (3 giờ online)
+Các phần của bản 4 buổi không còn dạy ở buổi này nằm ở `slides/de_danh/`: `van_ban_transformer_cho_buoi4.tex` và `am_thanh_cho_buoi4.tex` dùng cho Buổi 4 (kèm bài Hieroglyph Hunter, Digit Tags), `thi_giac_doc_them.tex` (Faster R-CNN, DeepLabV3, IoU) là phần đọc thêm.
+
+## Lịch buổi học (3 giờ online, theo khung 6 buổi)
+
+Giáo viên giới thiệu bằng slide, không chạy notebook trên lớp.
 
 | Thời lượng | Hoạt động | Slide |
 | --- | --- | --- |
-| 5 phút | Mục tiêu, bốn nhóm kỹ thuật, từ vựng học sâu | 2–4 |
-| 15 phút | Chữa bài: log thí nghiệm, notebook phân cụm | 5–6 |
-| 45 phút | Live-code pipeline ảnh: tensor, `Dataset`/`DataLoader`, transforms, CNN, loss, optimizer, vòng lặp train/val, checkpoint, file nộp, kiểm tra nhỏ | 7–23, 25 |
-| 20 phút | Live-code transfer learning: resnet18, đóng băng / mở dần, trích đặc trưng + LR, TTA | 26–33 |
-| 20 phút | Live-code Transformer cho văn bản: tokenizer, fine-tune, ước lượng thời gian, vector câu, chạy offline | 34–40 |
-| 10 phút | Âm thanh: waveform, ảnh phổ mel (trình bày, không live-code) | 41–45 |
-| 45 phút | Học viên làm bài 1 (Brain Anomaly), ai xong làm bài 2 (Rabbit Hole); tắt AI và internet trừ cổng nộp | 46–53 |
-| 20 phút | Chữa lỗi (slide 24), kiến thức tự học, giao bài | 24, 54–61 |
+| 5 phút | Mục tiêu, các kỹ thuật mới, từ vựng học sâu | 3–5 |
+| 15 phút | Chữa bài OJIA: chia theo khách hàng, đặc trưng tổng hợp, log thí nghiệm | 6–8 |
+| 45 phút | Pipeline ảnh: ảnh không đồng nhất, `Dataset`/`DataLoader`, transforms, CNN nhỏ, loss, vòng lặp train/val, checkpoint, file nộp | 9–22 |
+| 25 phút | Transfer learning và cài đặt huấn luyện: đóng băng / mở dần, trích đặc trưng, AdamW, lịch learning rate, AMP, TTA, phương án không có trọng số | 23–32 |
+| 15 phút | Kiểm tra trước khi chạy dài: overfit một batch, dò learning rate, đường cong loss | 33–36 |
+| 55 phút | Học viên làm Brain Anomaly Detection, ai xong làm Down the Rabbit Hole; Gabi's coloring book cho học viên khá; tắt AI và internet trừ cổng nộp | 37–43 |
+| 20 phút | Chữa lỗi, kiến thức tự học, giao bài | 44–51 |
 
-So với khung 4 buổi: phần "học viên làm phân loại ảnh có bấm giờ" dùng hai bài Nitro (bài 1–2) thay cho bộ CIFAR-10 cắt nhỏ, vì có cổng chấm thật và ngưỡng điểm. Nếu mạng lớp yếu, vẫn có thể dùng CIFAR-10 cắt nhỏ như kế hoạch cũ. Phần âm thanh không live-code nhưng cần cho bài 5 và bài tự học.
+Slide 42 (cosine, K-means trên vector đặc trưng) chỉ cần cho Gabi's coloring book, bỏ qua nếu không ai làm tới bài này.
 
-## Năm bài luyện tập trên Nitro AI Judge
+Nếu mạng lớp yếu, khung cho phép thay bằng bộ CIFAR-10 cắt nhỏ. Bộ này **chưa có trong repo**, giáo viên cần chuẩn bị trước buổi học.
+
+## Bài luyện tập trên Nitro AI Judge
+
+Buổi 3 dùng bài 1, 2 và 4. Bài 3 (văn bản) và bài 5 (âm thanh) chuyển sang Buổi 4.
 
 Đã quét cả 41 cuộc thi trên `judge.nitro-ai.org/competitions` (ngày 15/12/2026) và đọc đề các bài ảnh, âm thanh, văn bản. Mọi bài chọn đều ở chế độ "Solve Tasks" (đã kết thúc, ai có tài khoản cũng nộp được). Học viên cần đăng nhập để tải dữ liệu.
 
@@ -43,36 +50,44 @@ So với khung 4 buổi: phần "học viên làm phân loại ảnh có bấm g
 
 Bài 1 và 2 gần bằng nhau theo số liệu; Rabbit Hole xếp sau vì có 53 lớp và người dự vòng Intermediate mạnh hơn vòng Easter (dành cho học sinh mới). Nếu học viên hỏi bài nào "dễ nhất", cứ nói hai bài đầu là khởi động.
 
-Ứng viên đã xem nhưng không chọn: Smart Waste Classifier (dễ, gần giống bài 2); Pokédex (150 lớp, không có trọng số pretrained trong đề, thay được bài 2 cho học viên khá); The Grinch Incident (ảnh bị nhiễu, test khác train; trung vị 60,5 – hợp làm bài thêm); Lunar Craters (hồi quy từ ảnh, khá dễ); Dice Counting (cấm pretrained, test ngoài phân phối train – rất khó); Archivist's Cards (CLIP, khó); Star Observatory (ảnh + metadata, trung vị 20); Angry Birds (thiên lệch nền, đề tiếng Anh nhưng phức tạp); Spooky Disaster or Creepy Pizza (âm thanh nhưng là bài điền khuyết chuỗi số); các bài tiếng Romania; bài RL/tìm kiếm (thuộc Buổi 4).
+Ứng viên đã xem nhưng không chọn: Smart Waste Classifier (dễ, gần giống bài 2); Pokédex (150 lớp, không có trọng số pretrained trong đề, thay được bài 2 cho học viên khá); The Grinch Incident (ảnh bị nhiễu, test khác train; trung vị 60,5 – hợp làm bài thêm); Lunar Craters (hồi quy từ ảnh, khá dễ); Dice Counting (cấm pretrained, test ngoài phân phối train – rất khó); Archivist's Cards (CLIP, khó); Star Observatory (ảnh + metadata, trung vị 20); Angry Birds (thiên lệch nền, đề tiếng Anh nhưng phức tạp); Spooky Disaster or Creepy Pizza (âm thanh nhưng là bài điền khuyết chuỗi số); các bài tiếng Romania; bài RL/tìm kiếm (thuộc Buổi 5).
 
 Slide chỉ nêu lý thuyết và kỹ thuật liên quan, **không** hướng dẫn giải. Khi học viên hỏi, gợi ý bằng câu hỏi (ví dụ bài 4: "các cụm của em đang chia theo cái gì? xem thử 10 ảnh mỗi cụm"; bài 5: "nhìn ảnh phổ, đoạn nhiễu trắng trông khác đoạn có tiếng nói thế nào?").
 
 Ghi chú đề:
 - Bài 1: đề ghi subtask 2 "chấm bằng 2 x F1-score với các ngưỡng điểm", không nêu ngưỡng cụ thể; subtask 1 nộp vector cho **toàn bộ ảnh train**, file khá lớn (giới hạn 50 MB).
 - Bài 2: phần chữ của đề ghi ngưỡng 0,3 → 0,9, còn bảng điểm ghi 0,4 / 0,74 / 0,75; slide dùng bảng điểm.
-- Bài 4: thang accuracy trong đề viết theo 100 điểm dù task 1 chỉ 20 điểm; slide ghi "(thang trong đề)".
+- Bài 4: thang accuracy trong đề viết theo 100 điểm dù task 1 chỉ 20 điểm; slide chỉ ghi mốc đạt điểm tối đa.
 - Bài 5: metric mô tả là "similarity ratio căn các đoạn khớp dài nhất" – giống `difflib.SequenceMatcher.ratio()`; đề không ghi tên hàm, slide chỉ gợi ý dùng để tự chấm.
 
 ## Số liệu và code trên slide (đã chạy thử)
 
-Môi trường kiểm tra: torch 2.15.0, torchvision 0.29.2, torchaudio 2.11.1, transformers 5.27.1, scikit-learn 1.6.1 (venv tạm, macOS, thiết bị `mps`). Toàn bộ pipeline ảnh (Dataset → DataLoader → train 3 epoch → checkpoint → submission → TTA → trích đặc trưng resnet18 + LR) chạy hết trên ảnh giả lập 3 lớp.
+Môi trường kiểm tra ngày 16/12/2026: torch 2.15.0 và torchvision 0.29.2 bản CPU, Linux. Toàn bộ khối code Python trên slide chạy hết theo thứ tự trên ảnh giả lập 3 lớp. Hai điểm chưa kiểm tra được vì máy không có GPU và mạng resnet18 dùng trọng số ngẫu nhiên: AMP khi bật trên GPU NVIDIA, và việc tải trọng số pretrained thật.
 
-- Slide 9: 10 000 ảnh × 224 × 224 × 3 × 4 byte = 6,02 GB.
-- Slide 10: ⌈5000/64⌉ = 79.
-- Slide 14: `CNNNho(10)` có 25 578 tham số; batch 64×3×32×32 → thân 64×32×8×8 → đầu ra 64×10.
-- Slide 15: −ln 0,9 = 0,105; −ln 0,1 = 2,303; ln 10 = 2,303.
-- Slide 24: mọi thông báo lỗi lấy từ lần chạy thật (64×8192 khi đưa ảnh 64×64 vào mạng thiết kế cho 32×32). Thông báo khác thiết bị trên GPU NVIDIA là dạng phổ biến "Expected all tensors to be on the same device…"; trên Mac đo được "Tensor for argument input is on cpu but expected on mps".
-- Slide 27: số tham số đếm từ torchvision: mobilenet_v3_small 2 542 856; efficientnet_b0 5 288 548; resnet18 11 689 512; resnet50 25 557 032.
-- Slide 28: file trọng số `resnet18-f37072fd.pth` (URL của `ResNet18_Weights.DEFAULT`); `W.transforms()` = Resize 256, CenterCrop 224, mean/std ImageNet.
-- Slide 29: resnet18 đóng băng, `fc` mới K = 10 → 5 130 tham số học được.
-- Slide 35: định dạng `['[CLS]', 'a', 'lie', '[SEP]', '[PAD]', '[PAD]']` kiểm bằng tokenizer BERT dựng từ từ điển nhỏ.
-- Slide 41–43: WAV 15 s, 48 kHz, int16 → 720 000 mẫu; resample 16 kHz → 240 000; `MelSpectrogram(16000, n_fft=1024, hop=256, n_mels=64)` trên 1 s → 1×64×63; trên 15 s → 1×64×938; hop 256/16000 = 16 ms.
-- Slide 56–57: Faster R-CNN có 91 mã lớp COCO, trả `boxes`, `labels`, `scores`; DeepLabV3 trả `out` 1×21×H×W, lớp 15 là "person".
-- Slide 58: IoU([0,0,4,4], [2,2,6,6]) = 4/28 = 0,1429, khớp `torchvision.ops.box_iou`.
-- Slide 5, 19: bảng log và đường cong loss là ví dụ minh họa, đã ghi rõ trên slide.
+- Slide 6–7: code OJIA chạy trên bảng giả lập cùng tên cột. Chưa có số liệu thật vì dữ liệu OJIA không nằm trong repo. Khi chữa bài, hỏi học viên tỷ lệ khách test có trong train để kết luận cách chia.
+- Slide 8: bảng log là số minh họa, đã ghi rõ trên slide.
+- Slide 11: 10 000 ảnh × 224 × 224 × 3 × 4 byte = 6,02 GB.
+- Slide 12: 200/255 = 0,784; (0,784 − 0,485)/0,229 = 1,31.
+- Slide 10: ảnh `I;16` có giá trị 300, 1000, 40000 qua `convert("L")` đều thành 255.
+- Slide 14: ⌈5000/64⌉ = 79.
+- Slide 19: −ln 0,9 = 0,105; −ln 0,5 = 0,693; −ln 0,1 = 2,303. Slide 33: ln 2 = 0,69; ln 10 = 2,30; ln 53 = 3,97.
+- Slide 24: số tham số đếm từ torchvision: mobilenet_v3_small 2 542 856; efficientnet_b0 5 288 548; resnet18 11 689 512; resnet50 25 557 032.
+- Slide 25: file trọng số `resnet18-f37072fd.pth` (URL của `ResNet18_Weights.DEFAULT`); `W.transforms()` = Resize 256, CenterCrop 224, mean/std ImageNet.
+- Slide 26: resnet18 đóng băng, `fc` mới K = 10 → 513 × 10 = 5 130 tham số học được.
+- Slide 30: 1e-8 ở float16 thành 0; 1e-8 × 65 536 = 6,55e-4 còn giữ được. 65 536 là hệ số ban đầu của `GradScaler`.
+- Slide 34: trên ảnh giả lập 3 lớp, loss đi từ khoảng 1,2 xuống dưới 0,01 sau 200 bước.
+- Slide 29, 35, 36: đường cong là hình minh họa.
+- Slide 44: thông báo lỗi lấy từ lần chạy thật của bản 4 buổi, riêng `CUDA out of memory` và thông báo khác thiết bị là dạng phổ biến trên GPU NVIDIA. Trên Mac, thông báo khác thiết bị là "Tensor for argument input is on cpu but expected on mps".
+
+### Số liệu của phần để dành (`slides/de_danh/`)
+
+- định dạng `['[CLS]', 'a', 'lie', '[SEP]', '[PAD]', '[PAD]']` kiểm bằng tokenizer BERT dựng từ từ điển nhỏ.
+- WAV 15 s, 48 kHz, int16 → 720 000 mẫu; resample 16 kHz → 240 000; `MelSpectrogram(16000, n_fft=1024, hop=256, n_mels=64)` trên 1 s → 1×64×63; trên 15 s → 1×64×938; hop 256/16000 = 16 ms.
+- Faster R-CNN có 91 mã lớp COCO, trả `boxes`, `labels`, `scores`; DeepLabV3 trả `out` 1×21×H×W, lớp 15 là "person".
+- IoU([0,0,4,4], [2,2,6,6]) = 4/28 = 0,1429, khớp `torchvision.ops.box_iou`.
 
 ## Chỉ tiêu giáo viên theo dõi (không ghi trên tài liệu học viên)
 
-- Trên lớp: mọi học viên có bản nộp hợp lệ cho bài 1 (cả subtask 1) và đã chạy được vòng lặp huấn luyện cho bài 2.
-- Tự học: viết lại vòng lặp huấn luyện từ trí nhớ dưới 25 phút; MNIST có điểm và thời gian chạy của hai phương án.
+- Trên lớp: mọi học viên có bản nộp hợp lệ cho bài 1 (cả subtask 1) trong 60 phút, và đã overfit được một batch trước khi chạy dài.
+- Tự học: viết lại vòng lặp huấn luyện có AMP, lịch learning rate và checkpoint từ trí nhớ dưới 25 phút; MNIST có điểm và thời gian chạy của hai phương án.
 - Trước Buổi 4: mỗi học viên có bảng thời gian một epoch trên máy mang đi thi, và đã nạp được trọng số resnet18 khi ngắt mạng.

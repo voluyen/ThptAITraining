@@ -1,0 +1,151 @@
+% ======================= PHẦN 6: KIỂM TRA TRƯỚC KHI CHẠY DÀI =======================
+\section{Kiểm tra trước khi chạy dài}
+
+\begin{frame}{Trình tự kiểm tra}
+\small
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{c>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{8.2cm}}
+\toprule
+Bước & Làm gì & Kết quả mong đợi \\
+\midrule
+1 & Xem một batch & shape đúng, nhãn nằm trong $0$ đến $K-1$, hiện vài ảnh thấy đúng nhãn \\
+2 & Tính loss khi chưa học & gần $\ln K$: 2 lớp là 0,69; 10 lớp là 2,30; 53 lớp là 3,97 \\
+3 & Overfit một batch & loss về gần 0 \\
+4 & Dò learning rate & chọn được \code{lr} để bắt đầu \\
+5 & Chạy 1 đến 2 epoch trên 10\% dữ liệu & ra được file nộp hợp lệ \\
+6 & Đo thời gian một epoch đầy đủ & biết còn chạy được bao nhiêu epoch \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2pt}
+Một lần chạy đủ có thể mất hàng chục phút. Sáu bước này giúp lỗi shape, lỗi nhãn và lỗi file nộp lộ ra trong vài phút đầu.
+
+\vspace{2pt}
+Tập con phải giữ đủ các lớp, nên lấy bằng \code{train\_test\_split} với \code{train\_size=0.1, stratify=y\_hoc}.
+\end{frame}
+
+\begin{frame}[fragile]{Overfit một batch}
+\small
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+x, yb = next(iter(dl_hoc))
+x, yb = x.to(DEVICE), yb.to(DEVICE)
+
+m = CNNNho(K).to(DEVICE)
+opt = torch.optim.AdamW(m.parameters(), lr=1e-3)
+loss_fn = nn.CrossEntropyLoss()
+
+m.train()
+for i in range(200):
+    opt.zero_grad()
+    loss = loss_fn(m(x), yb)
+    loss.backward()
+    opt.step()
+    if i % 20 == 0:
+        print(i, round(loss.item(), 4))
+\end{minted}
+Cùng một batch học lặp lại 200 lần. Mạng đủ mạnh sẽ thuộc lòng 64 ảnh này và loss về gần 0.
+\column{0.44\textwidth}
+\textbf{Nếu loss không về gần 0}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.3cm}}
+\toprule
+Dấu hiệu & Kiểm tra \\
+\midrule
+đứng yên ở $\ln K$ & \code{opt} có đúng tham số của mô hình này không, \code{lr} có quá nhỏ không \\
+giảm rồi dừng ở mức cao & nhãn có khớp ảnh không, có softmax trước loss không \\
+nhảy lung tung, \code{nan} & giảm \code{lr}, xem lại \code{Normalize}, quên \code{zero\_grad()} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2pt}
+Phép thử này chỉ kiểm tra code huấn luyện, không cho biết mô hình đoán ảnh mới tốt hay không. Làm xong, tạo lại mô hình và \code{opt} trước khi huấn luyện thật.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Dò learning rate}
+\small
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{minted}{python}
+import copy
+from itertools import chain, islice, repeat
+
+def do_lr(model, loader, loss_fn,
+          dau=1e-6, cuoi=1.0, n=100):
+    m = copy.deepcopy(model).train()  # giữ bản gốc
+    opt = torch.optim.AdamW(m.parameters(), lr=dau)
+    lrs, ls = [], []
+    lap = chain.from_iterable(repeat(loader))
+    for i, (x, y) in enumerate(islice(lap, n)):
+        lr = dau * (cuoi / dau) ** (i / (n - 1))
+        for g in opt.param_groups:
+            g["lr"] = lr
+        opt.zero_grad()
+        loss = loss_fn(m(x.to(DEVICE)), y.to(DEVICE))
+        loss.backward()
+        opt.step()
+        lrs.append(lr); ls.append(loss.item())
+        if ls[-1] > 4 * min(ls): break  # loss đã nổ
+    return lrs, ls
+\end{minted}
+\column{0.42\textwidth}
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=\linewidth, height=3.7cm, xlabel={lr (thang log)}, ylabel={loss},
+  xmin=1e-6, xmax=1, ymin=0, ymax=3.2, xtick={1e-6,1e-4,1e-2,1}, ytick=\empty,
+  tick label style={font=\scriptsize}, label style={font=\scriptsize}]
+\addplot[structure, thick, smooth] coordinates {(1e-6,2.3) (1e-5,2.29) (6e-5,2.2) (2e-4,1.95) (1e-3,1.2) (4e-3,0.72) (1e-2,0.62) (3e-2,0.85) (1e-1,1.8) (2e-1,3.1)};
+\draw[black, densely dashed] (axis cs:1e-3,0) -- (axis cs:1e-3,3.2);
+\node[font=\scriptsize, anchor=south east] at (axis cs:9e-4,0.15) {chọn quanh đây};
+\end{semilogxaxis}
+\end{tikzpicture}
+\par{\scriptsize Hình minh họa, không vẽ từ số liệu thật.}
+\begin{itemize}
+  \item Tăng \code{lr} dần qua 100 batch, ghi loss từng bước
+  \item Chọn \code{lr} ở đoạn loss đang giảm nhanh, nhỏ hơn điểm thấp nhất khoảng 10 lần
+  \item Dùng làm \code{lr} của AdamW, hoặc \code{max\_lr} của OneCycle
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Đọc đường cong loss}
+\begin{columns}[T]
+\column{0.47\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.8cm, xlabel={epoch}, ylabel={loss},
+  xmin=0, xmax=30, ymin=0, ymax=2.6, xtick=\empty, ytick=\empty,
+  legend style={font=\scriptsize, at={(0.97,0.97)}, anchor=north east}]
+\addplot[structure, thick, domain=0:30, samples=60] {2.1*exp(-x/6)+0.08};
+\addlegendentry{trên tập học}
+\addplot[black, thick, dashed, domain=0:30, samples=60] {1.9*exp(-x/6)+0.45+0.022*x};
+\addlegendentry{trên validation}
+\draw[neutral, densely dotted] (axis cs:16,0) -- (axis cs:16,1.2);
+\node[font=\scriptsize, anchor=south] at (axis cs:16,1.2) {checkpoint tốt nhất};
+\end{axis}
+\end{tikzpicture}
+\par{\scriptsize Hình minh họa, không vẽ từ số liệu thật.}
+
+\vspace{4pt}
+Sau mỗi epoch, ghi loss tập học, loss validation và metric vào một danh sách rồi vẽ lại.
+\column{0.50\textwidth}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.7cm}}
+\toprule
+Quan sát & Thử \\
+\midrule
+Cả hai cùng cao (underfit) & tăng \code{lr}, thêm epoch, mở thêm lớp, mạng lớn hơn \\
+Tập học giảm, validation tăng lại (overfit) & augmentation, \code{weight\_decay}, Dropout, mạng pretrained, đóng băng nhiều lớp hơn \\
+Nhảy lung tung hoặc \code{nan} & giảm \code{lr}, thêm warmup \\
+Loss validation thấp hơn tập học & hay gặp khi có augmentation và Dropout. Chênh quá nhiều thì tìm ảnh trùng giữa hai tập \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{columns}
+\end{frame}

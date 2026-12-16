@@ -1,0 +1,232 @@
+% ======================= PHẦN 2: DỮ LIỆU ẢNH =======================
+\section{Dữ liệu ảnh}
+
+\begin{frame}[fragile]{Ảnh trong máy là một mảng số}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{minted}{python}
+from PIL import Image
+import numpy as np
+
+img = Image.open("train/001.jpg").convert("RGB")
+a = np.asarray(img)
+a.shape, a.dtype      # (128, 128, 3) uint8
+a.min(), a.max()      # trong khoảng 0 đến 255
+\end{minted}
+\begin{itemize}
+  \item Ảnh màu có 3 kênh đỏ, lục, lam. Ảnh xám có 1 kênh
+  \item \code{uint8} chỉ chứa 0 đến 255, cộng trừ dễ tràn số. Đổi sang \code{float32} trước khi tính
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{PyTorch đặt kênh lên trước}
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Thư viện & Shape \\
+\midrule
+PIL, numpy & $H \times W \times C$ \\
+PyTorch, 1 ảnh & $C \times H \times W$ \\
+PyTorch, 1 batch & $N \times C \times H \times W$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small $N$: số ảnh trong batch, $C$: số kênh, $H$: chiều cao, $W$: chiều rộng}
+
+\vspace{4pt}
+\textbf{Đổi tên lớp thành số} $0, 1, \dots, K-1$
+\begin{minted}{python}
+lop = sorted(train["label"].unique())
+lop2id = {c: i for i, c in enumerate(lop)}
+y = train["label"].map(lop2id).values
+\end{minted}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Ảnh không đồng nhất: kiểm tra trước khi huấn luyện}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+def kiem_tra(p):
+    try:
+        with Image.open(p) as im:
+            im.load()              # đọc hết pixel
+            return im.mode, im.size
+    except Exception:
+        return "hỏng", None
+
+tt = pd.DataFrame([kiem_tra(p) for p in paths],
+                  columns=["mode", "size"])
+print(tt["mode"].value_counts())
+print(tt["size"].value_counts().head())
+
+# chỉ bỏ file hỏng ở train
+tot = (tt["mode"] != "hỏng").values
+paths, y = np.array(paths)[tot], np.array(y)[tot]
+\end{minted}
+\column{0.42\textwidth}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+Gặp & Xử lý \\
+\midrule
+\code{RGB} lẫn \code{L}, \code{RGBA}, \code{P} & \code{.convert("RGB")} cho mọi ảnh \\
+toàn ảnh xám & \code{.convert("L")}; mạng pretrained thì RGB \\
+\code{I;16} (xám 16 bit) & đưa về 0 đến 255 trước, vì \code{convert("L")} cắt giá trị trên 255 \\
+nhiều cỡ ảnh & \code{Resize((h, w))} \\
+file hỏng & train: bỏ. Test: vẫn nộp, đoán lớp gặp nhiều nhất \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \code{Image.open} chỉ đọc phần đầu file, \code{load()} mới phát hiện file hỏng
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{\code{Dataset}: trả về một mẫu}
+\small
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{minted}{python}
+import torch
+from torch.utils.data import Dataset
+
+class AnhDataset(Dataset):
+    def __init__(self, duong_dan, nhan=None, tf=None):
+        self.duong_dan = list(duong_dan)
+        self.nhan = None if nhan is None else list(nhan)
+        self.tf = tf
+
+    def __len__(self):
+        return len(self.duong_dan)
+
+    def __getitem__(self, i):
+        img = Image.open(self.duong_dan[i])
+        x = self.tf(img.convert("RGB"))
+        if self.nhan is None:      # test: không có nhãn
+            return x, i
+        return x, int(self.nhan[i])
+\end{minted}
+\column{0.40\textwidth}
+\begin{itemize}
+  \item \code{\_\_init\_\_}: nhận danh sách đường dẫn và nhãn, chưa đọc ảnh
+  \item \code{\_\_len\_\_}: số mẫu
+  \item \code{\_\_getitem\_\_(i)}: đọc ảnh thứ $i$, biến đổi, trả về \code{(x, y)}
+\end{itemize}
+\textbf{Vì sao đọc từng ảnh?} 10\,000 ảnh $224\times224\times3$ dạng \code{float32} chiếm khoảng 6 GB nếu nạp hết vào RAM.
+
+\vspace{4pt}
+\textbf{Mỗi lớp một thư mục:} dùng sẵn \code{ImageFolder("train", transform=tf)} của \code{torchvision.datasets}. \code{class\_to\_idx} cho biết tên lớp ứng với số nào.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Biến đổi ảnh: \code{Resize}, \code{ToTensor}, \code{Normalize}}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+from torchvision import transforms as T
+
+MEAN = [0.485, 0.456, 0.406]   # của ImageNet
+STD  = [0.229, 0.224, 0.225]
+
+tf_test = T.Compose([
+    T.Resize((128, 128)),
+    T.ToTensor(),       # HxWxC 0..255 -> CxHxW 0..1
+    T.Normalize(MEAN, STD),
+])
+\end{minted}
+\textbf{Ví dụ:} pixel đỏ có giá trị 200
+\[
+\frac{200}{255} = 0{,}784
+\qquad
+\frac{0{,}784 - 0{,}485}{0{,}229} = 1{,}31
+\]
+\column{0.44\textwidth}
+\begin{itemize}
+  \item \code{Resize}: ảnh cùng cỡ mới xếp được thành batch. \code{Resize(128)} chỉ đổi cạnh ngắn, nên ảnh khác tỷ lệ vẫn khác cỡ
+  \item \code{ToTensor}: đưa kênh lên trước và chia 255
+  \item \code{Normalize}: trừ mean, chia std theo từng kênh, giúp huấn luyện ổn định
+\end{itemize}
+\begin{alertblock}{Train và test phải giống nhau}
+Cùng cỡ ảnh, cùng mean và std. Mạng pretrained cần đúng mean, std của lúc pretrain.
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tăng cường dữ liệu (data augmentation)}
+\begin{columns}[T]
+\column{0.50\textwidth}
+Mỗi epoch, mỗi ảnh học bị biến đổi ngẫu nhiên một chút. Mô hình ít khi gặp lại đúng một ảnh nên khó học thuộc.
+\begin{minted}{python}
+tf_train = T.Compose([
+    T.Resize((128, 128)),
+    T.RandomHorizontalFlip(p=0.5),
+    T.RandomRotation(10),
+    T.ColorJitter(0.2, 0.2),
+    T.ToTensor(),
+    T.Normalize(MEAN, STD),
+])
+\end{minted}
+Chỉ dùng cho tập học. Validation và test dùng \code{tf\_test}, không có bước ngẫu nhiên.
+\column{0.46\textwidth}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{2.6cm}}
+\toprule
+Phép biến đổi & Mô phỏng \\
+\midrule
+\code{RandomHorizontalFlip} & ảnh soi gương \\
+\code{RandomRotation(d)} & nghiêng $\pm d$ độ \\
+\code{RandomResizedCrop} & vật to nhỏ, lệch khung \\
+\code{ColorJitter} & độ sáng, tương phản \\
+\code{GaussianBlur} & ảnh mờ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{alertblock}{Biến đổi có giữ nguyên nhãn không?}
+Lật ngang số 2 thì không còn là số 2. Xoay 180° số 6 thành số 9. Đổi màu sẽ làm mất thông tin nếu các lớp khác nhau ở màu.
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Chia validation và gom batch}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+from sklearn.model_selection import train_test_split
+from torch.utils.data import DataLoader
+
+a_hoc, a_val, y_hoc, y_val = train_test_split(
+    paths, y, test_size=0.2,
+    stratify=y, random_state=SEED)
+
+dl_hoc = DataLoader(
+    AnhDataset(a_hoc, y_hoc, tf_train),
+    batch_size=64, shuffle=True)
+dl_val = DataLoader(
+    AnhDataset(a_val, y_val, tf_test), batch_size=128)
+dl_test = DataLoader(
+    AnhDataset(a_test, None, tf_test), batch_size=128)
+
+x, yb = next(iter(dl_hoc))
+x.shape, yb.shape    # [64, 3, 128, 128], [64]
+\end{minted}
+\column{0.42\textwidth}
+\begin{itemize}
+  \item Mạng học lâu nên thường dùng một tập validation 10 đến 20\% thay cho 5 fold
+  \item \code{shuffle=True} chỉ cho tập học. Test giữ nguyên thứ tự để khớp với id
+  \item 5\,000 ảnh, batch 64: $\lceil 5000/64 \rceil = 79$ bước mỗi epoch
+\end{itemize}
+\textbf{Khi nào không chia ngẫu nhiên?}
+\begin{itemize}
+  \item Nhiều ảnh của cùng một người hay một vật: chia theo nhóm, như bài OJIA
+  \item Có ảnh trùng nhau: bỏ bớt trước khi chia
+\end{itemize}
+\end{columns}
+\end{frame}

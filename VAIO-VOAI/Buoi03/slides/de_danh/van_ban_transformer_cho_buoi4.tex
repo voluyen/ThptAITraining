@@ -1,3 +1,5 @@
+% Để dành cho Buổi 4 (khung 6 buổi): tách từ slides Buổi 3 bản 4 buổi, không biên dịch trong main.tex.
+% Sơ đồ đi kèm: ../diagrams/transformer_text.pdf
 % ======================= PHẦN 4: TRANSFORMER CHO VĂN BẢN =======================
 \section{Transformer cho văn bản}
 
@@ -216,4 +218,31 @@ tok = AutoTokenizer.from_pretrained(
 TF-IDF làm mốc $\to$ vector câu + LR $\to$ fine-tune. Chỉ giữ bước sau khi validation tốt lên rõ và vẫn kịp thời gian.
 \end{block}
 \end{columns}
+\end{frame}
+
+% ----------------------- Bài luyện tập văn bản -----------------------
+\begin{frame}{Bài 3 · The Hieroglyph Hunter}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}\small
+  \item Kho khoảng 1\,000 câu tiếng Anh (\code{train\_data.csv}): câu mô tả, thành ngữ, và nhiều câu gây nhiễu (trích \textit{Alice in Wonderland})
+  \item \code{support\_examples.csv}: vài cặp chuỗi emoji $\to$ \code{sentence\_id} để hiểu cách ra đề
+  \item Với mỗi chuỗi emoji của test, chọn \textbf{một} câu khớp nghĩa nhất
+  \item Ba mức (ẩn): nghĩa đen, thành ngữ, tiếng lóng (ví dụ trong đề: emoji chiếc mũ lưỡi trai nghĩa là ``That is a lie'')
+  \item Metric: \textbf{accuracy}; $<$ 0,3: 0 điểm; 0,3--0,75: 10--90; $>$ 0,75: 100 điểm
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}\small
+  \item Emoji là ký tự Unicode; mỗi ký tự có tên chuẩn (module \code{unicodedata})
+  \item Tokenizer xử lý emoji ra sao: có thành \code{[UNK]}?
+  \item Vector câu từ Transformer pretrained, mean pooling
+  \item Cosine similarity, tìm kiếm ngữ nghĩa, top-$k$
+  \item Đo accuracy@1 trên các cặp ví dụ có sẵn
+  \item TF-IDF / so khớp từ làm mốc so sánh
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/nitro/pre-iaio-2026/4/view}}
 \end{frame}

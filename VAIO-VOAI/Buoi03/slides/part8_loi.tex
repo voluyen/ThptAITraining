@@ -1,0 +1,45 @@
+% ======================= PHẦN 8: LỖI THƯỜNG GẶP =======================
+\section{Lỗi thường gặp}
+
+\begin{frame}{Lỗi có thông báo}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+Thông báo (rút gọn) & Nguyên nhân & Sửa \\
+\midrule
+\code{mat1 and mat2 shapes cannot be multiplied (64x8192 and 2048x10)} & số đầu vào của \code{Linear} không khớp cỡ ảnh & tính lại, hoặc dùng \code{AdaptiveAvgPool2d(1)} \\
+\code{expected input[64, 1, 28, 28] to have 3 channels, but got 1} & ảnh xám vào mạng 3 kênh & \code{.convert("RGB")}, hoặc \code{Conv2d(1, ...)} \\
+\code{Expected all tensors to be on the same device} & quên \code{.to(DEVICE)} & chuyển cả mô hình và batch \\
+\code{Target 10 is out of bounds} & nhãn ngoài khoảng $0$ đến $K-1$ & kiểm tra \code{lop2id} và số đầu ra \\
+\code{argument 'target' ... must be Tensor, not tuple} & nhãn còn là chuỗi & đổi bằng \code{lop2id} \\
+\code{stack expects each tensor to be equal size} & ảnh trong batch khác cỡ & \code{Resize((h, w))} \\
+\code{CUDA out of memory} & batch hoặc ảnh quá lớn & giảm \code{batch\_size}, bật AMP, giảm cỡ ảnh \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2pt}
+{\small Đọc dòng cuối của thông báo trước, rồi tìm lên dòng đầu tiên nằm trong file của em. In \code{x.shape}, \code{y.shape}, \code{x.device} ngay trước dòng đó.}
+\end{frame}
+
+\begin{frame}{Lỗi không có thông báo}
+Code chạy hết, file nộp đúng định dạng, nhưng điểm thấp.
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+Lỗi & Dấu hiệu & Cách kiểm tra \\
+\midrule
+Quên \code{model.eval()} & dự đoán hai lần ra hai kết quả & gọi \code{predict} hai lần rồi so \\
+Normalize khác nhau giữa train và test & validation tốt, điểm nộp rất thấp & in \code{x.mean()} của một batch val và một batch test \\
+\code{shuffle=True} ở loader test & điểm nộp như đoán ngẫu nhiên & dự đoán lại tập val qua cùng cách tạo loader, so với điểm cũ \\
+Softmax trước loss & loss giảm chậm, dừng ở mức cao & xem \code{forward} có softmax không \\
+Không nạp lại \code{best.pt} & điểm nộp thấp hơn điểm val đã ghi & chấm lại val ngay trước khi dự đoán test \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2pt}
+Quên \code{torch.no\_grad()} không làm sai kết quả, nhưng dự đoán chậm hơn và dễ hết bộ nhớ.
+\end{frame}

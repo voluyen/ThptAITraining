@@ -1,0 +1,92 @@
+% Đọc thêm (khung 6 buổi, mục Thị giác mở rộng): tách từ slides Buổi 3 bản 4 buổi, không biên dịch trong main.tex.
+
+\begin{frame}{Ba bài toán thị giác}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.2cm}}
+\toprule
+Bài toán & Đầu ra cho một ảnh & Mô hình torchvision & Metric hay gặp \\
+\midrule
+Phân loại & một nhãn (hoặc xác suất từng lớp) & \code{resnet18}, \code{efficientnet\_b0} & accuracy, F1 \\
+Phát hiện vật thể & danh sách hộp $[x_1, y_1, x_2, y_2]$ + nhãn + điểm tin cậy & \code{fasterrcnn\_} \code{resnet50\_fpn} & IoU, mAP \\
+Phân đoạn ngữ nghĩa & một mặt nạ $H\times W$, mỗi pixel một lớp & \code{deeplabv3\_} \code{resnet50} & IoU, Dice, F1 pixel \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Hai mô hình phát hiện, phân đoạn trên được pretrained trên \textbf{COCO}: nhận ra người, xe, chó, mèo\dots{} (Faster R-CNN: 91 mã lớp; DeepLabV3: 21 lớp gồm nền)
+  \item \textbf{mAP}: trung bình độ chính xác trên nhiều ngưỡng điểm tin cậy và IoU; tính bằng thư viện, không cần tự cài
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Đọc đầu ra Faster R-CNN và DeepLabV3}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Phát hiện vật thể}
+\begin{minted}{python}
+from torchvision.models import detection
+det = detection.fasterrcnn_resnet50_fpn(
+          weights="DEFAULT").eval()
+x = T.ToTensor()(img)        # 3 x H x W, 0..1
+with torch.no_grad():
+    out = det([x])[0]        # nhận list ảnh
+out["boxes"]    # K x 4: x1, y1, x2, y2 (pixel)
+out["labels"]   # K: mã lớp COCO
+out["scores"]   # K: điểm tin cậy, giảm dần
+giu = out["scores"] > 0.5
+\end{minted}
+{\small Mô hình tự chuẩn hóa bên trong: chỉ cần \code{ToTensor}.}
+\column{0.46\textwidth}
+\textbf{Phân đoạn}
+\begin{minted}{python}
+from torchvision.models import segmentation
+seg = segmentation.deeplabv3_resnet50(
+          weights="DEFAULT").eval()
+x = tf_imagenet(img).unsqueeze(0)  # 1x3xHxW
+with torch.no_grad():
+    o = seg(x)["out"]        # 1 x 21 x H x W
+mask = o.argmax(1)[0]        # H x W, lớp 0..20
+(mask == 15).float().mean()  # tỷ lệ pixel "người"
+\end{minted}
+{\small Cần chuẩn hóa ImageNet; \code{weights.meta["categories"]} cho tên lớp.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{IoU: đo độ trùng}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\[
+\text{IoU}(A, B) = \frac{|A \cap B|}{|A \cup B|} = \frac{|A\cap B|}{|A| + |B| - |A\cap B|}
+\]
+\begin{center}
+\begin{tikzpicture}[scale=0.42]
+\draw[step=1, gray!25] (0,0) grid (7,7);
+\fill[structure!25] (0,0) rectangle (4,4);
+\fill[gray!35] (2,2) rectangle (6,6);
+\fill[structure!60] (2,2) rectangle (4,4);
+\draw[thick, structure] (0,0) rectangle (4,4);
+\draw[thick, black, dashed] (2,2) rectangle (6,6);
+\node[font=\scriptsize] at (1,0.6) {A};
+\node[font=\scriptsize] at (5.4,5.4) {B};
+\end{tikzpicture}
+\end{center}
+{\small $A = [0,0,4,4]$, $B = [2,2,6,6]$: giao $2\times2 = 4$; hợp $16 + 16 - 4 = 28$; IoU $= 4/28 \approx 0{,}143$.}
+\column{0.46\textwidth}
+\begin{minted}{python}
+def iou_box(a, b):
+    x1, y1 = max(a[0], b[0]), max(a[1], b[1])
+    x2, y2 = min(a[2], b[2]), min(a[3], b[3])
+    giao = max(0, x2 - x1) * max(0, y2 - y1)
+    sa = (a[2] - a[0]) * (a[3] - a[1])
+    sb = (b[2] - b[0]) * (b[3] - b[1])
+    return giao / (sa + sb - giao)
+
+iou_box([0, 0, 4, 4], [2, 2, 6, 6])  # 0.1428...
+
+def iou_mask(m1, m2):   # mảng bool H x W
+    return (m1 & m2).sum() / (m1 | m2).sum()
+\end{minted}
+{\small Đối chiếu: \code{torchvision.ops.box\_iou}. Thường coi là ``phát hiện đúng'' khi IoU $\ge 0{,}5$.}
+\end{columns}
+\end{frame}

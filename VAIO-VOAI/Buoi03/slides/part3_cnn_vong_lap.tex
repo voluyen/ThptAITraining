@@ -1,0 +1,264 @@
+% ======================= PHẦN 3: CNN VÀ VÒNG LẶP HUẤN LUYỆN =======================
+\section{CNN và vòng lặp huấn luyện}
+
+\begin{frame}{Vòng lặp huấn luyện}
+\begin{center}
+\includegraphics[width=0.84\textwidth]{vong_lap}
+\end{center}
+\vspace{-4pt}
+\begin{itemize}
+  \item Mỗi batch: mô hình dự đoán, tính loss, \code{backward()} tính gradient, \code{step()} sửa trọng số
+  \item Hết mỗi epoch: chấm trên validation, nếu tốt hơn thì lưu trọng số (checkpoint)
+  \item Đổi bài toán thì chỉ đổi \code{Dataset}, mô hình và loss. Vòng lặp giữ nguyên
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Mạng tích chập (CNN)}
+\begin{center}
+\includegraphics[width=0.90\textwidth]{cnn}
+\end{center}
+\vspace{-4pt}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{itemize}
+  \item \code{Conv2d}: trượt các bộ lọc nhỏ trên ảnh. Mỗi bộ lọc học cách nhận ra một mẫu (cạnh, góc, kết cấu) và cho ra một kênh
+  \item \code{ReLU}: $\max(0, x)$, để mạng học được quan hệ phi tuyến
+\end{itemize}
+\column{0.46\textwidth}
+\begin{itemize}
+  \item \code{MaxPool2d(2)}: giữ số lớn nhất trong mỗi ô $2\times2$, ảnh nhỏ đi một nửa
+  \item \code{Flatten} rồi \code{Linear}: duỗi thành vector, tính ra $K$ logits
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{CNN nhỏ trong PyTorch}
+\small
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{minted}{python}
+import torch.nn as nn
+
+def khoi(vao, ra):
+    return nn.Sequential(
+        nn.Conv2d(vao, ra, 3, padding=1),
+        nn.BatchNorm2d(ra), nn.ReLU(),
+        nn.MaxPool2d(2))
+
+class CNNNho(nn.Module):
+    def __init__(self, so_lop, kenh=3):
+        super().__init__()
+        self.than = nn.Sequential(
+            khoi(kenh, 32), khoi(32, 64), khoi(64, 128),
+            nn.AdaptiveAvgPool2d(1))
+        self.dau = nn.Sequential(
+            nn.Dropout(0.3), nn.Linear(128, so_lop))
+
+    def forward(self, x):            # N x 3 x 128 x 128
+        x = self.than(x).flatten(1)  # N x 128
+        return self.dau(x)           # N x so_lop
+\end{minted}
+\column{0.40\textwidth}
+\begin{itemize}
+  \item \code{\_\_init\_\_} khai báo các lớp, \code{forward} cho biết dữ liệu đi qua các lớp thế nào
+  \item \code{BatchNorm2d}: chuẩn hóa đầu ra của lớp trước, giúp học nhanh hơn
+  \item \code{Dropout}: tắt ngẫu nhiên 30\% giá trị khi học, chống overfit
+  \item \code{AdaptiveAvgPool2d(1)}: lấy trung bình mỗi kênh. Nhờ vậy đổi cỡ ảnh không phải tính lại số đầu vào của \code{Linear}
+\end{itemize}
+\textbf{Thử shape} bằng dữ liệu giả:
+\begin{minted}{python}
+m = CNNNho(10)
+m(torch.randn(2, 3, 128, 128)).shape
+# torch.Size([2, 10])
+\end{minted}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Thiết bị và seed}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+import random
+
+SEED = 2026
+random.seed(SEED)
+np.random.seed(SEED)
+torch.manual_seed(SEED)
+
+if torch.cuda.is_available():
+    DEVICE = "cuda"
+elif torch.backends.mps.is_available():
+    DEVICE = "mps"
+else:
+    DEVICE = "cpu"
+
+model = CNNNho(K).to(DEVICE)
+\end{minted}
+\column{0.44\textwidth}
+\begin{itemize}
+  \item \code{cuda}: GPU NVIDIA. \code{mps}: GPU của máy Mac chip Apple. \code{cpu}: máy nào cũng có
+  \item Mô hình và từng batch phải nằm trên cùng thiết bị
+  \item Seed giữ nguyên cách chia, trọng số khởi tạo và thứ tự batch. Trên GPU, kết quả giữa các lần chạy vẫn có thể lệch một chút
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Logits, softmax và hàm loss}
+\small
+\begin{columns}[T]
+\column{0.48\textwidth}
+Softmax đổi logits $z_1,\dots,z_K$ thành xác suất:
+\[
+p_k = \frac{e^{z_k}}{\sum_{j} e^{z_j}}
+\]
+Cross-entropy với lớp đúng là $y$: $\;\text{loss} = -\ln p_y$
+\begin{center}
+\small
+\begin{tabular}{lc}
+\toprule
+Xác suất của lớp đúng & Loss \\
+\midrule
+0,9 & 0,105 \\
+0,5 & 0,693 \\
+0,1 & 2,303 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Đoán đều $K$ lớp thì loss $= \ln K$. Với 10 lớp là 2,303.
+\column{0.48\textwidth}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{1.5cm}}
+\toprule
+Bài toán & Loss & Nhãn \\
+\midrule
+$K$ lớp & \code{CrossEntropyLoss} & \code{long}, $[N]$ \\
+2 lớp, 1 logit & \code{BCEWithLogitsLoss} & \code{float}, $[N]$ \\
+hồi quy & \code{MSELoss}, \code{L1Loss} & \code{float}, $[N]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{alertblock}{Không softmax trước loss}
+\code{CrossEntropyLoss} nhận logits và tự tính softmax bên trong.
+\end{alertblock}
+\textbf{Lớp lệch:} tăng trọng số cho lớp ít mẫu
+\begin{minted}{python}
+dem = np.bincount(y_hoc, minlength=K)
+w = torch.tensor(len(y_hoc) / (K * dem)).float()
+loss_fn = nn.CrossEntropyLoss(w.to(DEVICE))
+\end{minted}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Huấn luyện một epoch và dự đoán}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{minted}{python}
+def train_one_epoch(model, loader, loss_fn, opt):
+    model.train()
+    tong = 0.0
+    for x, y in loader:
+        x, y = x.to(DEVICE), y.to(DEVICE)
+        opt.zero_grad()          # xóa gradient cũ
+        loss = loss_fn(model(x), y)
+        loss.backward()          # tính gradient
+        opt.step()               # sửa trọng số
+        tong += loss.item() * len(x)
+    return tong / len(loader.dataset)
+\end{minted}
+\column{0.46\textwidth}
+\begin{minted}{python}
+@torch.no_grad()
+def predict(model, loader):
+    model.eval()
+    ra = []
+    for x, _ in loader:
+        out = model(x.to(DEVICE))
+        ra.append(out.softmax(1).cpu())
+    return torch.cat(ra).numpy()   # N x K
+\end{minted}
+\end{columns}
+\vspace{4pt}
+\begin{itemize}
+  \item \code{model.train()} bật Dropout, \code{model.eval()} tắt Dropout. BatchNorm cũng tính khác nhau ở hai chế độ
+  \item \code{torch.no\_grad()}: không lưu thông tin để tính gradient, nên dự đoán nhanh hơn và tốn ít bộ nhớ hơn
+  \item \code{loss.item()} lấy ra một số Python. Cộng dồn thẳng \code{loss} thì bộ nhớ tăng dần
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Vòng epoch và checkpoint}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+from sklearn.metrics import f1_score
+
+def luu(ten, ep, best):
+    torch.save({"model": model.state_dict(),
+                "opt": opt.state_dict(),
+                "epoch": ep, "best": best}, ten)
+
+best = -1.0
+for ep in range(EPOCHS):
+    l = train_one_epoch(model, dl_hoc, loss_fn, opt)
+    p_val = predict(model, dl_val)
+    m = float(f1_score(y_val, p_val.argmax(1),
+                       average="macro"))
+    print(f"epoch {ep}: loss {l:.4f}  val F1 {m:.4f}")
+    if m > best:
+        best = m
+        luu("best.pt", ep, best)
+    luu("last.pt", ep, best)
+\end{minted}
+\column{0.43\textwidth}
+\begin{itemize}
+  \item Chấm bằng đúng metric của đề
+  \item \code{best.pt}: epoch tốt nhất, dùng để dự đoán test
+  \item \code{last.pt}: để chạy tiếp khi máy tắt giữa chừng
+  \item \code{opt} nhớ thông tin của các bước trước nên phải lưu cùng. Có lịch learning rate và AMP thì lưu thêm \code{sch}, \code{scaler}
+\end{itemize}
+\textbf{Chạy tiếp}
+\begin{minted}{python}
+ck = torch.load("last.pt")
+model.load_state_dict(ck["model"])
+opt.load_state_dict(ck["opt"])
+best = ck["best"]
+bat_dau = ck["epoch"] + 1
+# for ep in range(bat_dau, EPOCHS):
+\end{minted}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Dự đoán test và ghi file nộp}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+ck = torch.load("best.pt", map_location=DEVICE)
+model.load_state_dict(ck["model"])
+p_test = predict(model, dl_test)    # N x K
+idx = p_test.argmax(1)              # chỉ số lớp
+
+sub = pd.DataFrame({
+    "subtaskID": 1,
+    "datapointID": test["id"].values,
+    "answer": [lop[i] for i in idx],  # số -> tên lớp
+})
+assert len(sub) == len(test)
+assert sub["datapointID"].is_unique
+sub.to_csv("submission.csv", index=False)
+print(sub["answer"].value_counts())
+\end{minted}
+\column{0.42\textwidth}
+\textbf{Kiểm tra trước khi nộp}
+\begin{itemize}
+  \item Đủ số dòng, không trùng và không thiếu id
+  \item Dòng $i$ của \code{p\_test} ứng với ảnh thứ $i$ của \code{test}, vì \code{dl\_test} không xáo trộn
+  \item \code{answer} ghi đúng dạng đề yêu cầu: tên lớp hay số
+  \item Mọi ảnh cùng một nhãn thì gần như chắc chắn có lỗi
+\end{itemize}
+\vspace{2pt}
+{\small Lưu \code{p\_val} và \code{p\_test} bằng \code{np.savez} để trộn mô hình và hậu xử lý ở Buổi 6.}
+\end{columns}
+\end{frame}

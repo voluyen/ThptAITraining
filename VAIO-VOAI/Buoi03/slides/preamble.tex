@@ -43,18 +43,18 @@
 % Sơ đồ vẽ bằng skill diagram-design (nguồn: diagrams/*.html, xuất PDF bằng diagrams/xuat_pdf.py)
 \graphicspath{{diagrams/}}
 
-% pgfplots (đường cong loss)
+% pgfplots (đường cong loss, lịch learning rate, dò learning rate)
 \colorlet{barfill}{structure!35}
 \colorlet{barline}{structure}
 
-\title[VAIO Buổi 3 · Học sâu: ảnh, văn bản, âm thanh]{Học sâu: ảnh, văn bản và âm thanh}
-\subtitle{Ôn thực hành VAIO chung kết · Buổi 3/4}
+\title[VAIO Buổi 3 · Ảnh với PyTorch]{Ảnh với PyTorch: huấn luyện an toàn và nhanh}
+\subtitle{Ôn thực hành VAIO chung kết · Buổi 3/6}
 \author{Võ Luyện}
 \institute[Viện Chuyển đổi số]{Viện Chuyển đổi số\\Trường Đại học Công Thương Thành phố Hồ Chí Minh}
 \date{}
 
-% Mục lục hai cột. "Chữa bài tự học" là \section* nên ẩn khỏi mục lục nhưng beamer vẫn đếm là phần 1: cột trái 2-5, cột phải 6-8.
-\newcommand{\toccols}[1][]{\begin{columns}[T]\column{0.46\textwidth}\tableofcontents[#1hideallsubsections,sections={2-5}]\column{0.46\textwidth}\tableofcontents[#1hideallsubsections,sections={6-8}]\end{columns}}
+% Mục lục hai cột. "Chữa bài tự học" là \section* nên ẩn khỏi mục lục nhưng beamer vẫn đếm là phần 1: cột trái 2-5, cột phải 6-10.
+\newcommand{\toccols}[1][]{\begin{columns}[T]\column{0.46\textwidth}\tableofcontents[#1hideallsubsections,sections={2-5}]\column{0.46\textwidth}\tableofcontents[#1hideallsubsections,sections={6-10}]\end{columns}}
 % Mục lục và trang chuyển phần: đầu mỗi \section hiện lại mục lục, phần hiện tại được làm nổi.
 \setbeamertemplate{section in toc}[sections numbered]
 \AtBeginSection[]{%
