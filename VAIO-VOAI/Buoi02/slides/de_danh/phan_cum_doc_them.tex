@@ -1,0 +1,105 @@
+% Đọc thêm (khung 6 buổi): phân cụm trên dữ liệu không nhãn, tách từ slides Buổi 2 bản 4 buổi,
+% không biên dịch trong main.tex.
+
+\begin{frame}{Học không giám sát: học khi không dùng nhãn}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Có giám sát} (đã làm): học quan hệ $X \to y$ từ các cặp có nhãn.
+
+\textbf{Không giám sát}: chỉ có $X$, tìm \textbf{cấu trúc} trong dữ liệu.
+\begin{itemize}
+  \item \textbf{Phân cụm} (K-means): gom các dòng giống nhau thành nhóm
+  \item \textbf{Giảm chiều} (PCA): tóm nhiều cột thành vài cột mới mà vẫn giữ phần lớn thông tin
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Ba cách dùng trong bài thi}
+\begin{enumerate}
+  \item \textbf{Làm đặc trưng} cho mô hình có giám sát: số cụm, khoảng cách tới tâm cụm, vài thành phần PCA
+  \item \textbf{Khám phá dữ liệu}: vẽ dữ liệu nhiều cột trên mặt phẳng 2 chiều
+  \item \textbf{Đề yêu cầu trực tiếp}: subtask ``chia dữ liệu thành $k$ nhóm'' hoặc ``tìm điểm bất thường''
+\end{enumerate}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Chọn số cụm: elbow và silhouette}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.6cm, xlabel={$k$}, ylabel={inertia},
+  xmin=0.5, xmax=8.5, xtick={1,...,8}, grid=major, grid style={gray!20},
+  label style={font=\small}, tick label style={font=\scriptsize}]
+\addplot[structure, thick, mark=*, mark size=1.3pt] coordinates {
+(1,2314)(2,1659)(3,1278)(4,1175)(5,1112)(6,1056)(7,989)(8,932)};
+\draw[neutral, dashed] (axis cs:3,900) -- (axis cs:3,2400);
+\end{axis}
+\end{tikzpicture}
+{\scriptsize Bộ Wine (sklearn, 178 mẫu, 13 cột, đã chuẩn hóa).}
+\column{0.46\textwidth}
+\textbf{Elbow}: vẽ inertia theo $k$; chọn chỗ đường cong ``gãy'' (thêm cụm không giảm nhiều nữa). Ở đây: $k=3$.
+
+\vspace{4pt}
+\textbf{Silhouette} của một điểm:
+\[
+s = \frac{b - a}{\max(a, b)}
+\]
+{\small $a$: khoảng cách TB tới điểm cùng cụm; $b$: tới cụm gần nhất khác. $s$ gần 1: đúng cụm; gần 0: ở ranh giới; âm: có lẽ sai cụm.}
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+$k$ & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+silhouette & 0,26 & \textbf{0,29} & 0,26 & 0,24 & 0,21 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{columns}
+\end{frame}
+
+\begin{frame}{GMM và DBSCAN: khi K-means không hợp}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{GMM} (\code{GaussianMixture})
+\begin{itemize}
+  \item Mỗi cụm là một phân phối chuẩn, có thể dẹt, nghiêng
+  \item Mỗi điểm có \textbf{xác suất} thuộc từng cụm (\code{predict\_proba})
+  \item Chọn số cụm bằng \code{bic()}: càng nhỏ càng tốt
+  \item Tham số: \code{n\_components}, \code{covariance\_type}
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{DBSCAN}
+\begin{itemize}
+  \item Cụm là vùng \textbf{dày đặc}; hình dạng bất kỳ
+  \item Không cần chọn số cụm; điểm lẻ loi có nhãn \code{-1} (nhiễu)
+  \item \code{eps}: bán kính lân cận; \code{min\_samples}: số điểm tối thiểu để thành vùng dày
+  \item Nhạy với \code{eps}; phải chuẩn hóa trước
+\end{itemize}
+\end{columns}
+\vspace{6pt}
+\textbf{So ba cách} trên cùng dữ liệu: số cụm, số điểm nhiễu, silhouette, hình vẽ trên PCA 2D.
+\end{frame}
+
+\begin{frame}[fragile]{Vẽ và mô tả các cụm}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+Z = StandardScaler().fit_transform(X)
+nhan = KMeans(3, n_init=10,
+              random_state=SEED).fit_predict(Z)
+P = PCA(2, random_state=SEED).fit_transform(Z)
+plt.scatter(P[:, 0], P[:, 1], c=nhan, s=8)
+plt.xlabel("PC1"); plt.ylabel("PC2")
+
+# mô tả: trung bình từng cột theo cụm
+X.assign(cum=nhan).groupby("cum").mean()
+pd.Series(nhan).value_counts()
+\end{minted}
+\column{0.44\textwidth}
+\begin{itemize}
+  \item PCA 2D chỉ để \textbf{nhìn}; K-means vẫn chạy trên đủ các cột
+  \item Mô tả cụm bằng \textbf{cột gốc} (chưa chuẩn hóa) để đọc được đơn vị
+  \item Mỗi cụm: cột nào khác hẳn trung bình chung? Đặt tên ngắn, ví dụ ``khách chi nhiều, mua ít lần''
+  \item Ghi kích thước từng cụm: cụm quá nhỏ có thể là nhiễu
+\end{itemize}
+\end{columns}
+\end{frame}

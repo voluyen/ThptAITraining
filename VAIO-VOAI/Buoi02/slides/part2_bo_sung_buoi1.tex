@@ -1,0 +1,78 @@
+% ======================= PHẦN 2: BỔ SUNG BUỔI 1 =======================
+\section{Làm sạch dữ liệu}
+
+\begin{frame}[fragile]{Sửa dữ liệu bẩn}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{minted}{python}
+# 1. dòng trùng
+print(df.duplicated().sum())
+df = df.drop_duplicates(ignore_index=True)
+
+# 2. số lưu dạng chuỗi: "1,200", "950_", "n/a"
+so = (df["gia"].astype(str)
+        .str.replace(r"[^\d.\-]", "", regex=True))
+df["gia"] = pd.to_numeric(so, errors="coerce")
+
+# 3. nhãn viết nhiều kiểu: "Nam", " nam", "male"
+df["gt"] = df["gt"].str.strip().str.lower()
+df["gt"] = df["gt"].replace({"male": "nam"})
+
+# 4. giá trị vô lý: tuổi -4, 999
+vo_ly = ~df["tuoi"].between(0, 120)
+df.loc[vo_ly, "tuoi"] = np.nan
+\end{minted}
+\column{0.40\textwidth}
+\textbf{Cách phát hiện}
+\begin{itemize}
+  \item \code{df.dtypes}: cột đáng lẽ là số lại hiện kiểu chữ
+  \item \code{value\_counts()}: một nhãn xuất hiện dưới nhiều cách viết
+  \item \code{describe()}: min, max ngoài khoảng hợp lý
+\end{itemize}
+\textbf{Lưu ý}
+\begin{itemize}
+  \item Gọi bước 2 đến 4 cho cả train và test
+  \item Chỉ xóa dòng trùng ở train. Test phải giữ đủ số dòng
+  \item Giá trị vô lý đổi thành \code{NaN}, để Pipeline điền như ô thiếu
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Giá trị chỉ có ở test và giá trị hiếm}
+\begin{minted}{python}
+OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=10)
+\end{minted}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Ví dụ:} train có hãng A (50 dòng), B (40 dòng), C (2 dòng), D (1 dòng); test có thêm hãng Z
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & cột A & cột B & cột ``hiếm'' \\
+\midrule
+A & 1 & 0 & 0 \\
+C & 0 & 0 & 1 \\
+D & 0 & 0 & 1 \\
+Z (chỉ có ở test) & 0 & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\column{0.46\textwidth}
+\begin{itemize}
+  \item \code{min\_frequency=10}: gộp các giá trị có dưới 10 dòng vào một cột chung
+  \item \code{"infrequent\_if\_exist"}: giá trị lạ cũng vào cột chung đó
+  \item \code{"ignore"} (Buổi 1): giá trị lạ nhận toàn số 0
+  \item Để mặc định \code{"error"} thì \code{predict} báo lỗi khi gặp giá trị lạ
+\end{itemize}
+\end{columns}
+\vspace{4pt}
+\textbf{Gộp bằng pandas} khi không dùng one-hot, với danh sách giữ lại lấy từ train:
+\begin{minted}{python}
+dem = train["hang"].value_counts()
+giu = dem[dem >= 10].index
+for d in (train, test):
+    d["hang"] = d["hang"].where(d["hang"].isin(giu), "khác")
+\end{minted}
+\end{frame}
+

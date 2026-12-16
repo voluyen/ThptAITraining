@@ -1,0 +1,164 @@
+% ======================= PHẦN 4: GRADIENT BOOSTING =======================
+\section{Gradient boosting}
+
+\begin{frame}{Gradient boosting so với Random Forest}
+\begin{center}
+\includegraphics[width=0.74\textwidth]{boosting}
+\end{center}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Random Forest} (Buổi 1)
+\begin{itemize}
+  \item Các cây học độc lập, mỗi cây học toàn bộ bài toán
+  \item Dự đoán là trung bình của các cây
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Gradient boosting}
+\begin{itemize}
+  \item Các cây nhỏ học nối tiếp, cây sau học phần sai của các cây trước
+  \item Dự đoán là tổng của các cây, mỗi cây nhân với hệ số học $\eta$
+\end{itemize}
+\end{columns}
+\vspace{4pt}
+{\small Trên dữ liệu bảng, boosting thường là mô hình đơn mạnh nhất. Nếu có quá nhiều cây, nó sẽ học thuộc train (overfit).}
+\end{frame}
+
+\begin{frame}{Bốn thư viện boosting}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+Thư viện & Lớp mô hình & Đặc điểm \\
+\midrule
+LightGBM & \code{LGBMClassifier}, \code{LGBMRegressor} & rất nhanh trên dữ liệu lớn \\
+XGBoost & \code{XGBClassifier}, \code{XGBRegressor} & nhiều tham số điều chuẩn \\
+CatBoost & \code{CatBoostClassifier}, \code{...Regressor} & nhận thẳng cột chữ, tham số mặc định đã tốt \\
+scikit-learn & \code{HistGradientBoosting-} \code{Classifier}, \code{...Regressor} & có sẵn cùng sklearn, dùng khi máy thi thiếu ba thư viện trên \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{4pt}
+\begin{itemize}
+  \item Cả bốn gọi \code{fit}, \code{predict}, \code{predict\_proba} giống sklearn và tự xử lý ô thiếu ở cột số
+  \item Tra tham số khi không có mạng: \code{LGBMRegressor?}, \code{help(HistGradientBoostingRegressor)}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Dùng thẳng cột phân loại, không cần one-hot}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{minted}{python}
+# LightGBM, sklearn, XGBoost: đổi sang category.
+# Tập giá trị lấy từ train, dùng chung cho test
+for c in cot_chu:
+    tap = X[c].astype("category").cat.categories
+    X[c] = pd.Categorical(X[c], categories=tap)
+    X_test[c] = pd.Categorical(X_test[c],
+                               categories=tap)
+
+lgb.LGBMRegressor()               # tự nhận category
+HistGradientBoostingRegressor(
+    categorical_features="from_dtype")
+XGBRegressor(enable_categorical=True)
+
+# CatBoost: để nguyên chữ, điền ô thiếu trước
+X[cot_chu] = X[cot_chu].fillna("thiếu")
+CatBoostRegressor(cat_features=cot_chu, verbose=0)
+\end{minted}
+\column{0.40\textwidth}
+\begin{itemize}
+  \item Cây chia các giá trị thành hai nhóm ngay tại nút, nên một lần cắt có thể gom nhiều hãng xe
+  \item Giá trị chỉ có ở test thành \code{NaN} và được xử lý như ô thiếu
+  \item CatBoost tự làm target encoding có chống rò rỉ bên trong
+  \item \code{HistGradientBoosting} chỉ nhận cột có tối đa 255 giá trị. Cột nhiều hơn thì gộp giá trị hiếm hoặc dùng target encoding
+\end{itemize}
+Thử cả ba cách (one-hot, target encoding, cột gốc) rồi chọn theo CV.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Early stopping}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=0.95\linewidth, height=5.0cm, xlabel={số cây}, ylabel={sai số},
+  xmin=0, xmax=100, ymin=0, ymax=1.05, xtick=\empty, ytick=\empty,
+  legend style={font=\scriptsize, at={(0.97,0.60)}, anchor=north east}]
+\addplot[structure, thick, domain=2:100, samples=60] {0.9*exp(-x/18)+0.05};
+\addlegendentry{trên phần học}
+\addplot[black, thick, dashed, domain=2:100, samples=60] {0.75*exp(-x/16)+0.25+0.0035*x};
+\addlegendentry{trên validation}
+\draw[neutral, densely dotted] (axis cs:41.5,0) -- (axis cs:41.5,1.0);
+\node[font=\scriptsize, anchor=west] at (axis cs:42.5,0.95) {tốt nhất};
+\end{axis}
+\end{tikzpicture}
+\par{\scriptsize Hình minh họa, không vẽ từ số liệu thật.}
+\column{0.46\textwidth}
+\begin{itemize}
+  \item Thêm cây thì sai số trên phần học tiếp tục giảm
+  \item Sai số trên validation giảm rồi tăng lại. Từ điểm đó mô hình bắt đầu overfit
+  \item Early stopping chấm điểm trên validation sau mỗi cây. Nếu $k$ cây liên tiếp không tốt hơn thì dừng và giữ số cây tốt nhất
+\end{itemize}
+\vspace{4pt}
+\begin{block}{Lấy validation ở đâu?}
+Trong CV, dùng phần validation của fold. Điểm CV khi đó đẹp hơn thật một chút, vì số cây được chọn trên chính phần dùng để chấm.
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Viết early stopping}
+\begin{columns}[T]
+\column{0.53\textwidth}
+\textbf{LightGBM}: truyền tập validation vào \code{fit}
+\begin{minted}{python}
+import lightgbm as lgb
+m = lgb.LGBMRegressor(n_estimators=5000,
+        learning_rate=0.05, random_state=SEED,
+        verbose=-1)
+m.fit(X_hoc, y_hoc,
+      eval_set=[(X_val, y_val)],
+      callbacks=[lgb.early_stopping(100),
+                 lgb.log_evaluation(0)])
+print(m.best_iteration_)   # số cây tốt nhất
+\end{minted}
+{\small XGBoost: đặt \code{early\_stopping\_rounds=100} khi tạo mô hình. CatBoost: \code{fit(..., eval\_set=(X\_val, y\_val), early\_stopping\_rounds=100)}.}
+\column{0.43\textwidth}
+\textbf{sklearn}: tự tách validation từ dữ liệu \code{fit}
+\begin{minted}{python}
+from sklearn.ensemble import (
+    HistGradientBoostingRegressor)
+m = HistGradientBoostingRegressor(
+    max_iter=2000, learning_rate=0.05,
+    early_stopping=True,
+    validation_fraction=0.1,
+    n_iter_no_change=50,
+    random_state=SEED)
+m.fit(X_hoc, y_hoc)
+print(m.n_iter_)
+\end{minted}
+{\small Không phải truyền \code{X\_val}, nên dùng được ngay trong \code{cross\_val\_score}. Phần 10\% này tách ngẫu nhiên, không theo thời gian hay theo nhóm.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Thứ tự chỉnh tham số}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{c>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.6cm}}
+\toprule
+Bước & Tham số (LightGBM / sklearn) & Ý nghĩa & Cách chỉnh \\
+\midrule
+1 & \code{learning\_rate} & hệ số học $\eta$ & giữ cố định 0,05 khi thử nghiệm \\
+ & \code{n\_estimators} / \code{max\_iter} & số cây tối đa & đặt lớn, để early stopping chọn \\
+\midrule
+2 & \code{min\_child\_samples} / \code{min\_samples\_leaf} & số dòng tối thiểu ở một lá & tăng khi overfit: 20, 50, 100 \\
+ & \code{reg\_lambda} / \code{l2\_regularization} & phạt giá trị lá lớn & thử 0, 1, 10 \\
+ & \code{subsample}, \code{colsample\_bytree} & tỷ lệ dòng, cột mỗi cây được dùng & thử 0,7 đến 0,9 (LightGBM cần thêm \code{subsample\_freq=1}) \\
+\midrule
+3 & \code{num\_leaves} / \code{max\_leaf\_nodes} & số lá mỗi cây & thử 15, 31, 63; nhiều lá thì dễ overfit \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2pt}
+{\small Mỗi lần chỉ đổi một tham số. Điểm thường tăng nhờ đặc trưng tốt nhiều hơn nhờ chỉnh tham số, nên dừng ở bước 2 nếu còn ý tưởng đặc trưng chưa thử.}
+\end{frame}

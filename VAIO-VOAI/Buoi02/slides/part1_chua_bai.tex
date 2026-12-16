@@ -1,11 +1,11 @@
 % ======================= PHẦN 1: CHỮA BÀI TỰ HỌC =======================
 \section*{Chữa bài tự học}
 
-\begin{frame}{CO\textsubscript{2}: ba cách chia cho ba con số rất khác nhau}
+\begin{frame}{CO\textsubscript{2}: kết quả của ba cách chia validation}
 \small
 \begin{columns}[T]
 \column{0.50\textwidth}
-\textbf{Dữ liệu:} 497 địa điểm ở Rwanda, mỗi địa điểm 53 tuần mỗi năm; train là 2019--2020; test là toàn bộ năm 2021, lớp tách ra từ dữ liệu gốc và giữ đáp án.
+Dữ liệu gồm 497 địa điểm ở Rwanda, mỗi địa điểm có 53 tuần mỗi năm. Train là 2019 và 2020. Test là toàn bộ năm 2021, tách từ dữ liệu gốc nên có đáp án để so.
 \begin{center}
 \small
 \begin{tabular}{lc}
@@ -16,52 +16,50 @@ KFold ngẫu nhiên (5 fold) & 24,0 \\
 Hold-out theo năm: học 2019, chấm 2020 & 32,0 \\
 GroupKFold theo địa điểm & 169,5 \\
 \midrule
-\textbf{Test ẩn 2021} (học cả 2019--2020) & \textbf{26,8} \\
+\textbf{Test ẩn 2021} (học cả 2019 và 2020) & \textbf{26,8} \\
 \bottomrule
 \end{tabular}
 \end{center}
 {\scriptsize Cùng mô hình \code{HistGradientBoostingRegressor(max\_iter=300)}, 4 cột: vĩ độ, kinh độ, năm, tuần.}
 \column{0.46\textwidth}
-\textbf{Đọc bảng:}
 \begin{itemize}
-  \item \textbf{Ngẫu nhiên} lạc quan hơn test: tuần 10 và tuần 12 cùng địa điểm gần như giống nhau, chia ngẫu nhiên thì validation luôn có ``hàng xóm'' trong phần học
-  \item \textbf{GroupKFold} sai hẳn: nó giả định test là \textbf{địa điểm mới}, nhưng 100\% dòng test thuộc địa điểm đã có trong train
-  \item \textbf{Theo năm} giống cách đề tách nhất, nhưng chỉ học được một năm nên bi quan hơn test
+  \item Chia ngẫu nhiên cho điểm đẹp hơn test. Tuần 10 và tuần 12 của cùng địa điểm gần như giống nhau, nên dòng validation nào cũng có ``hàng xóm'' trong phần học
+  \item \code{GroupKFold} đo một bài toán khác: dự đoán cho địa điểm mới. Ở đây mọi dòng test đều thuộc địa điểm đã có trong train
+  \item Chia theo năm giống cách đề tách test nhất. Điểm kém hơn test vì mô hình chỉ được học một năm
 \end{itemize}
 \end{columns}
-\vspace{2pt}
-\textbf{Bài học:} trước khi tin một con số CV, hỏi: validation có giống quan hệ giữa train và test không?
+Trước khi tin một điểm CV, kiểm tra xem cách tách validation có giống cách đề tách test không.
 \end{frame}
 
-\begin{frame}{Bảng sai số theo nhóm: chênh lệch có đáng tin không?}
+\begin{frame}{Đọc bảng sai số theo nhóm}
 \begin{columns}[T]
 \column{0.50\textwidth}
-\textbf{Recall của một nhóm} được tính trên $n$ người có tài khoản trong nhóm đó. Nhóm càng nhỏ, con số càng dao động.
+Recall của một nhóm được tính trên $n$ người có tài khoản trong nhóm đó. Nhóm càng nhỏ thì recall càng dao động.
 
 \vspace{4pt}
-Độ dao động ước lượng (sai số chuẩn):
+Ước lượng độ dao động bằng sai số chuẩn:
 \[
 \text{SE} \approx \sqrt{\frac{r\,(1-r)}{n}}
 \]
-{\small $r$: recall đo được; $n$: số mẫu dương của nhóm. Chênh lệch giữa hai nhóm nhỏ hơn khoảng $2\,\text{SE}$ thì có thể chỉ do ngẫu nhiên.}
+{\small $r$ là recall đo được, $n$ là số mẫu dương của nhóm. Nếu hai nhóm chênh nhau ít hơn khoảng $2\,\text{SE}$, chênh lệch đó có thể do ngẫu nhiên.}
 \column{0.46\textwidth}
-\textbf{Ví dụ} (cùng recall 0,4)
+\textbf{Ví dụ:} hai nhóm cùng có recall 0,4
 \begin{center}
 \small
 \begin{tabular}{ccc}
 \toprule
-$n$ dương & SE & khoảng $\pm 2\,$SE \\
+$n$ dương & SE & Khoảng $\pm 2\,$SE \\
 \midrule
-25 & 0,10 & 0,20--0,60 \\
-400 & 0,024 & 0,35--0,45 \\
+25 & 0,10 & 0,20 đến 0,60 \\
+400 & 0,024 & 0,35 đến 0,45 \\
 \bottomrule
 \end{tabular}
 \end{center}
-\textbf{Ba câu hỏi khi đọc bảng:}
+\textbf{Khi đọc bảng, trả lời lần lượt:}
 \begin{enumerate}
   \item Nhóm nào kém nhất, kém bao nhiêu?
   \item Nhóm đó có bao nhiêu mẫu dương?
-  \item Chênh lệch có lớn hơn $2\,$SE không? Có $\Rightarrow$ thử ngưỡng riêng hoặc cân bằng mẫu, đo lại
+  \item Chênh lệch có lớn hơn $2\,$SE không? Nếu có, thử ngưỡng riêng hoặc cân bằng mẫu rồi đo lại
 \end{enumerate}
 \end{columns}
 \end{frame}

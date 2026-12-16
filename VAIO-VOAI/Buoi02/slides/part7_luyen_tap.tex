@@ -1,0 +1,196 @@
+% ======================= PHẦN 7: LUYỆN TẬP TRÊN NITRO AI JUDGE =======================
+\section{Luyện tập}
+
+\begin{frame}[fragile]{Nitro AI Judge: nộp bài và tính điểm}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+Nitro AI Judge (\code{judge.nitro-ai.org}) là nền tảng chấm tự động, có đề thi và đề luyện của nhiều kỳ olympiad AI.
+\begin{itemize}
+  \item Đăng ký tài khoản (Sign Up), mở cuộc thi, chọn bài, rồi tải Train Data, Test Data và Sample Output
+  \item Nộp một file CSV kết quả (bắt buộc). Có ô để tải kèm mã nguồn
+\end{itemize}
+\textbf{Định dạng chung của file kết quả}
+\begin{minted}{text}
+subtaskID,datapointID,answer
+1,1,42
+2,PAT_9050,Neurology
+2,PAT_9051,Cardiology
+\end{minted}
+{\footnotesize Mọi subtask nằm chung một file. Đề quy định riêng \code{datapointID} cho từng subtask.}
+\column{0.46\textwidth}
+\textbf{Từ metric ra điểm:} nội suy tuyến tính giữa hai ngưỡng của đề
+\[
+\text{điểm} = a + (b-a)\,\frac{M - M_{\text{thấp}}}{M_{\text{cao}} - M_{\text{thấp}}}
+\]
+{\small $M$ là metric đạt được. Dưới $M_{\text{thấp}}$ được rất ít hoặc 0 điểm, từ $M_{\text{cao}}$ trở lên được tối đa.}
+
+\vspace{4pt}
+\textbf{Đọc đề và trả lời trước khi viết code}
+\begin{enumerate}\footnotesize
+  \item Có mấy subtask, mỗi subtask bao nhiêu điểm?
+  \item Subtask nào chỉ cần pandas (đếm, trung bình)?
+  \item Metric và hai ngưỡng của subtask mô hình?
+  \item \code{datapointID} và \code{answer} của từng subtask ghi thế nào?
+\end{enumerate}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Bài luyện tập hôm nay}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{1.8cm}}
+\toprule
+Bài & Dữ liệu & Chỗ khó & Metric \\
+\midrule
+\textbf{AutoValue} (bài chính) & bảng, tin rao bán xe & cột chữ lộn xộn, nhiều giá trị & $R^2$ \\
+Code Blue Protocol & bảng có thêm một cột văn bản & hai nhãn cần dự đoán, ngưỡng điểm tối đa rất cao & accuracy, F1 macro \\
+The Golden Card of the Codru & bảng, lịch sử giao dịch đã gộp & nhãn có giá trị ngoại lai, khoảng điểm hẹp & RMSE \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{4pt}
+\begin{itemize}
+  \item Làm AutoValue trước, xong mới sang hai bài còn lại. Bài chưa xong thì làm tiếp ở nhà
+  \item Tắt trợ lý AI và internet, trừ trang nộp bài
+  \item Nộp một baseline sớm, sau đó cải thiện từng bước và nộp bản ensemble
+\end{itemize}
+\end{frame}
+
+\begin{frame}{AutoValue: Predicting Car Prices}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item Tin rao bán xe: hãng, mẫu, năm, động cơ, số xi-lanh, nhiên liệu, số dặm, hộp số, phiên bản, kiểu thân, màu, dẫn động và một số cột khác
+  \item Subtask 1 (20 điểm): tính trung bình giá theo số xi-lanh trên train, nộp giá trị lớn nhất
+  \item Subtask 2 (80 điểm): dự đoán \code{price} cho test
+  \item Metric: $R^2 = 1 - \dfrac{\sum (y - \hat y)^2}{\sum (y - \bar y)^2}$
+\end{itemize}
+{\small $R^2=1$ là đúng hoàn toàn. $R^2=0$ là ngang với luôn đoán trung bình.}
+
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item \code{groupby} cho subtask thống kê
+  \item Tách số từ chuỗi: \code{str.extract}, \code{pd.to\_numeric}
+  \item Cột chữ nhiều giá trị: tần suất, target encoding, cột phân loại gốc
+  \item Nhãn lệch phải: học trên \code{log1p}, đảo lại bằng \code{expm1}
+  \item Gradient boosting, early stopping
+  \item Ensemble các mô hình khác loại
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/cram-school-training-1/3/view}}
+\end{frame}
+
+\begin{frame}{Code Blue Protocol: AI Triage System}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item 12\,000 bệnh nhân train, 3\,000 test. Mỗi người có mô tả triệu chứng (văn bản tự do, có lỗi gõ), tuổi, nhịp tim, huyết áp tâm thu, SpO\textsubscript{2}, nhiệt độ
+  \item Subtask 1 (40 điểm): khoa khám, đoán từ mô tả triệu chứng. Accuracy từ 0,70 đến 0,995
+  \item Subtask 2 (60 điểm): mức khẩn cấp 0, 1, 2, đoán từ mọi cột. F1 macro từ 0,65 đến 0,985
+  \item Ví dụ trong đề: mô tả ``đau ngực dữ dội'' nhưng sinh hiệu ổn định thì mức khẩn cấp chỉ là 0 hoặc 1
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item \code{ColumnTransformer} ghép cột văn bản với cột số (trang sau)
+  \item Xác suất OOF của mô hình văn bản làm đặc trưng cho mô hình khác
+  \item Đặc trưng từ cột số: ngưỡng, tỷ lệ, tương tác
+  \item Gradient boosting
+  \item F1 macro là trung bình F1 của các lớp, lớp ít mẫu cũng có trọng số bằng lớp nhiều mẫu. Thử \code{class\_weight="balanced"}
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/christmas-special-2025/3/view}}
+\end{frame}
+
+\begin{frame}[fragile]{Khi bảng có một cột văn bản}
+\small
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{minted}{python}
+from sklearn.feature_extraction.text import (
+    TfidfVectorizer)
+
+pre = ColumnTransformer([
+    ("txt", TfidfVectorizer(analyzer="char_wb",
+                ngram_range=(2, 5), min_df=2,
+                sublinear_tf=True),
+            "text"),                 # chuỗi
+    ("num", StandardScaler(), cot_so),  # danh sách
+])
+model = make_pipeline(pre,
+            LogisticRegression(max_iter=2000))
+cross_val_score(model, df, y, cv=cv,
+                scoring="f1_macro")
+\end{minted}
+TF-IDF đổi mỗi văn bản thành một dòng số. Mỗi cột ứng với một cụm ký tự, cụm nào có ở quá nhiều văn bản thì bị giảm trọng số. Buổi 4 sẽ học kỹ phần này.
+\column{0.40\textwidth}
+\begin{alertblock}{Viết \code{"text"}, đừng viết \code{["text"]}}
+\code{TfidfVectorizer} cần một dãy chuỗi. Với \code{["text"]}, nó nhận bảng 1 cột và coi tên cột là văn bản duy nhất, nên trả về 1 dòng thay vì $n$ dòng.
+\end{alertblock}
+\begin{itemize}
+  \item Cụm 2 đến 5 ký tự chịu được lỗi gõ: ``headache'' và ``headahce'' vẫn chung nhiều cụm
+  \item Chuẩn hóa cột số để cùng thang với TF-IDF (0 đến 1)
+  \item TF-IDF tạo hàng chục nghìn cột, phần lớn bằng 0. Mô hình tuyến tính học trên dữ liệu này nhanh hơn và thường tốt hơn boosting
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The Golden Card of the Codru}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item Mỗi dòng là một thẻ thanh toán. Các cột đã gộp sẵn từ lịch sử giao dịch và thông tin cửa hàng. Nhãn là điểm trung thành (số thực)
+  \item Subtask 1 (10 điểm): đếm số thẻ theo 4 khoảng nhãn
+  \item Subtask 2 (20 điểm): đếm số thẻ theo 4 khoảng \code{hist\_transactions\_count}
+  \item Subtask 3 (70 điểm): dự đoán điểm trung thành. RMSE từ 4 xuống 3,665, càng nhỏ càng tốt
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item Đếm theo khoảng: \code{pd.cut}, chú ý dấu $<$ và $\le$ ở biên
+  \item RMSE bình phương sai số nên rất nhạy với giá trị ngoại lai. Xem phân phối nhãn trước
+  \item Gradient boosting và các tham số điều chuẩn
+  \item Đặc trưng tỷ lệ, thống kê theo nhóm, ngày tháng
+  \item K-means, PCA làm đặc trưng
+  \item Ensemble. Khoảng điểm hẹp nên cải thiện nhỏ cũng đáng kể, và phải so từng fold
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/rm-olimpiada-ai/simulation-1/2/view}}
+\end{frame}
+
+\begin{frame}{Log thí nghiệm}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{clcccl}
+\toprule
+\# & Thay đổi so với dòng được giữ gần nhất & CV TB & Số fold tốt hơn & Giữ? & Nộp \\
+\midrule
+1 & baseline: one-hot + HGB & \dots & & có & điểm \dots \\
+2 & nhãn \code{log1p} & \dots & \dots/5 & \dots & \\
+3 & thêm một đặc trưng tỷ lệ & \dots & \dots/5 & \dots & \\
+4 & target encoding cho một cột chữ & \dots & \dots/5 & \dots & \\
+5 & trộn thêm Ridge & \dots & \dots/5 & \dots & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{4pt}
+\begin{itemize}
+  \item Mỗi lần chỉ đổi một thứ, giữ nguyên \code{cv} và seed
+  \item Giữ thay đổi khi điểm trung bình tốt lên và ít nhất 4 trên 5 fold cùng tốt lên
+  \item Ghi cả thí nghiệm thất bại để khỏi thử lại
+  \item Cột ``Nộp'' dùng để so CV với điểm trên cổng nộp. Hai số lệch nhiều thì xem lại cách chia validation
+\end{itemize}
+\end{frame}

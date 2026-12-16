@@ -111,16 +111,18 @@ class Svg:
 def tong_quan():
     s = Svg(660, 218, "Bốn nhóm kỹ thuật: thêm gì ở buổi này",
             "Bốn nhóm kỹ thuật nối tiếp; ô vuông cam là kỹ thuật mới của buổi này.")
-    cols = [("Tiền xử lý", "LÀM SẠCH, MÃ HÓA", [("mã hóa, điền thiếu", 0), ("target encoding", 1),
-                                                   ("TF-IDF cho văn bản", 1), ("PCA (giảm chiều)", 1)]),
+    cols = [("Tiền xử lý", "LÀM SẠCH, MÃ HÓA", [("điền thiếu, one-hot", 0), ("sửa dữ liệu bẩn", 1),
+                                                   ("gộp giá trị hiếm", 1), ("target encoding", 1),
+                                                   ("PCA (giảm chiều)", 1)]),
             ("Tạo đặc trưng", "THÊM CỘT", [("tỷ lệ, tương tác", 1), ("thống kê theo nhóm", 1),
-                                           ("tách số từ chuỗi", 1), ("đặc trưng văn bản", 1),
-                                           ("cụm K-means", 1)]),
-            ("Huấn luyện", "MÔ HÌNH, CV", [("chọn cách chia CV", 0), ("gradient boosting", 1),
-                                           ("early stopping", 1), ("dự đoán out-of-fold", 1),
-                                           ("ensemble", 1)]),
+                                           ("tách số từ chuỗi", 1), ("ghép bảng phụ", 1),
+                                           ("khoảng cách cụm", 1)]),
+            ("Huấn luyện", "MÔ HÌNH, CV", [("cách chia CV, OOF", 0), ("gradient boosting", 1),
+                                           ("early stopping", 1), ("trộn có trọng số", 1),
+                                           ("stacking", 1)]),
             ("Hậu xử lý", "RA FILE NỘP", [("đảo log, kẹp miền", 0), ("TB test qua các fold", 1),
-                                          ("log thí nghiệm", 1), ("chọn bản nộp", 1)])]
+                                          ("log thí nghiệm", 1), ("phân tích lỗi", 1),
+                                          ("chọn bản nộp", 1)])]
     x = 12
     for i, (t, sub, items) in enumerate(cols):
         s.box(x, 16, 148, 48, t, sub)
@@ -233,7 +235,7 @@ def pipeline_cum():
     s.save("pipeline_cum")
 
 
-# 6. TF-IDF ---------------------------------------------------------------------------
+# 6. TF-IDF (dùng ở de_danh/van_ban_cho_buoi4.tex) ---------------------------------------------------------------------------
 def tfidf():
     s = Svg(660, 200, "Văn bản → ma trận TF-IDF → mô hình tuyến tính",
             "Văn bản được tách thành từ hoặc chuỗi ký tự, đếm, nhân trọng số IDF, chuẩn hóa thành ma trận thưa rồi vào mô hình.")
@@ -255,25 +257,6 @@ def tfidf():
     s.save("tfidf")
 
 
-# 7. Bậc thang 5 bài -----------------------------------------------------------------
-def bac_thang():
-    s = Svg(660, 222, "Năm bài luyện tập, độ khó tăng dần",
-            "Năm bài trên Nitro AI Judge xếp theo độ khó; mỗi bậc ghi loại dữ liệu và metric.")
-    tasks = [("1", "Gigel &amp; LLMs", "VĂN BẢN · F1"),
-             ("2", "AutoValue", "BẢNG · R²"),
-             ("3", "COVID-19", "VĂN BẢN · F1"),
-             ("4", "Code Blue", "VĂN BẢN + SỐ"),
-             ("5", "Golden Card", "BẢNG · RMSE")]
-    for i, (n, t, sub) in enumerate(tasks):
-        x = 12 + i * 128
-        y = 160 - i * 32
-        s.box(x, y, 124, 50, t, sub, kind="accent" if i == 4 else "node", tsize=14)
-        s.add(f'<rect x="{x}" y="{y + 50}" width="124" height="{210 - y - 50}" fill="{SOFT}"/>')
-        s.text(x + 4, y - 6, f"BÀI {n}", size=11, color=MUTED, mono=True, spacing="0.1em")
-    s.label(12, 22, "DỄ → KHÓ")
-    s.save("bac_thang_5_bai")
-
-
 if __name__ == "__main__":
-    for f in (tong_quan, boosting, target_encoding, oof, pipeline_cum, tfidf, bac_thang):
+    for f in (tong_quan, boosting, target_encoding, oof, pipeline_cum, tfidf):
         f()

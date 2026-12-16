@@ -1,0 +1,173 @@
+% ======================= PHẦN 6: ENSEMBLE ĐA DẠNG =======================
+\section{Ensemble}
+
+\begin{frame}{Dự đoán out-of-fold (OOF)}
+\begin{center}
+\includegraphics[width=0.74\textwidth]{oof_ensemble}
+\end{center}
+\begin{itemize}
+  \item Mỗi dòng train được dự đoán bởi mô hình chưa học dòng đó. Buổi 1 đã làm việc này bằng \code{cross\_val\_predict}
+  \item Trong cùng vòng lặp, mỗi fold dự đoán luôn test. Dự đoán test là trung bình của 5 fold
+  \item Dùng cột OOF để phân tích lỗi, chọn ngưỡng và chọn trọng số ensemble
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Vòng lặp OOF}
+\begin{columns}[T]
+\column{0.58\textwidth}
+\begin{minted}{python}
+from sklearn.base import clone
+oof = np.zeros(len(X))
+pred_test = np.zeros(len(X_test))
+diem = []
+for hoc, val in cv.split(X, y):
+    m = clone(model)                 # mô hình mới
+    m.fit(X.iloc[hoc], y.iloc[hoc])
+    oof[val] = m.predict(X.iloc[val])
+    pred_test += m.predict(X_test) / cv.n_splits
+    diem.append(rmse(y.iloc[val], oof[val]))
+print(np.mean(diem), np.round(diem, 3))
+\end{minted}
+\column{0.38\textwidth}
+\begin{itemize}
+  \item \code{clone} tạo bản sao chưa học, để fold sau không dùng lại mô hình của fold trước
+  \item \code{cv.split} trả về vị trí dòng nên dùng \code{.iloc}
+  \item Với phân loại hai lớp, thay \code{predict} bằng \code{predict\_proba(...)[:, 1]}
+  \item Mọi mô hình dùng chung một \code{cv} (cùng \code{random\_state}). Có vậy mới so được từng fold và ghép được các cột OOF
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Chọn mô hình khác loại để trộn}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{5.9cm}}
+\toprule
+Mô hình & Lớp trong sklearn & Lưu ý \\
+\midrule
+Tuyến tính & \code{Ridge}, \code{Lasso}, \code{LogisticRegression} & chạy nhanh; chỉnh \code{alpha} hoặc \code{C} \\
+SVM & \code{SVR}, \code{SVC} & chậm khi quá khoảng 10\,000 dòng; muốn \code{SVC} trả về xác suất thì bọc trong \code{CalibratedClassifierCV} \\
+MLP & \code{MLPRegressor}, \code{MLPClassifier} & đặt \code{early\_stopping=True}; kết quả thay đổi theo seed \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Cả ba nhóm đều cần điền thiếu, one-hot và chuẩn hóa. Đặt các bước này trong \code{Pipeline}
+  \item Hồi quy: mô hình tuyến tính và MLP có thể đoán ra ngoài khoảng nhãn. Cắt lại bằng \code{np.clip} theo min, max của nhãn train
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Khi nào trộn có lợi?}
+\begin{columns}[T]
+\column{0.52\textwidth}
+Mô hình A, B có độ lớn sai số (RMSE) là $\sigma_A \le \sigma_B$, tương quan giữa hai phần sai là $\rho$. Bản trộn $wA + (1-w)B$ có
+\[
+\text{MSE} = w^2\sigma_A^2 + (1-w)^2\sigma_B^2 + 2w(1-w)\rho\,\sigma_A\sigma_B
+\]
+{\small (coi phần sai có trung bình 0)}
+
+\vspace{4pt}
+Trộn B vào sẽ giảm sai số khi
+\[
+\rho < \frac{\sigma_A}{\sigma_B}
+\]
+B càng yếu thì càng phải sai khác A mới giúp được.
+\column{0.44\textwidth}
+\textbf{Ví dụ:} $\sigma_A = 1$, $\sigma_B = 1{,}2$
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cccc}
+\toprule
+$\rho$ & $w$ tốt nhất & Trộn theo $w$ & TB đều \\
+\midrule
+0,9 & 1 & 1,00 & 1,07 \\
+0,6 & 0,72 & 0,96 & 0,98 \\
+0,3 & 0,63 & 0,87 & 0,89 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Hai mô hình boosting thường có $\rho$ rất gần 1, trộn vào được rất ít
+  \item Trung bình đều có thể kém hơn A chạy một mình (dòng đầu)
+  \item Ước lượng $\rho$ bằng \code{np.corrcoef} trên phần sai \code{oof\_A - y} và \code{oof\_B - y}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Trung bình có trọng số}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\textbf{Hai mô hình:} thử lần lượt 21 trọng số
+\begin{minted}{python}
+best = min((rmse(y, w*oof_A + (1-w)*oof_B), w)
+           for w in np.linspace(0, 1, 21))
+s, w = best
+nop = w * test_A + (1 - w) * test_B
+\end{minted}
+\textbf{Từ ba mô hình:} dùng \code{scipy}
+\begin{minted}{python}
+from scipy.optimize import minimize
+A = np.column_stack([oof_hgb, oof_svr, oof_ridge])
+T = np.column_stack([test_hgb, test_svr, test_ridge])
+k = A.shape[1]
+r = minimize(lambda w: rmse(y, A @ w),
+             np.ones(k) / k, bounds=[(0, 1)] * k,
+             constraints={"type": "eq",
+                 "fun": lambda w: w.sum() - 1})
+nop = T @ r.x
+\end{minted}
+\column{0.42\textwidth}
+\begin{itemize}
+  \item Chọn trọng số trên OOF rồi dùng đúng trọng số đó cho test
+  \item Mô hình nào nhận trọng số gần 0 thì bỏ cho gọn
+  \item Metric là F1 hay accuracy thì điểm thay đổi theo bậc, \code{minimize} không tìm được. Dùng cách thử lần lượt, hoặc tối ưu log loss
+  \item Metric là AUC thì có thể trộn thứ hạng (\code{scipy.stats.rankdata}), vì xác suất của các mô hình có thang khác nhau
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Stacking}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+Một mô hình nhỏ học cách kết hợp các cột OOF.
+\begin{minted}{python}
+from sklearn.linear_model import RidgeCV
+from sklearn.model_selection import (
+    cross_val_predict)
+
+meta = RidgeCV(alphas=np.logspace(-3, 3, 13))
+
+# chấm điểm stacking cũng phải qua CV
+p = cross_val_predict(meta, A, y, cv=cv)
+print(rmse(y, p))
+
+meta.fit(A, y)             # A: các cột OOF
+nop = meta.predict(T)      # T: các cột test
+\end{minted}
+{\small Phân loại: thay bằng \code{LogisticRegression}, các cột của \code{A} là xác suất OOF.}
+\column{0.42\textwidth}
+\textbf{Dữ liệu học} (số minh họa)
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cccc}
+\toprule
+OOF HGB & OOF SVR & OOF Ridge & Nhãn \\
+\midrule
+5,9 & 6,1 & 5,5 & 6,0 \\
+6,8 & 6,4 & 6,9 & 6,6 \\
+\dots & \dots & \dots & \dots \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \code{A} phải là dự đoán OOF. Dùng dự đoán trên chính phần đã học thì mô hình nhỏ sẽ tin mô hình overfit nhất
+  \item Chỉ dùng mô hình đơn giản ở tầng này
+  \item Nếu stacking không tốt hơn thì dùng trung bình có trọng số
+\end{itemize}
+\end{columns}
+\end{frame}

@@ -1,0 +1,188 @@
+% ======================= PHẦN 3: TẠO ĐẶC TRƯNG =======================
+\section{Tạo đặc trưng}
+
+\begin{frame}{Các loại đặc trưng thường dùng}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+Loại & Ví dụ & Khi nào có ích \\
+\midrule
+Tỷ lệ & giá / diện tích, like / (like + dislike) & hai cột chỉ có nghĩa khi đặt cạnh nhau \\
+Tương tác & tuổi $\times$ số năm dùng & ảnh hưởng của cột này phụ thuộc cột kia \\
+Thống kê theo nhóm & số dặm trung bình của cùng hãng xe & cần so một dòng với các dòng cùng nhóm \\
+Tần suất & số lần một giá trị xuất hiện & cột chữ có rất nhiều giá trị khác nhau \\
+Tách từ chuỗi & ``3.5L V6'' thành 3,5 và 6 & số nằm trong cột chữ \\
+Ngày tháng & năm, tháng, thứ, khoảng cách hai ngày & có cột ngày \\
+Cột danh sách & ``Action,Indie'' thành 2 cột 0/1 & một ô chứa nhiều giá trị \\
+Ghép bảng phụ & tổng tiền giao dịch của mỗi khách & đề cho nhiều file \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2pt}
+{\footnotesize Cây quyết định phải cắt rất nhiều lần mới xấp xỉ được phép chia hay phép nhân giữa hai cột, nên tính sẵn các cột này. Mỗi lần thêm đặc trưng, đo CV trước và sau.}
+\end{frame}
+
+\begin{frame}[fragile]{Tỷ lệ, tương tác, thống kê theo nhóm, tần suất}
+\begin{minted}{python}
+def them_dac_trung(df):
+    df = df.copy()
+    df["ty_le"]     = df["a"] / (df["b"] + 1)         # +1: tránh chia cho 0
+    df["tuong_tac"] = df["a"] * df["c"]
+    # thống kê theo nhóm: mỗi dòng nhận trung bình của nhóm mình
+    df["tb_a_nhom"] = df.groupby("nhom")["a"].transform("mean")
+    df["lech_nhom"] = df["a"] - df["tb_a_nhom"]       # cao hay thấp hơn trung bình nhóm
+    # tần suất: giá trị này xuất hiện bao nhiêu lần
+    df["tan_suat"]  = df["nhom"].map(df["nhom"].value_counts())
+    return df
+\end{minted}
+\begin{itemize}
+  \item \code{transform("mean")} trả về một giá trị cho mỗi dòng của \code{df}, còn \code{agg} trả về một dòng cho mỗi nhóm
+  \item Thống kê trên cột đặc trưng không làm lộ nhãn. Thống kê trên nhãn, ví dụ giá trung bình theo hãng, phải tính trong từng fold bằng target encoding
+  \item Tần suất phụ thuộc số dòng. Train và test khác cỡ thì dùng tỷ lệ: \code{value\_counts(normalize=True)}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Tách số từ chuỗi, ngày tháng, cột danh sách}
+\small
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{minted}{python}
+# 1. số nằm trong chữ: "3.5L V6 24V"
+df["dung_tich"] = (df["engine"]
+    .str.extract(r"(\d+\.\d+)L")[0].astype(float))
+# "12,500 mi" -> 12500
+df["km"] = pd.to_numeric(df["mileage"]
+    .str.replace(r"[^\d.]", "", regex=True),
+    errors="coerce")
+
+# 2. ngày tháng
+d = pd.to_datetime(df["ngay"], errors="coerce")
+df["nam"], df["thang"] = d.dt.year, d.dt.month
+df["thu"] = d.dt.dayofweek          # 0 = thứ Hai
+
+# 3. ô chứa danh sách "Action,Indie"
+the_loai = df["genres"].str.get_dummies(sep=",")
+df = df.join(the_loai.add_prefix("g_"))
+\end{minted}
+\column{0.41\textwidth}
+\textbf{Biểu thức chính quy (regex)}
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Mẫu & Khớp với \\
+\midrule
+\code{\textbackslash d} & một chữ số \\
+\code{\textbackslash d+} & một hoặc nhiều chữ số \\
+\code{\textbackslash .} & dấu chấm \\
+\code{[\^{}\textbackslash d.]} & ký tự khác số và dấu chấm \\
+\code{( )} & phần được lấy ra \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \code{errors="coerce"}: ô không đọc được thành \code{NaN}, chương trình không báo lỗi
+  \item Tách xong, xem \code{isna().mean()} để biết tỷ lệ ô tách hỏng
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Ghép bảng phụ bằng \code{groupby().agg()} và \code{merge}}
+\small
+\begin{columns}[T]
+\column{0.57\textwidth}
+\begin{minted}{python}
+# train, test: mỗi khách một dòng
+# gd (giao dịch): mỗi khách nhiều dòng
+tk = (gd.groupby("ma_kh")
+        .agg(so_gd=("so_tien", "size"),
+             tong=("so_tien", "sum"),
+             tb=("so_tien", "mean"))
+        .reset_index())       # mỗi khách một dòng
+
+n = len(train)
+train = train.merge(tk, on="ma_kh", how="left",
+                    validate="many_to_one")
+test  = test.merge(tk, on="ma_kh", how="left",
+                   validate="many_to_one")
+assert len(train) == n
+for d in (train, test):   # khách chưa có giao dịch
+    d["so_gd"] = d["so_gd"].fillna(0)
+\end{minted}
+\column{0.39\textwidth}
+\textbf{Ví dụ}
+\begin{center}
+\small
+\begin{tabular}{cccc}
+\toprule
+Khách & \code{so\_gd} & \code{tong} & \code{tb} \\
+\midrule
+1 & 3 & 150 & 50 \\
+2 & 1 & 200 & 200 \\
+3 & 0 & NaN & NaN \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Ghép thẳng với \code{gd} thì khách 1 lặp thành 3 dòng, nên phải gộp trước
+  \item \code{how="left"} giữ đủ dòng của \code{train}
+  \item \code{validate} báo lỗi nếu \code{tk} có khóa trùng
+  \item Bảng phụ có ngày: chỉ lấy dòng trước thời điểm dự đoán
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ----------------------- Target encoding -----------------------
+\begin{frame}{Target encoding: mã hóa cột chữ bằng nhãn}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+Cột chữ có hàng trăm giá trị (mẫu xe, thành phố) khó mã hóa bằng cách cũ:
+\begin{itemize}
+  \item One-hot tạo hàng trăm cột, phần lớn gần như toàn 0
+  \item Ordinal gán số thứ tự không có ý nghĩa
+\end{itemize}
+Target encoding thay mỗi giá trị bằng trung bình nhãn của các dòng có giá trị đó, rồi làm mượt cho nhóm ít dòng:
+\[
+\text{mã}(c) = \frac{n_c\,\bar{y}_c + m\,\bar{y}}{n_c + m}
+\]
+{\small $n_c$: số dòng của giá trị $c$; $\bar y_c$: trung bình nhãn của nhóm; $\bar y$: trung bình nhãn toàn bộ; $m$: độ mượt. Nhóm nhỏ bị kéo về $\bar y$.}
+\column{0.46\textwidth}
+\textbf{Ví dụ:} nhãn là giá xe (nghìn USD), $\bar y = 30$, $m=2$
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+Mẫu xe & $n_c$ & $\bar y_c$ & Mã \\
+\midrule
+A & 50 & 40 & 39,6 \\
+B & 1 & 90 & 50,0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small B chỉ có 1 xe. Không làm mượt thì mã của B là 90, lấy từ đúng một dòng.}
+\begin{alertblock}{Rò rỉ nhãn}
+Nếu tính trung bình trên toàn bộ train rồi mới chia CV, mã của mỗi dòng đã chứa nhãn của chính nó. Điểm CV sẽ đẹp còn điểm test kém.
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Target encoding trong từng fold}
+\begin{center}
+\includegraphics[width=0.46\textwidth]{target_encoding}
+\end{center}
+\vspace{-4pt}
+\begin{minted}{python}
+from sklearn.preprocessing import TargetEncoder        # sklearn >= 1.3
+te = ColumnTransformer([("te", TargetEncoder(random_state=SEED), cot_nhieu_gia_tri)],
+                       remainder="passthrough")
+model = make_pipeline(te, HistGradientBoostingRegressor(random_state=SEED))
+cross_val_score(model, X, y, cv=cv, scoring="neg_root_mean_squared_error")
+\end{minted}
+\begin{itemize}
+  \item \code{fit\_transform} tự chia phần học thành nhiều phần như sơ đồ, nên đặt \code{TargetEncoder} trong \code{Pipeline} là an toàn
+  \item \code{fit(X, y).transform(X)} không chia như vậy. Đừng gọi kiểu này trên dữ liệu dùng để học
+\end{itemize}
+\end{frame}

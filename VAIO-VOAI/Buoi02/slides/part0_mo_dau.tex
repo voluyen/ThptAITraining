@@ -2,33 +2,32 @@
 
 \begin{frame}{Mục tiêu buổi học}
 \begin{columns}[T]
-\column{0.52\textwidth}
+\column{0.54\textwidth}
 \textbf{Sau buổi này, em tự làm được:}
 \begin{itemize}
-  \item Vượt baseline bằng \textbf{gradient boosting} và \textbf{đặc trưng mới}, đo bằng CV
-  \item Dùng \textbf{phân cụm} (K-means) và \textbf{giảm chiều} (PCA) làm đặc trưng mà không rò rỉ dữ liệu
-  \item Dựng \textbf{baseline văn bản} bằng TF-IDF
-  \item Ghép nhiều mô hình bằng \textbf{dự đoán out-of-fold}
-  \item \textbf{Chọn bản nộp} dựa trên CV, không dựa trên bảng xếp hạng
+  \item Sửa dữ liệu bẩn và xử lý giá trị chỉ có ở test
+  \item Tạo đặc trưng mới, kể cả đặc trưng lấy từ bảng phụ
+  \item Huấn luyện gradient boosting có early stopping, đạt điểm CV tốt hơn baseline Buổi 1
+  \item Ghép các mô hình khác loại bằng dự đoán out-of-fold
+  \item Chọn bản nộp theo điểm CV
 \end{itemize}
-\column{0.44\textwidth}
-\textbf{Luyện tập:} 5 bài thật trên \textbf{Nitro AI Judge} (\code{judge.nitro-ai.org}), độ khó tăng dần
+\column{0.42\textwidth}
+\textbf{Luyện tập trên Nitro AI Judge} (\code{judge.nitro-ai.org})
 \begin{itemize}
-  \item 2 bài dữ liệu bảng
-  \item 2 bài văn bản
-  \item 1 bài văn bản kết hợp cột số
+  \item Bài chính: AutoValue, dự đoán giá xe
+  \item Làm thêm: Code Blue Protocol, The Golden Card of the Codru
 \end{itemize}
 \vspace{4pt}
-\textbf{Cách làm:} mỗi thay đổi ghi một dòng trong \textbf{log thí nghiệm}; chỉ giữ thay đổi làm điểm CV tốt lên.
+Mỗi lần thay đổi, em ghi một dòng vào log thí nghiệm và chỉ giữ thay đổi làm điểm CV tốt lên.
 \end{columns}
 \end{frame}
 
-\begin{frame}{Bốn nhóm kỹ thuật: buổi này thêm gì?}
+\begin{frame}{Các kỹ thuật mới trong quy trình bốn bước}
 \begin{center}
 \includegraphics[width=0.92\textwidth]{tong_quan}
 \end{center}
 \begin{itemize}
-  \item Khung bốn nhóm giữ nguyên; buổi này thêm kỹ thuật vào cả bốn nhóm
-  \item Nguyên tắc không đổi: mọi bước học từ dữ liệu (kể cả PCA, K-means, TF-IDF, target encoding) chỉ \textbf{fit trên phần học của từng fold}
+  \item Quy trình vẫn gồm bốn bước như Buổi 1. Ô vuông cam đánh dấu kỹ thuật học hôm nay
+  \item Bước nào học từ dữ liệu (target encoding, PCA, K-means, chuẩn hóa) thì chỉ \code{fit} trên phần học của từng fold
 \end{itemize}
 \end{frame}

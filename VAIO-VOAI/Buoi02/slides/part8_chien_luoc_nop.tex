@@ -1,0 +1,73 @@
+% ======================= PHẦN 8: CHIẾN LƯỢC NỘP, PHÂN TÍCH LỖI =======================
+\section{Chiến lược nộp và phân tích lỗi}
+
+\begin{frame}{Bảng xếp hạng công khai và điểm cuối cùng}
+\begin{columns}[T]
+\column{0.50\textwidth}
+Nhiều kỳ thi chia test ẩn làm hai phần:
+\begin{itemize}
+  \item Phần công khai (public) được chấm ngay mỗi lần nộp và hiện trên bảng xếp hạng
+  \item Phần riêng (private) chỉ chấm khi kết thúc và quyết định thứ hạng
+\end{itemize}
+Các vòng Cram School trên Nitro làm theo cách này: trong giờ thi chấm trên phần công khai, hết giờ cập nhật bảng xếp hạng bằng phần riêng.
+\column{0.46\textwidth}
+\textbf{Overfit bảng xếp hạng}
+\begin{itemize}
+  \item Phần công khai thường nhỏ nên điểm dao động nhiều
+  \item Nộp nhiều bản rồi giữ bản có điểm công khai cao nhất thì phần lớn là chọn theo may rủi
+  \item CV chấm trên toàn bộ train nên thường đáng tin hơn
+\end{itemize}
+\end{columns}
+\vspace{4pt}
+\begin{block}{Cách dùng hai con số}
+Chọn bản nộp theo CV. Dùng điểm công khai để kiểm tra file đúng định dạng và CV không lệch xa.
+\end{block}
+\end{frame}
+
+\begin{frame}{Trình tự nộp bài}
+\begin{enumerate}
+  \item Nộp baseline sớm để kiểm tra định dạng và có một bản an toàn. Làm luôn các subtask chỉ cần pandas
+  \item Số lần nộp có giới hạn (IAIO 2024 cho tối đa 20 lần), nên chỉ nộp khi CV đã tốt lên
+  \item Mỗi lần nộp, ghi vào log cả điểm CV và điểm trên cổng nộp
+  \item Nếu hai điểm lệch nhau nhiều, xem lại cách chia validation trước khi cải tiến tiếp
+  \item Bản cuối là bản có CV tốt nhất. Nếu được chọn hai bản, lấy thêm một bản khác loại, ví dụ một ensemble và một mô hình đơn
+  \item Trước mỗi lần nộp, kiểm tra file theo checklist Buổi 1: số dòng, tên cột, id, kiểu dữ liệu, giá trị thiếu
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{Xem các dòng dự đoán sai nhiều nhất}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{minted}{python}
+loi = X.assign(y=y, du_doan=oof,
+               sai=(y - oof).abs())
+loi.sort_values("sai", ascending=False).head(20)
+
+# nhóm nào sai nhiều?
+loi.groupby("nhom")["sai"].agg(["size", "mean"])
+# khoảng nhãn nào sai nhiều?
+loi.groupby(pd.qcut(loi["y"], 4))["sai"].mean()
+\end{minted}
+\begin{itemize}
+  \item Dùng dự đoán OOF. Dự đoán trên phần đã học che mất lỗi
+  \item Phân loại: xem ma trận nhầm lẫn và các dòng mô hình đoán sai với xác suất cao
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Từ quan sát đến bước tiếp theo}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.4cm}}
+\toprule
+Quan sát & Thử \\
+\midrule
+Vài dòng có nhãn vô lý & bỏ khỏi phần học, hoặc dùng loss ít nhạy với ngoại lai \\
+Một nhóm sai nhiều hơn hẳn & tạo đặc trưng cho nhóm đó \\
+Sai nhiều ở nhãn lớn & học trên \code{log1p} \\
+Không thấy quy luật & chuyển sang ensemble \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small Nếu bỏ dòng, chỉ bỏ ở phần học. Giữ nguyên phần validation để điểm CV còn so được.}
+\end{columns}
+\end{frame}

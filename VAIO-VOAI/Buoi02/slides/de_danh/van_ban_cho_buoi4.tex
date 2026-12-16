@@ -1,3 +1,5 @@
+% Để dành cho Buổi 4 (khung 6 buổi): tách từ slides Buổi 2 bản 4 buổi, không biên dịch trong main.tex.
+% Sơ đồ đi kèm: ../diagrams/tfidf.pdf
 % ======================= PHẦN 4: VĂN BẢN CƠ BẢN =======================
 \section{Baseline văn bản: TF-IDF}
 
@@ -210,4 +212,53 @@ F1 macro & mất trọn $1/\text{số lớp}$ \\
   \item Xem \code{classification\_report} trên OOF để biết lớp nào kém
 \end{itemize}
 \end{columns}
+\end{frame}
+
+% ----------------------- Bài luyện tập văn bản -----------------------
+\begin{frame}{Bài 1 · Gigel \& LLMs}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item Khoảng 2\,500 văn bản có nhãn \textbf{chủ đề} (thể thao, văn hóa\dots); dự đoán chủ đề cho văn bản test
+  \item Một subtask, 100 điểm
+  \item Metric: \textbf{F1}; F1 $<$ 0,56: 3 điểm; 0,56--0,8: tuyến tính 10--90; F1 $\ge$ 0,8: 100 điểm
+  \item Nộp sai định dạng: 0 điểm, không tính vào số lần nộp
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item Biểu diễn văn bản: túi từ, TF-IDF
+  \item Tách theo từ, theo ký tự; \code{ngram\_range}
+  \item Mô hình tuyến tính cho ma trận thưa
+  \item F1 nhiều lớp: macro, weighted, micro
+  \item \code{StratifiedKFold}: giữ tỷ lệ các lớp trong mỗi fold
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/cram-school-educational-2/2/view}}
+\end{frame}
+
+\begin{frame}{Bài 3 · COVID-19}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\textbf{Đề}
+\begin{itemize}
+  \item Tweet đăng trong đại dịch COVID-19, mỗi tweet có nhãn \code{Sentiment}
+  \item \textbf{Subtask 1} (10 điểm): ngày có nhiều tweet nhất trong train
+  \item \textbf{Subtask 2} (90 điểm): dự đoán \code{Sentiment} cho test
+  \item Metric: \textbf{F1} (đề ghi theo thang 0--100); dưới 30: 5 điểm; 30--55: 20--70; 55--70: 70--85; từ 70: 90 điểm
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Lý thuyết và kỹ thuật liên quan}
+\begin{itemize}
+  \item Đọc ngày: \code{pd.to\_datetime}, \code{dt.date}, \code{value\_counts}
+  \item TF-IDF theo từ và theo ký tự, ghép hai biểu diễn
+  \item Văn bản mạng xã hội: chữ hoa, @tên, \#hashtag, đường link, biểu tượng cảm xúc; ảnh hưởng của \code{lowercase}, \code{token\_pattern}
+  \item LogisticRegression, LinearSVC; tham số \code{C}
+  \item F1 nhiều lớp, \code{classification\_report} trên OOF
+\end{itemize}
+\end{columns}
+\vfill
+{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/intermediate-2/2/view}}
 \end{frame}
