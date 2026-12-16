@@ -6,7 +6,7 @@ Slide: `slides/main.pdf` (49 trang theo số ở chân trang, không tính trang
 
 Phần văn bản và phân cụm của bản 4 buổi nằm ở `slides/de_danh/`: `van_ban_cho_buoi4.tex` dùng cho Buổi 4, `phan_cum_doc_them.tex` là phần đọc thêm.
 
-## Lịch buổi học (3 giờ online, theo khung 6 buổi)
+## Lịch buổi học (3 giờ online, theo khung 7 buổi)
 
 | Thời lượng | Hoạt động | Slide |
 | --- | --- | --- |

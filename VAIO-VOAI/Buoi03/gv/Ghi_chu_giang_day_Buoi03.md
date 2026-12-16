@@ -6,7 +6,7 @@ Slide: `slides/main.pdf` (52 trang theo số ở chân trang, không tính trang
 
 Các phần của bản 4 buổi không còn dạy ở buổi này nằm ở `slides/de_danh/`: `van_ban_transformer_cho_buoi4.tex` và `am_thanh_cho_buoi4.tex` dùng cho Buổi 4 (kèm bài Hieroglyph Hunter, Digit Tags), `thi_giac_doc_them.tex` (Faster R-CNN, DeepLabV3, IoU) là phần đọc thêm.
 
-## Lịch buổi học (3 giờ online, theo khung 6 buổi)
+## Lịch buổi học (3 giờ online, theo khung 7 buổi)
 
 Giáo viên giới thiệu bằng slide, không chạy notebook trên lớp.
 

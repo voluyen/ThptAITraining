@@ -6,13 +6,13 @@ Dec 13, 2026 · cập nhật 17/12/2026 · @Luyện
 
 Sau 7 buổi online (mỗi buổi 3 giờ) và khoảng 5 giờ tự học giữa các buổi, học viên tự viết được trọn quy trình từ dữ liệu thô đến file nộp cho dữ liệu bảng, ảnh, văn bản và âm thanh, cài được các thuật toán tìm kiếm, tác tử và suy luận xác suất, rồi làm một bài thi thử 5 giờ đúng điều kiện chung kết. Trên lớp, từ Buổi 2 giáo viên giới thiệu lý thuyết và kỹ thuật bằng slide, không chạy notebook; học viên tự viết code khi làm bài luyện tập và bài tự học.
 
-**Đã có trong repo:** slides, ghi chú giáo viên (`gv/Ghi_chu_giang_day_BuoiXX.md`) và dữ liệu cho 4 buổi theo khung cũ trong `VAIO-VOAI/Buoi01…Buoi04`; notebook học viên/giáo viên và công cụ chấm cho Buổi 1; bài baseline OJIA trong `VAIO-VOAI/OJIA`. Buổi 1 (đã dạy) khớp với ghi chú giáo viên. Từ Buổi 2, khung chuyển sang 7 buổi (6 buổi chính và Buổi 7 về kỹ thuật nâng cao). Slides Buổi 2 đã sửa theo khung mới và là mẫu trình bày cho các buổi sau; Buổi 3–7 cần sửa hoặc soạn theo bảng sau. Nếu hai nơi lệch nhau thì khung này là bản đúng cho tới khi ghi chú được cập nhật.
+**Đã có trong repo:** slides, ghi chú giáo viên (`gv/Ghi_chu_giang_day_BuoiXX.md`) và dữ liệu cho Buổi 1–4 trong `VAIO-VOAI/Buoi01…Buoi04`; nội dung từng deck và nhật ký thay đổi trong `VAIO-VOAI/TONG_QUAN_DECK.md`; notebook học viên/giáo viên và công cụ chấm cho Buổi 1; bài baseline OJIA trong `VAIO-VOAI/OJIA`. Buổi 1 (đã dạy) khớp với ghi chú giáo viên. Từ Buổi 2, khung chuyển sang 7 buổi (6 buổi chính và Buổi 7 về kỹ thuật nâng cao). Slides Buổi 2–4 đã sửa theo khung mới, trong đó Buổi 2 là mẫu trình bày cho các buổi sau; Buổi 5–7 cần soạn theo bảng sau. Nếu hai nơi lệch nhau thì khung này là bản đúng cho tới khi ghi chú được cập nhật.
 
 | Buổi mới | Lấy tài liệu từ | Cần soạn thêm |
 | --- | --- | --- |
 | 2 – Dữ liệu bảng nâng cao | `Buoi02` (phần dữ liệu bảng), `OJIA` | Đã xong: thêm phần làm sạch dữ liệu, ghép bảng, ensemble đa dạng, stacking |
-| 3 – Ảnh | `Buoi03` (phần ảnh) | AdamW, lịch learning rate, AMP, kiểm tra trước khi chạy dài |
-| 4 – Văn bản và âm thanh | `Buoi02/slides/de_danh/van_ban_cho_buoi4.tex`, `Buoi03` (phần Transformer, âm thanh) | Chuẩn hóa Unicode tiếng Việt, Naive Bayes |
+| 3 – Ảnh | `Buoi03` (phần ảnh) | Đã xong: thêm AdamW, lịch learning rate, AMP, kiểm tra trước khi chạy dài |
+| 4 – Văn bản và âm thanh | `Buoi02/slides/de_danh/van_ban_cho_buoi4.tex`, `Buoi03` (phần Transformer, âm thanh) | Đã xong: thêm chuẩn hóa Unicode tiếng Việt, Naive Bayes |
 | 5 – Tìm kiếm, tác tử, suy luận | `Buoi04/slides/de_danh/*_cho_buoi5.tex`, `Buoi04/gv/Ghi_chu_de_danh_cho_buoi5_buoi6.md` | Bài Bayes/HMM có test case tự tạo |
 | 6 – Hậu xử lý, chốt mô hình, chiến thuật | `Buoi04/slides/de_danh/chien_thuat_cho_buoi6.tex` | Toàn bộ phần hậu xử lý, chốt mô hình cuối, đề thi rút gọn |
 | 7 – Kỹ thuật nâng cao tăng điểm | Nối tiếp slide augmentation, loss, TTA của `Buoi03`; boosting, ensemble của `Buoi02` | Toàn bộ slides và ghi chú giáo viên |

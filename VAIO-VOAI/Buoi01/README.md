@@ -1,10 +1,10 @@
 # Buổi 1 – Dữ liệu bảng: từ dữ liệu thô đến file nộp
 
-Tài liệu Buổi 1 của khung ôn thực hành VAIO chung kết (`../Khung on thuc hanh VAIO chung ket - 4 buoi online-2.md`).
+Tài liệu Buổi 1 của khung ôn thực hành VAIO chung kết (`../../Khung_on_thuc_hanh_VAIO_chung_ket_-_6_buoi_online.md`).
 
 | Nội dung | Đường dẫn |
 | --- | --- |
-| Slide (46 trang, 16:9) | `slides/main.pdf`, nguồn `slides/*.tex`; sơ đồ ở `slides/diagrams/` (nguồn HTML, xuất PDF bằng `xuat_pdf.py`) |
+| Slide (45 trang, 16:9) | `slides/Buoi01_ML_Du_lieu_bang.pdf`, nguồn `slides/*.tex`; sơ đồ ở `slides/diagrams/` (nguồn HTML, xuất PDF bằng `xuat_pdf.py`) |
 | Phiếu hướng dẫn thực hành (có mục tra cứu offline, các việc tiền xử lý) | `Huong_dan_thuc_hanh_Buoi01.md` |
 | Tài liệu tự học (bài CO₂ và notebook 03): TimeSeriesSplit, GroupKFold, cross_val_predict, chỉ số theo nhóm, ngưỡng, class_weight | `Tai_lieu_tu_hoc_Buoi01.md` |
 | Notebook học viên | `hs/01_financial_inclusion_livecode.ipynb`, `hs/02_yield_estimation_thuc_hanh.ipynb`, `hs/03_tu_hoc_sai_so_theo_nhom.ipynb` |

@@ -6,7 +6,7 @@ Slide: `slides/main.pdf` (51 trang theo số ở chân trang, không tính trang
 
 Bản 4 buổi của deck này dạy tìm kiếm, tác tử và suy luận xác suất. Các phần đó nằm ở `slides/de_danh/`: các file `*_cho_buoi5.tex` dùng cho Buổi 5, `chien_thuat_cho_buoi6.tex` dùng cho Buổi 6. Ghi chú đi kèm: `gv/Ghi_chu_de_danh_cho_buoi5_buoi6.md`.
 
-## Lịch buổi học (3 giờ online, theo khung 6 buổi)
+## Lịch buổi học (3 giờ online, theo khung 7 buổi)
 
 Giáo viên giới thiệu bằng slide, không chạy notebook trên lớp.
 
