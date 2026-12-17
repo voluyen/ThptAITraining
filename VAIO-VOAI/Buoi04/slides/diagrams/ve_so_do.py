@@ -118,7 +118,7 @@ def tong_quan():
             ("Huấn luyện", "MÔ HÌNH, VALIDATION", [("StratifiedKFold, OOF", 0), ("NB, LinearSVC", 1),
                                                    ("LogisticRegression", 0), ("fine-tune Transformer", 1),
                                                    ("CNN trên ảnh phổ", 0)]),
-            ("Hậu xử lý", "RA FILE NỘP", [("trộn xác suất", 0), ("chỉ số → tên lớp", 0),
+            ("Hậu xử lý", "RA FILE NỘP", [("blend xác suất", 0), ("chỉ số → tên lớp", 0),
                                           ("kiểm tra file nộp", 0)])]
     x = 12
     for i, (t, sub, items) in enumerate(cols):

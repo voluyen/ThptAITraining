@@ -5,7 +5,7 @@
 \small
 \begin{columns}[T]
 \column{0.50\textwidth}
-Nitro AI Judge (\code{judge.nitro-ai.org}) là nền tảng chấm tự động, có đề thi và đề luyện của nhiều kỳ olympiad AI.
+Nitro AI Judge (\nitro{}) là nền tảng chấm tự động, có đề thi và đề luyện của nhiều kỳ olympiad AI.
 \begin{itemize}
   \item Đăng ký tài khoản (Sign Up), mở cuộc thi, chọn bài, rồi tải Train Data, Test Data và Sample Output
   \item Nộp một file CSV kết quả (bắt buộc). Có ô để tải kèm mã nguồn
@@ -40,19 +40,22 @@ subtaskID,datapointID,answer
 \begin{center}
 \small
 \renewcommand{\arraystretch}{1.35}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{1.8cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}l>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{1.8cm}}
 \toprule
-Bài & Dữ liệu & Chỗ khó & Metric \\
+Bài & Độ khó & Dữ liệu & Chỗ khó & Metric \\
 \midrule
-\textbf{AutoValue} (bài chính) & bảng, tin rao bán xe & cột chữ lộn xộn, nhiều giá trị & $R^2$ \\
-Code Blue Protocol & bảng có thêm một cột văn bản & hai nhãn cần dự đoán, ngưỡng điểm tối đa rất cao & accuracy, F1 macro \\
-The Golden Card of the Codru & bảng, lịch sử giao dịch đã gộp & nhãn có giá trị ngoại lai, khoảng điểm hẹp & RMSE \\
+\baitap{https://judge.nitro-ai.org/competitions/cram-school/cram-school-training-1/3/view}{AutoValue} & \dokho{2} & bảng, tin rao bán xe & cột chữ lộn xộn, nhiều giá trị & $R^2$ \\
+\baitap{https://judge.nitro-ai.org/competitions/cram-school/christmas-special-2025/3/view}{Code Blue Protocol} & \dokho{3} & bảng có thêm một cột văn bản & hai nhãn cần dự đoán, ngưỡng điểm tối đa rất cao & accuracy, F1 macro \\
+\baitap{https://judge.nitro-ai.org/competitions/rm-olimpiada-ai/simulation-1/2/view}{The Golden Card of the Codru} & \dokho{4} & bảng, lịch sử giao dịch đã gộp & nhãn có giá trị ngoại lai, khoảng điểm hẹp & RMSE \\
 \bottomrule
 \end{tabular}
+
+\vspace{3pt}
+{\footnotesize Độ khó từ 1 đến 5 sao, cùng một thang cho các bài Nitro của mọi buổi.}
 \end{center}
 \vspace{4pt}
 \begin{itemize}
-  \item Làm AutoValue trước, xong mới sang hai bài còn lại. Bài chưa xong thì làm tiếp ở nhà
+  \item Độ khó tăng dần, nên làm từ trên xuống. Bài chưa xong thì làm tiếp ở nhà
   \item Tắt trợ lý AI và internet, trừ trang nộp bài
   \item Nộp một baseline sớm, sau đó cải thiện từng bước và nộp bản ensemble
 \end{itemize}
@@ -83,7 +86,7 @@ The Golden Card of the Codru & bảng, lịch sử giao dịch đã gộp & nhã
 \end{itemize}
 \end{columns}
 \vfill
-{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/cram-school-training-1/3/view}}
+{\scriptsize Đề: \linkde{https://judge.nitro-ai.org/competitions/cram-school/cram-school-training-1/3/view}}
 \end{frame}
 
 \begin{frame}{Code Blue Protocol: AI Triage System}
@@ -108,7 +111,7 @@ The Golden Card of the Codru & bảng, lịch sử giao dịch đã gộp & nhã
 \end{itemize}
 \end{columns}
 \vfill
-{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/christmas-special-2025/3/view}}
+{\scriptsize Đề: \linkde{https://judge.nitro-ai.org/competitions/cram-school/christmas-special-2025/3/view}}
 \end{frame}
 
 \begin{frame}[fragile]{Khi bảng có một cột văn bản}
@@ -162,12 +165,11 @@ TF-IDF đổi mỗi văn bản thành một dòng số. Mỗi cột ứng với 
   \item RMSE bình phương sai số nên rất nhạy với giá trị ngoại lai. Xem phân phối nhãn trước
   \item Gradient boosting và các tham số điều chuẩn
   \item Đặc trưng tỷ lệ, thống kê theo nhóm, ngày tháng
-  \item K-means, PCA làm đặc trưng
   \item Ensemble. Khoảng điểm hẹp nên cải thiện nhỏ cũng đáng kể, và phải so từng fold
 \end{itemize}
 \end{columns}
 \vfill
-{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/rm-olimpiada-ai/simulation-1/2/view}}
+{\scriptsize Đề: \linkde{https://judge.nitro-ai.org/competitions/rm-olimpiada-ai/simulation-1/2/view}}
 \end{frame}
 
 \begin{frame}{Log thí nghiệm}
@@ -182,7 +184,7 @@ TF-IDF đổi mỗi văn bản thành một dòng số. Mỗi cột ứng với 
 2 & nhãn \code{log1p} & \dots & \dots/5 & \dots & \\
 3 & thêm một đặc trưng tỷ lệ & \dots & \dots/5 & \dots & \\
 4 & target encoding cho một cột chữ & \dots & \dots/5 & \dots & \\
-5 & trộn thêm Ridge & \dots & \dots/5 & \dots & \\
+5 & blend thêm Ridge & \dots & \dots/5 & \dots & \\
 \bottomrule
 \end{tabular}
 \end{center}

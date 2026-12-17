@@ -96,8 +96,10 @@ opt = torch.optim.AdamW([
   \item Learning rate của thân nhỏ hơn của đầu khoảng 10 lần
   \item Với \code{efficientnet\_b0}: thay \code{m.classifier[1]} bằng \code{nn.Linear(1280, K)}
 \end{itemize}
-\textbf{Dừng ở bước nào?} So trên validation. Ít ảnh và ảnh giống ImageNet thì bước 1 có thể đã đủ. Ảnh y tế, ảnh vẽ khác ImageNet nhiều nên thường phải mở thêm.
+\textbf{Dừng ở bước nào?} So trên validation. Ảnh giống ImageNet thì bước 1 có thể đã đủ. Ảnh y tế, ảnh vẽ thường phải mở thêm.
 \end{columns}
+\vspace{2pt}
+\thucte{\urlUIE}{Google Universal Image Embedding 2022}{học các lớp cuối trước, rồi mới học phần thân.}
 \end{frame}
 
 \begin{frame}[fragile]{Không có GPU: trích đặc trưng một lần}
@@ -131,4 +133,6 @@ cross_val_score(clf, F, y, cv=5, scoring="f1_macro")
 \end{itemize}
 Cách này thường kém fine-tune một chút nhưng có kết quả sớm. Nên dùng làm baseline đầu tiên, kể cả khi có GPU.
 \end{columns}
+\vspace{2pt}
+\thucte{\urlPaw}{PetFinder Pawpularity 2022}{ghép đặc trưng từ nhiều mạng pretrained, học bằng SVR.}
 \end{frame}

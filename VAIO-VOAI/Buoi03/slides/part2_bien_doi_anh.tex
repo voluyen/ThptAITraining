@@ -1,91 +1,5 @@
-% ======================= PHẦN 2: DỮ LIỆU ẢNH =======================
-\section{Dữ liệu ảnh}
-
-\begin{frame}[fragile]{Ảnh trong máy là một mảng số}
-\begin{columns}[T]
-\column{0.50\textwidth}
-\begin{minted}{python}
-from PIL import Image
-import numpy as np
-
-img = Image.open("train/001.jpg").convert("RGB")
-a = np.asarray(img)
-a.shape, a.dtype      # (128, 128, 3) uint8
-a.min(), a.max()      # trong khoảng 0 đến 255
-\end{minted}
-\begin{itemize}
-  \item Ảnh màu có 3 kênh đỏ, lục, lam. Ảnh xám có 1 kênh
-  \item \code{uint8} chỉ chứa 0 đến 255, cộng trừ dễ tràn số. Đổi sang \code{float32} trước khi tính
-\end{itemize}
-\column{0.46\textwidth}
-\textbf{PyTorch đặt kênh lên trước}
-\begin{center}
-\small
-\begin{tabular}{ll}
-\toprule
-Thư viện & Shape \\
-\midrule
-PIL, numpy & $H \times W \times C$ \\
-PyTorch, 1 ảnh & $C \times H \times W$ \\
-PyTorch, 1 batch & $N \times C \times H \times W$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-{\small $N$: số ảnh trong batch, $C$: số kênh, $H$: chiều cao, $W$: chiều rộng}
-
-\vspace{4pt}
-\textbf{Đổi tên lớp thành số} $0, 1, \dots, K-1$
-\begin{minted}{python}
-lop = sorted(train["label"].unique())
-lop2id = {c: i for i, c in enumerate(lop)}
-y = train["label"].map(lop2id).values
-\end{minted}
-\end{columns}
-\end{frame}
-
-\begin{frame}[fragile]{Ảnh không đồng nhất: kiểm tra trước khi huấn luyện}
-\small
-\begin{columns}[T]
-\column{0.54\textwidth}
-\begin{minted}{python}
-def kiem_tra(p):
-    try:
-        with Image.open(p) as im:
-            im.load()              # đọc hết pixel
-            return im.mode, im.size
-    except Exception:
-        return "hỏng", None
-
-tt = pd.DataFrame([kiem_tra(p) for p in paths],
-                  columns=["mode", "size"])
-print(tt["mode"].value_counts())
-print(tt["size"].value_counts().head())
-
-# chỉ bỏ file hỏng ở train
-tot = (tt["mode"] != "hỏng").values
-paths, y = np.array(paths)[tot], np.array(y)[tot]
-\end{minted}
-\column{0.42\textwidth}
-\begin{center}
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{3.6cm}}
-\toprule
-Gặp & Xử lý \\
-\midrule
-\code{RGB} lẫn \code{L}, \code{RGBA}, \code{P} & \code{.convert("RGB")} cho mọi ảnh \\
-toàn ảnh xám & \code{.convert("L")}; mạng pretrained thì RGB \\
-\code{I;16} (xám 16 bit) & đưa về 0 đến 255 trước, vì \code{convert("L")} cắt giá trị trên 255 \\
-nhiều cỡ ảnh & \code{Resize((h, w))} \\
-file hỏng & train: bỏ. Test: vẫn nộp, đoán lớp gặp nhiều nhất \\
-\bottomrule
-\end{tabular}
-\end{center}
-\begin{itemize}
-  \item \code{Image.open} chỉ đọc phần đầu file, \code{load()} mới phát hiện file hỏng
-\end{itemize}
-\end{columns}
-\end{frame}
+% ======================= PHẦN 2: NẠP VÀ TĂNG CƯỜNG ẢNH =======================
+\section{Nạp và tăng cường ảnh}
 
 \begin{frame}[fragile]{\code{Dataset}: trả về một mẫu}
 \small
@@ -157,6 +71,39 @@ Cùng cỡ ảnh, cùng mean và std. Mạng pretrained cần đúng mean, std c
 \end{columns}
 \end{frame}
 
+\begin{frame}[fragile]{Các phép tăng cường qua hình vẽ}
+\small
+\newcommand{\canh}{\fill[structure!15] (-1,-1) rectangle (1,1); \fill[green!35!black!45] (-1,-1) rectangle (1,-0.55);
+  \fill[orange!70] (0.62,0.62) circle (0.2); \fill[black!45] (-0.7,-0.6) rectangle (0.15,0.05);
+  \fill[red!55!black!75] (-0.85,0.05) -- (-0.275,0.55) -- (0.3,0.05) -- cycle; \fill[white] (-0.6,-0.6) rectangle (-0.35,-0.15);}
+\newcommand{\khung}[3]{\begin{scope}[shift={(#1,0)}]\begin{scope}\clip (-1,-1) rectangle (1,1); #3\end{scope}\draw[neutral] (-1,-1) rectangle (1,1);\node[below, align=center] at (0,-1) {#2};\end{scope}}
+\textbf{Nhãn giữ nguyên:} vẫn là ``nhà'' sau mọi phép biến đổi
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, scale=0.98]
+\khung{0}{ảnh gốc}{\canh}
+\khung{2.35}{lật ngang}{\begin{scope}[xscale=-1]\canh\end{scope}}
+\khung{4.7}{xoay 10°}{\fill[black] (-1,-1) rectangle (1,1); \begin{scope}[rotate=10]\canh\end{scope}}
+\khung{7.05}{cắt rồi phóng to}{\begin{scope}[scale=1.5, shift={(0.2,0.2)}]\canh\end{scope}}
+\khung{9.4}{sáng hơn}{\canh \fill[white, opacity=0.5] (-1,-1) rectangle (1,1);}
+\khung{11.75}{che một ô}{\canh \fill[gray!60] (-0.2,-0.5) rectangle (0.5,0.2);}
+\end{tikzpicture}
+\end{center}
+\vspace{-2pt}
+\textbf{Nhãn bị đổi:} không được dùng phép này cho bài đó
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, o/.style={draw=neutral, minimum size=1.15cm, inner sep=0pt}]
+\node[o] (a) at (0,0) {\Huge\sffamily 6}; \node[o] (b) at (2.9,0) {\rotatebox[origin=c]{180}{\Huge\sffamily 6}};
+\draw[->, thick] (a) -- node[above] {xoay 180°} (b); \node[below] at (1.45,-0.6) {số 6 thành số 9};
+\node[o] (c) at (4.9,0) {}; \draw[->, line width=2.5pt, structure] (4.5,0) -- (5.35,0);
+\node[o] (d) at (7.8,0) {}; \draw[->, line width=2.5pt, structure] (8.2,0) -- (7.35,0);
+\draw[->, thick] (c) -- node[above] {lật ngang} (d); \node[below] at (6.35,-0.6) {rẽ phải thành rẽ trái};
+\node[o] (e) at (9.8,0) {}; \fill[green!60!black] (9.8,0) circle (0.36);
+\node[o] (f) at (12.7,0) {}; \fill[red!80!black] (12.7,0) circle (0.36);
+\draw[->, thick] (e) -- node[above] {đổi màu} (f); \node[below] at (11.25,-0.6) {đèn xanh thành đèn đỏ};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
 \begin{frame}[fragile]{Tăng cường dữ liệu (data augmentation)}
 \begin{columns}[T]
 \column{0.50\textwidth}
@@ -188,10 +135,12 @@ Phép biến đổi & Mô phỏng \\
 \bottomrule
 \end{tabular}
 \end{center}
-\begin{alertblock}{Biến đổi có giữ nguyên nhãn không?}
-Lật ngang số 2 thì không còn là số 2. Xoay 180° số 6 thành số 9. Đổi màu sẽ làm mất thông tin nếu các lớp khác nhau ở màu.
+\begin{alertblock}{Trước khi chọn một phép}
+Hiện vài ảnh sau biến đổi. Em còn nhận ra đúng nhãn không?
 \end{alertblock}
 \end{columns}
+\vspace{3pt}
+\thucte{\urlMel}{SIIM-ISIC Melanoma 2020}{dùng 16 phép, gồm lật, xoay, làm mờ, che một ô.}
 \end{frame}
 
 \begin{frame}[fragile]{Chia validation và gom batch}

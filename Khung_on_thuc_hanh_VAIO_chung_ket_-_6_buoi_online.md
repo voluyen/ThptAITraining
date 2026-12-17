@@ -74,22 +74,20 @@ Mục tiêu: bù các kỹ thuật dữ liệu bẩn chưa dạy ở Buổi 1; c
 | Thời lượng | Hoạt động | Nội dung |
 | --- | --- | --- |
 | 5 phút | Mở đầu | Mục tiêu, các kỹ thuật mới trong quy trình bốn bước |
-| 25 phút | Chữa bài và bổ sung Buổi 1 | Vì sao chọn cách chia theo cách đề tách test; đọc bảng recall/F1 và số mẫu từng nhóm (chênh lệch có đáng tin khi nhóm ít mẫu không). Giới thiệu phần chưa có ở Buổi 1: sửa dữ liệu bẩn (số lưu dạng chuỗi, nhãn không thống nhất như "Nam"/"nam", dòng trùng, giá trị vô lý, ngày và số nhiều định dạng); cột hằng, cột trùng, cột lộ đáp án; `handle_unknown` cho giá trị chỉ có ở test; gộp giá trị hiếm thành "khác" |
-| 50 phút | Giới thiệu: tạo đặc trưng và boosting | Đặc trưng tỷ lệ, tương tác, thống kê theo nhóm (trung bình, độ lệch chuẩn, min, max, phân vị), ghép cặp cột chữ, số ô thiếu mỗi dòng, thứ hạng trong nhóm, ngày tháng; bảng gợi ý dấu hiệu nào thì thử kỹ thuật nào; ghép bảng phụ bằng `merge` + `groupby().agg()`; target encoding trong từng fold; LightGBM / XGBoost / CatBoost (tùy môi trường), dự phòng `HistGradientBoosting`; cột phân loại gốc (CatBoost, `categorical_feature`); early stopping; chỉnh tham số theo thứ tự learning rate → điều chuẩn → kích thước cây |
-| 10 phút | Giới thiệu: K-means + PCA làm đặc trưng | Đặt `StandardScaler`, `PCA`, `KMeans` trong `Pipeline` để chỉ fit trên phần train của từng fold; khoảng cách tới tâm cụm làm đặc trưng; cách so điểm CV có và không có đặc trưng mới; permutation importance |
+| 20 phút | Chữa bài và bổ sung Buổi 1 | Chữa miệng khoảng 5 phút, không có slide vì lý thuyết đã dạy ở Buổi 1: vì sao chọn cách chia theo cách đề tách test; đọc bảng recall/F1 và số mẫu từng nhóm. Giới thiệu phần chưa có ở Buổi 1: sửa dữ liệu bẩn (số lưu dạng chuỗi, nhãn không thống nhất như "Nam"/"nam", dòng trùng, giá trị vô lý, ngày và số nhiều định dạng); cột hằng, cột trùng, cột lộ đáp án; `handle_unknown` cho giá trị chỉ có ở test; gộp giá trị hiếm thành "khác" |
+| 60 phút | Giới thiệu: tạo đặc trưng và boosting | Đặc trưng tỷ lệ, tương tác, thống kê theo nhóm (trung bình, độ lệch chuẩn, min, max, phân vị), ghép cặp cột chữ, số ô thiếu mỗi dòng, thứ hạng trong nhóm, ngày tháng; bảng gợi ý dấu hiệu nào thì thử kỹ thuật nào; ghép bảng phụ bằng `merge` + `groupby().agg()`; target encoding trong từng fold; LightGBM / XGBoost / CatBoost (tùy môi trường), dự phòng `HistGradientBoosting`; cột phân loại gốc (CatBoost, `categorical_feature`); early stopping; chỉnh tham số theo thứ tự learning rate → điều chuẩn → kích thước cây; permutation importance |
 | 20 phút | Giới thiệu: ensemble đa dạng | Dự đoán out-of-fold; khi nào trộn có lợi; trộn boosting với mô hình khác loại: Ridge/Lasso hoặc LogisticRegression, SVM (khi dữ liệu nhỏ), MLP (ba loại này cần chuẩn hóa trong `Pipeline`), ExtraTrees; OOF cho bài nhiều lớp; trung bình có trọng số theo dự đoán out-of-fold; stacking bằng Ridge/LogisticRegression |
-| 55 phút | Học viên làm: bài Nitro dữ liệu bảng | Bài chính AutoValue (metric R²); ai xong làm Code Blue Protocol và The Golden Card of the Codru. Mỗi thay đổi một dòng trong log thí nghiệm; chỉ giữ thay đổi làm điểm CV tốt lên; nộp bản ensemble |
-| 15 phút | Chiến lược nộp, phân tích lỗi, giao bài | Nộp baseline sớm; giới hạn số lần nộp (IAIO 2024: tối đa 20); tin CV hơn bảng xếp hạng; xem các dòng dự đoán sai nhiều nhất để chọn bước tiếp theo; giới thiệu kiến thức tự học: hàm `run_cv`, lag và rolling, adversarial validation |
+| 60 phút | Học viên làm: bài Nitro dữ liệu bảng | Theo độ khó tăng dần: AutoValue (2/5 sao, metric R²), Code Blue Protocol (3/5), The Golden Card of the Codru (4/5). Mỗi thay đổi một dòng trong log thí nghiệm; chỉ giữ thay đổi làm điểm CV tốt lên; nộp bản ensemble |
+| 15 phút | Chiến lược nộp, phân tích lỗi, giao bài | Nộp baseline sớm; giới hạn số lần nộp (IAIO 2024: tối đa 20); tin CV hơn bảng xếp hạng; xem các dòng dự đoán sai nhiều nhất để chọn bước tiếp theo; giới thiệu kiến thức tự học: hàm `run_cv`, lag và rolling |
 
 **Tự học (khoảng 5 giờ)**
 
 - [ ] Viết hàm dùng chung `run_cv(model, X, y, X_test, folds)` trả về dự đoán out-of-fold, dự đoán test trung bình và điểm từng fold; lưu cả hai loại dự đoán ra file (dùng lại ở Buổi 6).
 - [ ] Bổ sung bài CO₂: thêm đặc trưng lag và rolling theo từng địa điểm, luôn `shift` trước `rolling` để không dùng thông tin tương lai; so điểm CV theo thời gian trước và sau.
 - [ ] Làm bài baseline OJIA (`VAIO-VOAI/OJIA/baseline_credit_score.ipynb`, Nitro "Simulare OJIA 1: Credit Score"): subtask thống kê trên dữ liệu thô, rồi phân loại 3 lớp trên dữ liệu bẩn; chia validation theo `Customer_ID` vì một khách hàng xuất hiện nhiều tháng. Cải thiện bằng đặc trưng tổng hợp theo khách hàng (`groupby().agg()`), LightGBM/CatBoost, ensemble.
-- [ ] Adversarial validation trên OJIA hoặc AutoValue: huấn luyện mô hình phân biệt dòng train với dòng test, xem cột nào gây lệch.
 - [ ] Kiểm tra thư viện boosting nào chạy được khi đã ngắt mạng; luyện cả phương án chỉ dùng sklearn.
 - [ ] Làm tiếp các bài Nitro dữ liệu bảng chưa xong.
-- [ ] Bổ sung template: làm sạch dữ liệu, ghép bảng, tạo đặc trưng, boosting, K-means/PCA, ensemble, stacking.
+- [ ] Bổ sung template: làm sạch dữ liệu, ghép bảng, tạo đặc trưng, boosting, ensemble, stacking.
 
 Nộp trước Buổi 3: notebook OJIA kèm log thí nghiệm, bản nộp đã chọn và lý do, cùng dự đoán out-of-fold và test đã lưu.
 
@@ -100,12 +98,12 @@ Mục tiêu: tự viết vòng lặp huấn luyện phân loại ảnh có trans
 | Thời lượng | Hoạt động | Nội dung |
 | --- | --- | --- |
 | 5 phút | Mở đầu | Mục tiêu, bốn nhóm kỹ thuật, từ vựng học sâu |
-| 15 phút | Chữa bài | Log thí nghiệm OJIA, cách chia theo khách hàng, đặc trưng tổng hợp |
-| 45 phút | Giới thiệu: pipeline ảnh | `Dataset` / `DataLoader`; xử lý ảnh không đồng nhất (đưa về RGB hoặc xám thống nhất, bỏ file hỏng, cùng kích thước); transforms (resize, normalize, augmentation cơ bản); CNN nhỏ; vòng lặp train/val viết tay; checkpoint tốt nhất lưu cả optimizer; dự đoán test; xuất file nộp |
-| 25 phút | Giới thiệu: transfer learning và cài đặt huấn luyện | Mô hình pretrained của torchvision (resnet18, efficientnet\_b0), đóng băng rồi mở dần; AdamW + weight decay; lịch cosine hoặc OneCycle có warmup; mixed precision (AMP); trích đặc trưng + LogisticRegression; TTA; dự phòng CNN nhỏ khi không có trọng số |
-| 15 phút | Giới thiệu: kiểm tra trước khi chạy dài | Overfit một batch (loss phải về gần 0); dò learning rate; vẽ loss train/val mỗi epoch để thấy overfit/underfit; thử trên tập con trước |
-| 55 phút | Học viên làm: bài Nitro ảnh có bấm giờ | Bài 1 Brain Anomaly Detection (ảnh xám nhị phân), ai xong làm Down the Rabbit Hole (53 lớp). Gabi's coloring book (phân cụm ảnh) dành cho học viên khá hoặc tự học. Nếu mạng lớp yếu, dùng bộ CIFAR-10 cắt nhỏ giáo viên chuẩn bị |
-| 20 phút | Chữa lỗi, giao bài | Sai shape, quên chuyển `device`; quên `model.eval()` và `torch.no_grad()`; normalize khác nhau giữa train và test |
+| 15 phút | Chữa bài và làm sạch ảnh | Chữa miệng khoảng 5 phút, không có slide: log thí nghiệm OJIA, cách chia theo khách hàng, đặc trưng tổng hợp. Ảnh là mảng số; xử lý ảnh không đồng nhất (đưa về RGB hoặc xám thống nhất, bỏ file hỏng, cùng kích thước); ảnh trùng và nhãn mâu thuẫn |
+| 45 phút | Giới thiệu: pipeline ảnh | `Dataset` / `DataLoader`; transforms (resize, normalize, augmentation cơ bản); CNN nhỏ; vòng lặp train/val viết tay; checkpoint tốt nhất lưu cả optimizer; dự đoán test; xuất file nộp |
+| 35 phút | Giới thiệu: transfer learning, cài đặt và kiểm tra huấn luyện | Mô hình pretrained của torchvision (resnet18, efficientnet\_b0), đóng băng rồi mở dần; AdamW + weight decay; lịch cosine hoặc OneCycle có warmup; mixed precision (AMP); trích đặc trưng + LogisticRegression; dự phòng CNN nhỏ khi không có trọng số. Kiểm tra trước khi chạy dài: overfit một batch (loss phải về gần 0), dò learning rate, vẽ loss train/val mỗi epoch để thấy overfit/underfit, thử trên tập con trước; bảng gợi ý dấu hiệu nào thì thử kỹ thuật nào |
+| 10 phút | Giới thiệu: TTA và ensemble | TTA; trộn mạng fine-tune với mô hình trên đặc trưng; ví dụ từ các bài giải nhất về ảnh |
+| 55 phút | Học viên làm: bài Nitro ảnh có bấm giờ | Theo độ khó tăng dần: Brain Anomaly Detection (1/5 sao, ảnh xám nhị phân), Down the Rabbit Hole (2/5, 53 lớp), Gabi's coloring book (4/5, phân cụm ảnh). Bài chưa xong thì tự học. Nếu mạng lớp yếu, dùng bộ CIFAR-10 cắt nhỏ giáo viên chuẩn bị |
+| 15 phút | Phân tích lỗi, giao bài | Xem các ảnh đoán sai mà mô hình chắc chắn nhất để chọn bước tiếp theo; sai shape, quên chuyển `device`; quên `model.eval()` và `torch.no_grad()`; normalize khác nhau giữa train và test |
 
 **Tự học (khoảng 5 giờ)**
 
@@ -129,7 +127,7 @@ Mục tiêu: có baseline phân loại văn bản tiếng Việt chạy trên CP
 | 45 phút | Giới thiệu: baseline văn bản | Chuẩn hóa Unicode `unicodedata.normalize("NFC", s)`; xử lý teencode, URL, emoji; `TfidfVectorizer` theo từ và theo ký tự (char n-gram, hữu ích khi không có công cụ tách từ); MultinomialNB, LogisticRegression, LinearSVC; cross-validation; trộn các mô hình; xuất file nộp |
 | 30 phút | Giới thiệu: Transformer và vector câu | Fine-tune Transformer khi máy có sẵn mô hình và được phép: tokenizer, độ dài tối đa (văn bản dài thì giữ phần đầu và phần cuối), vài epoch với learning rate nhỏ, loss có trọng số khi lệch lớp; phương án CPU: vector câu + LogisticRegression; ước lượng thời gian trước khi chạy |
 | 15 phút | Giới thiệu: âm thanh | Đưa về cùng tần số lấy mẫu, cắt hoặc đệm cùng độ dài, chuẩn hóa âm lượng; chuyển thành ảnh phổ mel bằng torchaudio rồi dùng lại pipeline CNN của Buổi 3 |
-| 55 phút | Học viên làm: bài Nitro văn bản có bấm giờ | Bài chính Gigel & LLMs (phân loại văn bản), ai xong làm tweet nhiễu nhiều lớp (COVID-19). Hieroglyph Hunter (vector câu) và Digit Tags (âm thanh) dành cho học viên khá hoặc tự học |
+| 55 phút | Học viên làm: bài Nitro văn bản có bấm giờ | Theo độ khó tăng dần: Gigel & LLMs (1/5 sao, phân loại văn bản), COVID-19 (2/5, tweet nhiễu nhiều lớp), Hieroglyph Hunter (3/5, vector câu), Digit Tags (5/5, âm thanh). Bài chưa xong thì tự học |
 | 20 phút | Chữa lỗi, giao bài | Tokenizer không khớp mô hình; cắt mất nội dung; quên chuẩn hóa test giống train; so điểm trước và sau chuẩn hóa NFC |
 
 **Tự học (khoảng 5 giờ)**
@@ -161,7 +159,7 @@ Mục tiêu: chỉ với Python và numpy, học viên tự cài và qua test ca
 **Tự học (khoảng 5 giờ)**
 
 - [ ] Viết lại A\* từ trí nhớ; mục tiêu dưới 15 phút.
-- [ ] Làm Nitro bài 2 (ANPC) và bài 3 (Markov Maze) nếu chưa xong; học viên khá làm thêm bài 4 (Vector War) và bài 5 (The Stochastic Rift).
+- [ ] Làm Nitro bài 2 (ANPC) và bài 3 (Markov Maze) nếu chưa xong, rồi làm tiếp theo độ khó tăng dần: bài 4 (Vector War), bài 5 (The Stochastic Rift).
 - [ ] Tìm kiếm ràng buộc và đối kháng: Sudoku bằng backtracking, N-hậu bằng simulated annealing; minimax có alpha-beta cho tic-tac-toe.
 - [ ] Suy diễn theo luật: tự viết forward chaining cho một tập luật nhỏ (ví dụ hệ chẩn đoán lỗi máy tính), in chuỗi suy diễn dẫn tới kết luận.
 - [ ] Bổ sung template tìm kiếm, value iteration, Bayes/HMM, minimax.

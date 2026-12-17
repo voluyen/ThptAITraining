@@ -1,5 +1,5 @@
-% ======================= PHẦN 8: LỖI THƯỜNG GẶP =======================
-\section{Lỗi thường gặp}
+% ======================= PHẦN 8: KIỂM TRA BẢN NỘP VÀ PHÂN TÍCH LỖI =======================
+\section{Kiểm tra bản nộp và phân tích lỗi}
 
 \begin{frame}{Lỗi có thông báo}
 \begin{center}
@@ -42,4 +42,46 @@ Không nạp lại \code{best.pt} & điểm nộp thấp hơn điểm val đã g
 \end{center}
 \vspace{2pt}
 Quên \code{torch.no\_grad()} không làm sai kết quả, nhưng dự đoán chậm hơn và dễ hết bộ nhớ.
+\end{frame}
+
+\begin{frame}[fragile]{Xem các ảnh dự đoán sai nhiều nhất}
+\small
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+import matplotlib.pyplot as plt
+loi = pd.DataFrame({"anh": a_val, "that": y_val,
+                    "doan": p_val.argmax(1),
+                    "tin": p_val.max(1)})
+sai = loi[loi["that"] != loi["doan"]]
+sai = sai.sort_values("tin", ascending=False)
+
+fig, ax = plt.subplots(3, 4, figsize=(10, 8))
+for o, r in zip(ax.flat, sai.itertuples()):
+    o.imshow(Image.open(r.anh).convert("RGB"))
+    o.set_title(f"{lop[r.that]} -> {lop[r.doan]}")
+
+# cặp lớp nào hay bị nhầm?
+pd.crosstab(loi["that"], loi["doan"])
+\end{minted}
+{\small Xếp theo \code{tin}: ảnh sai mà mô hình lại rất chắc chắn lên đầu. Đó thường là ảnh sai nhãn hoặc mô hình nhìn nhầm chỗ.}
+\column{0.44\textwidth}
+\textbf{Từ quan sát đến bước tiếp theo}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.5cm}}
+\toprule
+Quan sát & Thử \\
+\midrule
+Ảnh sai nhãn & sửa hoặc bỏ khỏi phần học \\
+Hai lớp giống nhau bị nhầm & tăng cỡ ảnh, bớt augmentation che mất chi tiết \\
+Vật bị cắt mất & bỏ \code{CenterCrop}, dùng \code{Resize((h, w))} \\
+Sai nhiều ở ảnh tối, mờ & thêm phép tương ứng khi học \\
+Lớp ít mẫu sai nhiều & trọng số trong loss \\
+Không thấy quy luật & chuyển sang blending \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{columns}
 \end{frame}

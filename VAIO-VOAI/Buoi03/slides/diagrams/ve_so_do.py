@@ -111,14 +111,14 @@ class Svg:
 def tong_quan():
     s = Svg(660, 218, "Bốn nhóm kỹ thuật cho bài ảnh",
             "Bốn nhóm kỹ thuật nối tiếp; ô vuông cam là kỹ thuật mới của buổi này.")
-    cols = [("Tiền xử lý", "ĐƯA VỀ TENSOR", [("lọc ảnh hỏng", 1), ("cùng số kênh, cùng cỡ", 1),
+    cols = [("Tiền xử lý", "ĐƯA VỀ TENSOR", [("lọc ảnh hỏng, trùng", 1), ("cùng số kênh, cùng cỡ", 1),
                                                 ("chuẩn hóa từng kênh", 1), ("tăng cường dữ liệu", 1)]),
             ("Tạo đặc trưng", "TỪ PIXEL", [("CNN tự học đặc trưng", 1), ("thân mạng pretrained", 1),
                                            ("vector đặc trưng", 1)]),
             ("Huấn luyện", "MÔ HÌNH, VALIDATION", [("chia validation, seed", 0), ("vòng lặp, checkpoint", 1),
                                                    ("đóng băng, mở dần", 1), ("AdamW, lịch lr, AMP", 1),
                                                    ("overfit 1 batch, dò lr", 1)]),
-            ("Hậu xử lý", "RA FILE NỘP", [("TTA", 1), ("chỉ số → tên lớp", 1), ("trộn mô hình", 0),
+            ("Hậu xử lý", "RA FILE NỘP", [("TTA", 1), ("chỉ số → tên lớp", 1), ("blending", 0),
                                           ("kiểm tra file nộp", 0)])]
     x = 12
     for i, (t, sub, items) in enumerate(cols):

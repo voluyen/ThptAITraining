@@ -1,0 +1,145 @@
+% ======================= PHẦN 6: TTA VÀ ENSEMBLE =======================
+\section{TTA và ensemble}
+
+\begin{frame}[fragile]{TTA: dự đoán trên vài bản của cùng một ảnh}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+@torch.no_grad()
+def predict_tta(model, loader):
+    model.eval()
+    ra = []
+    for x, _ in loader:
+        x = x.to(DEVICE)
+        p = model(x).softmax(1)
+        # lật ngang
+        p = p + model(x.flip(3)).softmax(1)
+        ra.append((p / 2).cpu())
+    return torch.cat(ra).numpy()
+\end{minted}
+\textbf{Ví dụ:} xác suất lớp 1 của một ảnh
+\begin{center}
+\small
+\begin{tabular}{ccc}
+\toprule
+Ảnh gốc & Ảnh lật & Trung bình \\
+\midrule
+0,46 & 0,62 & 0,54 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\column{0.44\textwidth}
+\begin{itemize}
+  \item Chỉ dùng phép biến đổi không làm đổi nhãn, giống các phép đã dùng lúc học
+  \item \code{flip(3)} lật theo chiều rộng, vì tensor có thứ tự $N\times C\times H\times W$
+  \item Thời gian dự đoán tăng gấp đôi, không phải huấn luyện lại
+  \item So trên validation, chỉ giữ khi metric tốt lên
+\end{itemize}
+\end{columns}
+\vspace{2pt}
+\thucte{\urlPaw}{PetFinder Pawpularity 2022}{TTA chỉ giúp rất ít, RMSE giảm khoảng 0,0005.}
+\end{frame}
+
+\begin{frame}[fragile]{Blending các mô hình ảnh}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+# A: mạng fine-tune, B: đặc trưng + LogisticRegression
+# p_A, p_B: N x K, cùng thứ tự ảnh, cùng thứ tự lớp
+def diem(p):
+    return f1_score(y_val, p.argmax(1),
+                    average="macro")
+
+ws = np.linspace(0, 1, 21)
+kq = [diem(w * p_A + (1 - w) * p_B) for w in ws]
+w = ws[int(np.argmax(kq))]
+print(w, diem(p_A), diem(p_B), max(kq))
+
+nop = w * p_A_test + (1 - w) * p_B_test   # N x K
+\end{minted}
+\begin{itemize}
+  \item Cả A và B chỉ được học trên phần học, không dùng ảnh validation
+  \item Tập validation nhỏ thì trọng số tìm được kém tin cậy. Khi đó blend đều
+\end{itemize}
+\column{0.42\textwidth}
+Nguyên tắc như Buổi 2: mô hình tốt ngang nhau nhưng \textbf{sai ở chỗ khác nhau} thì blending có lợi.
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.4cm}}
+\toprule
+Làm khác ở & Ví dụ \\
+\midrule
+Cách học & fine-tune và trích đặc trưng + LR \\
+Mạng & resnet18 và efficientnet\_b0 \\
+Cỡ ảnh & 128 và 224 \\
+Seed, cách chia & chạy lại; ít khác biệt nhất \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{columns}
+\vspace{3pt}
+\thucte{\urlCas}{Cassava 2021}{blend bốn mạng khác loại đạt 91,3\%; từng mạng nộp riêng chỉ khoảng 89\%.}
+\end{frame}
+
+\begin{frame}{Các đội giải nhất đã dùng những kỹ thuật này}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{8.6cm}}
+\toprule
+Cuộc thi (Kaggle) & Kỹ thuật trong bài giải nhất \\
+\midrule
+\lk{https://www.kaggle.com/competitions/rsna-intracranial-hemorrhage-detection}{RSNA 2019}: xuất huyết trên ảnh CT não & đổi ảnh nhiều bit thành ba kênh 8 bit, lịch cosine, weight decay, trung bình đều ba mạng khác loại \\
+\lk{https://www.kaggle.com/competitions/plant-pathology-2020-fgvc7}{Plant Pathology 2020}: bệnh trên lá táo & tìm ảnh trùng và nhãn mâu thuẫn, augmentation, một loại mạng với 5 fold và TTA \\
+\lk{https://www.kaggle.com/competitions/siim-isic-melanoma-classification}{SIIM-ISIC Melanoma 2020}: ung thư da & fine-tune mạng ImageNet, nhiều augmentation, warmup rồi cosine, AMP, blend 18 mô hình \\
+\lk{https://www.kaggle.com/competitions/cassava-leaf-disease-classification}{Cassava 2021}: bệnh trên lá sắn & bốn mạng khác loại, chọn bộ ensemble theo CV thay vì bảng xếp hạng công khai \\
+\lk{https://www.kaggle.com/competitions/petfinder-pawpularity-score}{PetFinder Pawpularity 2022}: ảnh thú cưng & trích đặc trưng pretrained rồi học SVR, blend với năm mạng fine-tune, TTA \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{-2pt}
+\begin{itemize}\footnotesize
+  \item Cả năm đều dùng augmentation hoặc mạng pretrained, và đều lấy trung bình nhiều mô hình.
+  \item Các đội có nhiều tuần và GPU mạnh. Khi thi 5 giờ, một mạng nhẹ fine-tune và một bản trích đặc trưng là đủ để blend
+\end{itemize}
+{\scriptsize Bấm tên cuộc thi để xem đề.
+\textbf{Bài giải:} \lk{\urlRSNA}{RSNA}, \lk{\urlPlant}{Plant Pathology}, \lk{\urlMel}{Melanoma}, \lk{\urlCas}{Cassava}, \lk{\urlPaw}{Pawpularity}.
+\textbf{Code:} \lk{https://github.com/alipay/cvpr2020-plant-pathology}{Plant Pathology}, \lk{https://www.kaggle.com/titericz/imagenet-embeddings-plus-rapids-svr}{Pawpularity}.}
+\end{frame}
+
+\begin{frame}[fragile]{Hai ý tưởng giải nhất qua hình vẽ}
+\small
+\begin{columns}[T]
+\column{0.49\textwidth}
+\textbf{\lk{\urlRSNA}{RSNA 2019}: ba khoảng độ sáng, ba kênh}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+\newcommand{\nao}[4]{\begin{scope}[shift={(#1,#2)}]\fill[black] (-0.72,-0.72) rectangle (0.72,0.72);\fill[#3] (0,0) ellipse (0.58 and 0.64);\fill[black!62] (0,0) ellipse (0.48 and 0.54);\fill[#4] (0.2,0.14) ellipse (0.15 and 0.2);\end{scope}}
+\nao{0}{0}{white}{black!50}
+\node[below, align=center] at (0,-0.75) {ảnh CT gốc\\ 12--16 bit};
+\nao{2.9}{1.75}{white}{white} \node[right, align=left] at (3.7,1.75) {khoảng 0 đến 80:\\ thấy rõ máu};
+\nao{2.9}{0}{white}{black!22} \node[right, align=left] at (3.7,0) {khoảng $-20$ đến 180:\\ máu sát hộp sọ};
+\nao{2.9}{-1.75}{black!15}{black!58} \node[right, align=left] at (3.7,-1.75) {khoảng $-800$ đến 2000:\\ thấy rõ xương};
+\foreach \y in {1.75,0,-1.75} \draw[->, thick] (0.8,0) -- (2.1,\y);
+\end{tikzpicture}
+\end{center}
+{\footnotesize Một ảnh 8 bit không chứa hết chi tiết. Ba ảnh xám xếp thành ba kênh thì đưa thẳng vào mạng pretrained được. Hình minh họa.}
+\column{0.48\textwidth}
+\textbf{\lk{\urlPaw}{Pawpularity 2022}: blend hai cách học}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+  o/.style={draw=structure, fill=structure!12, rounded corners=2pt, minimum height=0.62cm, minimum width=2.7cm, align=center, inner sep=2pt}]
+\node[o, fill=white] (x) at (2,0) {Ảnh};
+\node[o] (a) at (0.4,1.15) {nhiều mạng đóng băng}; \node[o] (b) at (3.7,1.15) {5 mạng fine-tune};
+\node[o] (c) at (0.4,2.25) {ghép vector, SVR}; 
+\node[o, fill=markbg] (e) at (2,3.6) {trung bình có trọng số};
+\draw[->] (x) -- (a); \draw[->] (x) -- (b); \draw[->] (a) -- (c);
+\draw[->] (c) -- node[left] {RMSE 16,92} (e); \draw[->] (b) -- node[right] {RMSE 17,03} (e);
+\node[above] at (2,3.95) {\textbf{RMSE 16,81}};
+\end{tikzpicture}
+\end{center}
+{\footnotesize Hai nhánh tốt gần ngang nhau nhưng học theo hai cách khác nhau, nên blend lại tốt hơn cả hai. Số là điểm CV, càng nhỏ càng tốt.}
+\end{columns}
+\end{frame}

@@ -1,6 +1,101 @@
 % ======================= PHẦN 6: ENSEMBLE ĐA DẠNG =======================
 \section{Ensemble}
 
+\begin{frame}{Bốn cách kết hợp mô hình}
+\footnotesize
+\begin{columns}[T]
+\column{0.49\textwidth}
+\textbf{Bagging}: cùng một loại mô hình, mỗi mô hình học một mẫu ngẫu nhiên
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+  d/.style={draw=neutral, fill=white, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt},
+  m/.style={draw=structure, fill=structure!12, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt},
+  k/.style={draw=orange!80!black, fill=markbg, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt}]
+\node[d] (t) at (0,0) {\gl{bang}\\ Train};
+\foreach \i/\y in {1/0.62,2/0,3/-0.62} {\node[d] (s\i) at (1.7,\y) {\gl{mau} mẫu \i}; \node[m] (c\i) at (3.5,\y) {\gl[structure]{cay} cây \i}; \draw[->] (t.east) -- (s\i.west); \draw[->] (s\i) -- (c\i);}
+\node[k] (g) at (5.4,0) {\gl{trungbinh}\\ trung bình};
+\foreach \i in {1,2,3} \draw[->] (c\i.east) -- (g.west);
+\end{tikzpicture}
+\end{center}
+Ví dụ: Random Forest
+\column{0.49\textwidth}
+\textbf{Boosting}: học nối tiếp, mô hình sau sửa phần sai còn lại
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+  d/.style={draw=neutral, fill=white, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt},
+  m/.style={draw=structure, fill=structure!12, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt},
+  k/.style={draw=orange!80!black, fill=markbg, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt}]
+\node[m] (a) at (0,0.5) {\gl[structure]{cay} cây 1}; \node[m] (b) at (2.5,0.5) {\gl[structure]{cay} cây 2}; \node[m] (c) at (5.0,0.5) {\gl[structure]{cay} cây 3};
+\draw[->] (a) -- node[above] {phần sai} (b); \draw[->] (b) -- node[above] {phần sai} (c);
+\node[k] (g) at (2.5,-0.62) {\gl{cong} cộng lại};
+\draw[->] (a.south) -- (g.west); \draw[->] (b) -- (g); \draw[->] (c.south) -- (g.east);
+\end{tikzpicture}
+\end{center}
+Ví dụ: LightGBM, XGBoost, CatBoost
+\end{columns}
+\vspace{7pt}
+\begin{columns}[T]
+\column{0.49\textwidth}
+\textbf{Voting, blending}: mô hình khác loại, kết hợp bằng một công thức có sẵn
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+  d/.style={draw=neutral, fill=white, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt},
+  m/.style={draw=structure, fill=structure!12, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt},
+  k/.style={draw=orange!80!black, fill=markbg, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt}]
+\node[d] (t) at (0,0) {\gl{bang}\\ Train};
+\foreach \n/\y/\g in {LightGBM/0.62/nhieucay,SVM/0/svm,Ridge/-0.62/ridge} {\node[m, minimum width=2.1cm] (\n) at (2.3,\y) {\gl[structure]{\g} \n}; \draw[->] (t.east) -- (\n.west);}
+\node[k] (g) at (4.8,0) {\gl{phieu} bỏ phiếu hoặc\\ \gl{trungbinh} trung bình};
+\foreach \n in {LightGBM,SVM,Ridge} \draw[->] (\n.east) -- (g.west);
+\end{tikzpicture}
+\end{center}
+\column{0.49\textwidth}
+\textbf{Stacking}: mô hình khác loại, cách kết hợp do \textbf{meta-model} học
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+  d/.style={draw=neutral, fill=white, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt},
+  m/.style={draw=structure, fill=structure!12, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt},
+  k/.style={draw=orange!80!black, fill=markbg, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt}]
+\node[d] (t) at (0,0) {\gl{bang}\\ Train};
+\foreach \n/\y/\g in {LightGBM/0.62/nhieucay,SVM/0/svm,Ridge/-0.62/ridge} {\node[m, minimum width=2.1cm] (\n) at (1.9,\y) {\gl[structure]{\g} \n}; \draw[->] (t.east) -- (\n.west);}
+\node[d] (o) at (4.0,0) {\gl{bacot}\\ dự đoán\\ OOF};
+\foreach \n in {LightGBM,SVM,Ridge} \draw[->] (\n.east) -- (o.west);
+\node[k] (g) at (5.75,0) {\gl{meta}\\ meta-model}; \draw[->] (o) -- (g);
+\end{tikzpicture}
+\end{center}
+\end{columns}
+\vspace{5pt}
+Bagging và boosting nằm sẵn trong một thư viện, gọi \code{fit} một lần. Voting, blending và stacking do ta tự ghép từ những mô hình đã có.
+\end{frame}
+
+\begin{frame}[fragile]{Voting: hard và soft}
+\small
+Ba mô hình dự đoán một dòng, hai lớp 0 và 1, ngưỡng 0,5 (vạch đen). Hai cách bỏ phiếu cho hai đáp án khác nhau.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+  d/.style={draw=neutral, fill=white, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt},
+  m/.style={draw=structure, fill=structure!12, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt},
+  k/.style={draw=orange!80!black, fill=markbg, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt}]
+\node[d] (x) at (0,0) {\gl{dong}\\ một dòng\\ dữ liệu};
+\foreach \n/\y/\p/\q in {A/0.88/0{,}90/0.90, B/0/0{,}45/0.45, C/-0.88/0{,}40/0.40} {
+  \node[m] (\n) at (2.2,\y) {mô hình \n}; \draw[->] (x.east) -- (\n.west);
+  \node[d, minimum width=2.3cm] (p\n) at (4.9,\y) {P(lớp 1) $= \p$\\ \thanh{\q}}; \draw[->] (\n) -- (p\n);
+}
+\node[k, minimum width=3.6cm] (h) at (9.0,0.6) {\gl{phieu} \textbf{Hard}: đếm nhãn 1, 0, 0};
+\node[k, minimum width=3.6cm] (s) at (9.0,-0.6) {\gl{trungbinh} \textbf{Soft}: trung bình $= 0{,}58$\\ \thanh[orange!85!black]{0.58}};
+\foreach \n in {A,B,C} {\draw[->, neutral] (p\n.east) -- (h.west); \draw[->, neutral] (p\n.east) -- (s.west);}
+\node[d, minimum width=1.5cm] (h1) at (12.2,0.6) {đoán \textbf{lớp 0}}; \node[d, minimum width=1.5cm] (s1) at (12.2,-0.6) {đoán \textbf{lớp 1}};
+\draw[->] (h) -- (h1); \draw[->] (s) -- (s1);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item \textbf{Hard voting}: mỗi mô hình một phiếu, lấy nhãn nhiều phiếu nhất. Mất thông tin mô hình chắc chắn đến đâu
+  \item \textbf{Soft voting}: lấy trung bình xác suất. Thường nên thử trước khi mọi mô hình có \code{predict\_proba}
+  \item \textbf{Blending} trong buổi này là trung bình có trọng số, trọng số chọn trên OOF. Trọng số bằng nhau thì chính là soft voting
+  \item Hồi quy: lấy trung bình các số dự đoán
+\end{itemize}
+{\footnotesize sklearn có sẵn \code{VotingClassifier(estimators, voting="soft")} và \code{VotingRegressor}. Số minh họa.}
+\end{frame}
+
 \begin{frame}{Dự đoán out-of-fold (OOF)}
 \begin{center}
 \includegraphics[width=0.74\textwidth]{oof_ensemble}
@@ -38,11 +133,14 @@ print(np.mean(diem), np.round(diem, 3))
 \end{columns}
 \end{frame}
 
-\begin{frame}{Chọn mô hình khác loại để trộn}
+\begin{frame}{Chọn mô hình khác loại để ensemble}
+\small
+Blending và stacking có lợi nhất khi các mô hình sai ở những chỗ khác nhau. Vì vậy nên ghép boosting với mô hình khác loại.
+\vspace{-4pt}
 \begin{center}
 \footnotesize
-\renewcommand{\arraystretch}{1.22}
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{5.9cm}}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{6.9cm}}
 \toprule
 Mô hình & Lớp trong sklearn & Lưu ý \\
 \midrule
@@ -53,51 +151,63 @@ ExtraTrees & \code{ExtraTreesRegressor}, \code{ExtraTreesClassifier} & giống R
 \bottomrule
 \end{tabular}
 \end{center}
-\begin{itemize}
+\vspace{-6pt}
+\begin{itemize}\footnotesize
   \item Ba nhóm đầu cần điền thiếu, one-hot và chuẩn hóa. ExtraTrees cần điền thiếu và mã hóa cột chữ, không cần chuẩn hóa. Đặt các bước này trong \code{Pipeline}
   \item Hồi quy: mô hình tuyến tính và MLP có thể đoán ra ngoài khoảng nhãn. Cắt lại bằng \code{np.clip} theo min, max của nhãn train
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Khi nào trộn có lợi?}
+\begin{frame}{Khi nào blending có lợi?}
+\small
+Blending có lợi khi các mô hình \textbf{sai ở những chỗ khác nhau}: phần sai của chúng bù trừ cho nhau.
 \begin{columns}[T]
-\column{0.52\textwidth}
-Mô hình A, B có độ lớn sai số (RMSE) là $\sigma_A \le \sigma_B$, tương quan giữa hai phần sai là $\rho$. Bản trộn $wA + (1-w)B$ có
-\[
-\text{MSE} = w^2\sigma_A^2 + (1-w)^2\sigma_B^2 + 2w(1-w)\rho\,\sigma_A\sigma_B
-\]
-{\small (coi phần sai có trung bình 0)}
+\column{0.49\textwidth}
+\centering
+\textbf{A và B sai khác chỗ: có lợi}
 
-\vspace{4pt}
-Trộn B vào sẽ giảm sai số khi
-\[
-\rho < \frac{\sigma_A}{\sigma_B}
-\]
-B càng yếu thì càng phải sai khác A mới giúp được.
-\column{0.44\textwidth}
-\textbf{Ví dụ:} $\sigma_A = 1$, $\sigma_B = 1{,}2$
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{cccc}
-\toprule
-$\rho$ & $w$ tốt nhất & Trộn theo $w$ & TB đều \\
-\midrule
-0,9 & 1 & 1,00 & 1,07 \\
-0,6 & 0,72 & 0,96 & 0,98 \\
-0,3 & 0,63 & 0,87 & 0,89 \\
-\bottomrule
-\end{tabular}
-\end{center}
-\begin{itemize}
-  \item Hai mô hình boosting thường có $\rho$ rất gần 1, trộn vào được rất ít
-  \item Trung bình đều có thể kém hơn A chạy một mình (dòng đầu)
-  \item Ước lượng $\rho$ bằng \code{np.corrcoef} trên phần sai \code{oof\_A - y} và \code{oof\_B - y}
-\end{itemize}
+\begin{tikzpicture}
+\begin{axis}[ybar, width=7.3cm, height=4.0cm, bar width=5.5pt, ymin=-2.6, ymax=2.6, xmin=0.5, xmax=4.5,
+  xtick={1,2,3,4}, xticklabels={dòng 1,dòng 2,dòng 3,dòng 4}, xticklabel style={font=\scriptsize}, xtick style={draw=none},
+  ytick={-2,0,2}, yticklabel style={font=\scriptsize}, ylabel={phần sai}, ylabel style={font=\scriptsize, yshift=-4pt},
+  extra y ticks={0}, extra y tick labels={}, extra y tick style={grid=major, grid style={black, thin}},
+  legend style={font=\scriptsize, draw=none, at={(0.5,-0.24)}, anchor=north, legend columns=3, /tikz/every even column/.append style={column sep=6pt}}, area legend]
+\addplot[draw=none, fill=structure!45] coordinates {(1,2)(2,-1)(3,2)(4,-1)};
+\addplot[draw=none, fill=neutral!60] coordinates {(1,-1)(2,2)(3,-1)(4,2)};
+\addplot[draw=none, fill=orange!85!black] coordinates {(1,0.5)(2,0.5)(3,0.5)(4,0.5)};
+\legend{A,B,blend}
+\end{axis}
+\end{tikzpicture}
+
+{\footnotesize Sai trung bình: A 1,5; B 1,5; \textbf{blend 0,5}}
+\column{0.49\textwidth}
+\centering
+\textbf{A và C sai giống nhau: không có lợi}
+
+\begin{tikzpicture}
+\begin{axis}[ybar, width=7.3cm, height=4.0cm, bar width=5.5pt, ymin=-2.6, ymax=2.6, xmin=0.5, xmax=4.5,
+  xtick={1,2,3,4}, xticklabels={dòng 1,dòng 2,dòng 3,dòng 4}, xticklabel style={font=\scriptsize}, xtick style={draw=none},
+  ytick={-2,0,2}, yticklabel style={font=\scriptsize}, ylabel={phần sai}, ylabel style={font=\scriptsize, yshift=-4pt},
+  extra y ticks={0}, extra y tick labels={}, extra y tick style={grid=major, grid style={black, thin}},
+  legend style={font=\scriptsize, draw=none, at={(0.5,-0.24)}, anchor=north, legend columns=3, /tikz/every even column/.append style={column sep=6pt}}, area legend]
+\addplot[draw=none, fill=structure!45] coordinates {(1,2)(2,-1)(3,2)(4,-1)};
+\addplot[draw=none, fill=neutral!60] coordinates {(1,1)(2,-2)(3,1)(4,-2)};
+\addplot[draw=none, fill=orange!85!black] coordinates {(1,1.5)(2,-1.5)(3,1.5)(4,-1.5)};
+\legend{A,C,blend}
+\end{axis}
+\end{tikzpicture}
+
+{\footnotesize Sai trung bình: A 1,5; C 1,5; \textbf{blend 1,5}}
 \end{columns}
+\vspace{1pt}
+\begin{itemize}\footnotesize
+  \item Hai mô hình boosting thường sai giống nhau, nên blend ít có lợi. Thử thêm một mô hình khác loại
+  \item Mô hình quá yếu có thể kéo điểm xuống. Luôn so điểm OOF của bản blend với mô hình đơn tốt nhất
+\end{itemize}
+{\scriptsize Phần sai = dự đoán $-$ nhãn. Blend ở đây là trung bình đều hai dự đoán. Số minh họa.}
 \end{frame}
 
-\begin{frame}[fragile]{Trung bình có trọng số}
+\begin{frame}[fragile]{Blending: trung bình có trọng số}
 \small
 \begin{columns}[T]
 \column{0.54\textwidth}
@@ -125,12 +235,12 @@ nop = T @ r.x
   \item Chọn trọng số trên OOF rồi dùng đúng trọng số đó cho test
   \item Mô hình nào nhận trọng số gần 0 thì bỏ cho gọn
   \item Metric là F1 hay accuracy thì điểm thay đổi theo bậc, \code{minimize} không tìm được. Dùng cách thử lần lượt, hoặc tối ưu log loss
-  \item Metric là AUC thì có thể trộn thứ hạng (\code{scipy.stats.rankdata}), vì xác suất của các mô hình có thang khác nhau
+  \item Metric là AUC thì có thể blend thứ hạng (\code{scipy.stats.rankdata}), vì xác suất của các mô hình có thang khác nhau
 \end{itemize}
 \end{columns}
 \end{frame}
 
-\begin{frame}[fragile]{OOF và trộn khi có từ ba lớp}
+\begin{frame}[fragile]{OOF và blending khi có từ ba lớp}
 \small
 \begin{columns}[T]
 \column{0.57\textwidth}
@@ -156,7 +266,7 @@ s, w = max((diem(w*oof_A + (1-w)*oof_B), w)
 nop = lop[(w*test_A + (1-w)*test_B).argmax(axis=1)]
 \end{minted}
 \column{0.39\textwidth}
-\textbf{Ví dụ một dòng}, trộn đều hai mô hình
+\textbf{Ví dụ một dòng}, blend đều hai mô hình
 \begin{center}
 \footnotesize
 \begin{tabular}{lcccc}
@@ -165,12 +275,12 @@ Lớp & $-1$ & 0 & 1 & Đoán \\
 \midrule
 A & 0,50 & 0,40 & 0,10 & $-1$ \\
 B & 0,10 & 0,60 & 0,30 & 0 \\
-Trộn & 0,30 & 0,50 & 0,20 & 0 \\
+Blend & 0,30 & 0,50 & 0,20 & 0 \\
 \bottomrule
 \end{tabular}
 \end{center}
 \begin{itemize}\footnotesize
-  \item Trộn xác suất rồi mới lấy \code{argmax}
+  \item Blend xác suất rồi mới lấy \code{argmax}
   \item \code{argmax} trả về vị trí cột, \code{lop[...]} đổi vị trí về nhãn
   \item \code{StratifiedKFold} giữ đủ các lớp trong mỗi fold, nên \code{predict\_proba} có đủ $K$ cột
   \item XGBoost cần nhãn 0, 1, \dots, $K-1$: đổi bằng \code{LabelEncoder}
@@ -178,16 +288,42 @@ Trộn & 0,30 & 0,50 & 0,20 & 0 \\
 \end{columns}
 \end{frame}
 
-\begin{frame}[fragile]{Stacking}
+\begin{frame}{Stacking: dữ liệu đi qua hai tầng}
+\small
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize, >=Stealth,
+  d/.style={draw=neutral, fill=white, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt},
+  m/.style={draw=structure, fill=structure!12, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt},
+  k/.style={draw=orange!80!black, fill=markbg, rounded corners=2pt, minimum height=0.46cm, align=center, inner sep=2.5pt}]
+\node[neutral] at (3.1,2.35) {Tầng 1: base model}; \node[neutral] at (9.9,2.35) {Tầng 2};
+\node[d, minimum width=1.2cm] (tr) at (0,1.1) {\gl{bang} Train}; \node[d, minimum width=1.2cm] (te) at (0,-1.1) {\gl{bang} Test};
+\node[draw=structure, rounded corners=3pt, minimum width=2.7cm, minimum height=3.3cm] (b) at (3.1,0) {};
+\foreach \n/\y/\g in {LightGBM/1.1/nhieucay,SVM/0/svm,Ridge/-1.1/ridge} \node[m, minimum width=2.3cm] at (3.1,\y) {\gl[structure]{\g} \n};
+\node[d] (o) at (6.8,1.1) {\gl[structure]{bacot} \textbf{Bảng OOF}\\ 3 cột dự đoán + nhãn}; \node[d] (p) at (6.8,-1.1) {\gl[orange!85!black]{bacot} \textbf{Bảng test}\\ 3 cột dự đoán};
+\node[k, minimum height=0.9cm, minimum width=1.9cm] (g) at (9.9,0) {\gl{meta}\\ \textbf{meta-model}};
+\node[d] (n) at (12.6,0) {\gl{nop} bản nộp};
+\draw[->, thick, structure] (tr) -- (tr -| b.west); \draw[->, thick, structure] (o -| b.east) -- (o);
+\draw[->, thick, structure] (o.east) -- node[above right, inner sep=1pt] {học} (g.north west);
+\draw[->, thick, dashed, orange!85!black] (te) -- (te -| b.west); \draw[->, thick, dashed, orange!85!black] (p -| b.east) -- (p);
+\draw[->, thick, dashed, orange!85!black] (p.east) -- node[below right, inner sep=1pt] {dự đoán} (g.south west); \draw[->, thick, dashed, orange!85!black] (g) -- (n);
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}
+  \item \textcolor{structure}{\textbf{Học (nét liền):}} mỗi base model chạy 5 fold trên train, cho ra một cột OOF. Meta-model học từ các cột đó để đoán nhãn
+  \item \textcolor{orange!85!black}{\textbf{Dự đoán (nét đứt):}} các base model dự đoán test, mỗi mô hình một cột (trung bình 5 fold). Meta-model đọc các cột đó và cho ra bản nộp
+\end{enumerate}
+Meta-model không cần nhìn đặc trưng gốc. Nó chỉ học nên tin base model nào, và tin đến mức nào.
+\end{frame}
+
+\begin{frame}[fragile]{Stacking và meta-model}
 \small
 \begin{columns}[T]
 \column{0.54\textwidth}
-Một mô hình nhỏ học cách kết hợp các cột OOF.
+\textbf{Meta-model} (meta-learner) học cách kết hợp dự đoán OOF của các \textbf{base model}.
 \begin{minted}{python}
 from sklearn.linear_model import RidgeCV
 from sklearn.model_selection import (
     cross_val_predict)
-
 meta = RidgeCV(alphas=np.logspace(-3, 3, 13))
 
 # chấm điểm stacking cũng phải qua CV
@@ -197,7 +333,10 @@ print(rmse(y, p))
 meta.fit(A, y)             # A: các cột OOF
 nop = meta.predict(T)      # T: các cột test
 \end{minted}
-{\small Phân loại: thay bằng \code{LogisticRegression}, các cột của \code{A} là xác suất OOF. Nhiều lớp: \code{A = np.hstack([oof\_A, oof\_B])}.}
+{\footnotesize Phân loại: thay bằng \code{LogisticRegression}, các cột của \code{A} là xác suất OOF. Nhiều lớp: \code{A = np.hstack([oof\_A, oof\_B])}.}
+
+\vspace{4pt}
+\thucte{\urlPodcast}{Kaggle Playground 4/2025}{stacking từ dự đoán OOF của 75 mô hình.}
 \column{0.42\textwidth}
 \textbf{Dữ liệu học} (số minh họa)
 \begin{center}
@@ -214,9 +353,92 @@ OOF HGB & OOF SVR & OOF Ridge & Nhãn \\
 \end{tabular}
 \end{center}
 \begin{itemize}
-  \item \code{A} phải là dự đoán OOF. Dùng dự đoán trên chính phần đã học thì mô hình nhỏ sẽ tin mô hình overfit nhất
-  \item Chỉ dùng mô hình đơn giản ở tầng này
-  \item Nếu stacking không tốt hơn thì dùng trung bình có trọng số
+  \item \code{A} phải là dự đoán OOF. Dùng dự đoán trên chính phần đã học thì meta-model sẽ tin mô hình overfit nhất
+  \item Chọn meta-model đơn giản, như Ridge hoặc LogisticRegression
+  \item Nếu stacking không tốt hơn thì dùng blending
 \end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Các đội giải nhất đã dùng những kỹ thuật này}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{6.8cm}}
+\toprule
+Cuộc thi & Giải nhất & Kỹ thuật trong bài giải \\
+\midrule
+\lk{https://www.kaggle.com/competitions/ieee-fraud-detection}{IEEE-CIS Fraud Detection} (Kaggle 2019): giao dịch gian lận & đội của Chris Deotte, 6\,381 đội dự thi & ghép cột để nhận ra từng chủ thẻ, rồi thống kê theo chủ thẻ: AUC validation từ 0,936 lên 0,947. Blend XGBoost, CatBoost, LightGBM \\
+\lk{https://recsys.acm.org/recsys20/challenge/}{RecSys Challenge 2020}: tương tác với tweet & đội NVIDIA & target encoding 5 fold có làm mượt, kể cả trên tổ hợp nhiều cột; tần suất; XGBoost \\
+\lk{https://www.kaggle.com/competitions/playground-series-s5e2}{Playground 2/2025} (Kaggle): giá ba lô & Chris Deotte & thống kê theo nhóm, target encoding, ghép cặp cột chữ, làm tròn, tách chữ số. Thử hơn 10\,000 đặc trưng, giữ 500 cho XGBoost \\
+\lk{https://www.kaggle.com/competitions/playground-series-s5e4}{Playground 4/2025} (Kaggle): thời gian nghe podcast & Chris Deotte & stacking ba tầng từ dự đoán OOF của 75 mô hình, chọn trong 500 mô hình đã thử \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{-2pt}
+\begin{itemize}\footnotesize
+  \item Không đội nào thắng nhờ một kỹ thuật duy nhất. Họ thử rất nhiều và dùng validation để chọn
+  \item Nghiên cứu của Pargent và cộng sự (2022) thử nhiều cách mã hóa cột chữ có nhiều giá trị, với 5 thuật toán: target encoding có làm mượt hoặc tính ngoài fold cho kết quả tốt nhất
+\end{itemize}
+{\scriptsize Bấm tên cuộc thi để xem đề.
+\textbf{Bài giải:} \lk{\urlIEEE}{IEEE-CIS}, \lk{\urlRecSys}{RecSys}, \lk{\urlBaLo}{Playground 2/2025}, \lk{\urlPodcast}{Playground 4/2025}.
+\textbf{Code:} \lk{https://www.kaggle.com/cdeotte/rapids-feature-engineering-fraud-0-96/}{IEEE-CIS}, \lk{https://www.kaggle.com/code/cdeotte/first-place-single-model-lb-38-81}{Playground 2/2025}.
+\textbf{Bài báo:} \lk{https://arxiv.org/abs/2104.00629}{Pargent 2022}.}
+\end{frame}
+
+\begin{frame}{Hai ý tưởng giải nhất qua hình vẽ}
+\small
+\begin{columns}[T]
+\column{0.49\textwidth}
+\textbf{\lk{\urlIEEE}{IEEE-CIS}: nhận ra từng chủ thẻ}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{cccccc}
+\toprule
+Thẻ + địa chỉ & Ngày & \code{D1} & Ngày $-$ \code{D1} & Chủ thẻ & Tiền \\
+\midrule
+\rowcolor{structure!12} K7 & 100 & 40 & \textbf{60} & A & 20 \\
+\rowcolor{structure!12} K7 & 110 & 50 & \textbf{60} & A & 25 \\
+\rowcolor{structure!12} K7 & 120 & 60 & \textbf{60} & A & 300 \\
+\rowcolor{markbg!60} K7 & 115 & 5 & \textbf{110} & B & 290 \\
+\rowcolor{markbg!60} K7 & 130 & 20 & \textbf{110} & B & 310 \\
+\bottomrule
+\end{tabular}
+
+\vspace{5pt}
+\begin{tikzpicture}[x=0.0165cm, y=1cm, font=\scriptsize]
+\foreach \y/\t in {0.62/A, 0/B} {
+  \node[anchor=east] at (-8,\y) {\gl{nguoi} Chủ thẻ \t};
+  \draw[neutral] (0,\y) -- (335,\y);
+}
+\foreach \v in {20,25} \fill[structure] (\v,0.62) circle (2.3pt);
+\draw[red!75!black, very thick] (300,0.62) circle (3.2pt);
+\node[anchor=south, red!75!black] at (290,0.70) {300: lạ với A};
+\foreach \v in {290,310} \fill[orange!85!black] (\v,0) circle (2.3pt);
+\node[anchor=south] at (245,-0.02) {bình thường};
+\foreach \v in {0,100,200,300} \node[neutral, anchor=north] at (\v,-0.08) {\v};
+\end{tikzpicture}
+\end{center}
+{\footnotesize Cùng thẻ K7 nhưng hiệu ngày trừ \code{D1} tách được hai chủ thẻ. Khi đó mới thấy khoản 300 là bất thường. Số minh họa.}
+\column{0.48\textwidth}
+\textbf{\lk{\urlPodcast}{Playground 4/2025}: stacking ba tầng}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+  o/.style={draw=structure, fill=structure!12, rounded corners=2pt, minimum height=0.58cm, minimum width=1.32cm, align=center, inner sep=2pt},
+  t/.style={neutral, font=\scriptsize}]
+\foreach \x/\n/\g/\l in {0/a/nhieucay/Boosting, 1.5/b/noron/Nơ-ron, 3/c/svm/SVR, 4.5/d/knn/k-NN} \node[o, minimum height=0.8cm] (\n) at (\x,0) {\gl[structure]{\g}\\ \l};
+\node[t] at (2.25,-0.68) {Tầng 1: 75 mô hình, chọn từ 500};
+\node[o] (e) at (1.0,1.75) {\gl[structure]{nhieucay} Boosting};
+\node[o] (f) at (3.5,1.75) {\gl[structure]{noron} Mạng nơ-ron};
+\node[t] at (2.25,2.28) {Tầng 2};
+\foreach \n in {a,b,c,d} {\draw[->, structure!60] (\n.north) -- (e.south); \draw[->, structure!60] (\n.north) -- (f.south);}
+\node[fill=white, inner sep=1.5pt] at (2.25,0.93) {dự đoán OOF};
+\node[o, fill=markbg] (g) at (2.25,3.15) {\gl{trongso} Tầng 3: trung bình có trọng số};
+\draw[->, structure!60] (e.north) -- (g.south west); \draw[->, structure!60] (f.north) -- (g.south east);
+\end{tikzpicture}
+\end{center}
+{\footnotesize Cùng cách làm như slide Stacking và meta-model, chỉ nhiều mô hình và thêm một tầng. Khi thi, 3--5 mô hình khác loại và một tầng blending là đủ.}
 \end{columns}
 \end{frame}

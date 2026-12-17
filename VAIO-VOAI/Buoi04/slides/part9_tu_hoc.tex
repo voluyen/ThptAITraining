@@ -1,11 +1,11 @@
 % ======================= PHẦN 9: KIẾN THỨC CHO BÀI TỰ HỌC, TỔNG KẾT =======================
 \section{Kiến thức cho bài tự học}
 
-\begin{frame}[fragile]{Trộn TF-IDF với vector câu hoặc Transformer}
+\begin{frame}[fragile]{Blend TF-IDF với vector câu hoặc Transformer}
 \small
 \begin{columns}[T]
 \column{0.54\textwidth}
-\textbf{Vector câu + LR:} chạy đủ 5 fold, trộn bằng OOF
+\textbf{Vector câu + LR:} chạy đủ 5 fold, blend bằng OOF
 \begin{minted}{python}
 d = np.load("vec.npz")
 lr = LogisticRegression(C=10, max_iter=3000)
@@ -27,7 +27,7 @@ nop = w * p_tf_test + (1 - w) * pt["lr"]
 \end{minted}
 \column{0.42\textwidth}
 \begin{itemize}
-  \item So và trộn trên những dòng cả hai mô hình chưa học, nên lấy một fold của cùng \code{cv}
+  \item So và blend trên những dòng cả hai mô hình chưa học, nên lấy một fold của cùng \code{cv}
   \item Cột lớp phải cùng thứ tự
   \item Chọn \code{w} trên một fold thì kém chắc chắn. Nhiều \code{w} cho điểm gần nhau thì lấy giá trị ở giữa
 \end{itemize}
@@ -40,7 +40,7 @@ Mô hình & Điểm CV & Phút \\
 \midrule
 TF-IDF + LR & \dots & \dots \\
 Vector câu + LR & \dots & \dots \\
-Bản trộn & \dots & \dots \\
+Bản blend & \dots & \dots \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -127,16 +127,16 @@ S = aug(S)    # ô bị che thành 0
 \begin{enumerate}
   \item Viết lại baseline TF-IDF có chuẩn hóa NFC từ trí nhớ, từ đọc dữ liệu đến file nộp, mục tiêu dưới 15 phút
   \item Làm tiếp các bài Nitro chưa xong: Gigel \& LLMs, COVID-19, The Hieroglyph Hunter, Digit Tags
-  \item Trên Gigel \& LLMs hoặc COVID-19: trộn TF-IDF tuyến tính với vector câu hoặc Transformer, so điểm CV
+  \item Trên Gigel \& LLMs hoặc COVID-19: blend TF-IDF tuyến tính với vector câu hoặc Transformer, so điểm CV
   \item Ngắt mạng, kiểm tra nạp được tokenizer và mô hình từ thư mục trên máy mang đi thi
-  \item Bổ sung template văn bản: \code{lam\_sach}, TF-IDF, ba mô hình, trộn, vector câu, fine-tune
+  \item Bổ sung template văn bản: \code{lam\_sach}, TF-IDF, ba mô hình, blending, vector câu, fine-tune
   \item Bổ sung template âm thanh: đọc WAV, cùng tần số, độ dài và âm lượng, ảnh phổ mel, \code{Dataset}
 \end{enumerate}
 \column{0.38\textwidth}
 \begin{block}{Nộp trước Buổi 5}
 \begin{itemize}
   \item Notebook bài văn bản
-  \item Điểm CV của từng mô hình và của bản trộn
+  \item Điểm CV của từng mô hình và của bản blend
 \end{itemize}
 \end{block}
 \vspace{4pt}

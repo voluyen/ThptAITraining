@@ -32,6 +32,96 @@
 \end{columns}
 \end{frame}
 
+\begin{frame}{Tích chập: một bộ lọc tính thế nào?}
+\small
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, o/.style={draw=black!35, minimum size=0.5cm, inner sep=0pt}]
+\node[o,fill=white] at (0.00,0.00) {0};
+\node[o,fill=white] at (0.50,0.00) {0};
+\node[o,fill=white] at (1.00,0.00) {0};
+\node[o,fill=white] at (1.50,0.00) {0};
+\node[o,fill=white] at (2.00,0.00) {0};
+\node[o,fill=white] at (2.50,0.00) {0};
+\node[o,fill=white] at (0.00,-0.50) {0};
+\node[o,fill=white] at (0.50,-0.50) {0};
+\node[o,fill=white] at (1.00,-0.50) {0};
+\node[o,fill=white] at (1.50,-0.50) {0};
+\node[o,fill=white] at (2.00,-0.50) {0};
+\node[o,fill=white] at (2.50,-0.50) {0};
+\node[o,fill=white] at (0.00,-1.00) {0};
+\node[o,fill=white] at (0.50,-1.00) {0};
+\node[o,fill=white] at (1.00,-1.00) {0};
+\node[o,fill=white] at (1.50,-1.00) {0};
+\node[o,fill=white] at (2.00,-1.00) {0};
+\node[o,fill=white] at (2.50,-1.00) {0};
+\node[o,fill=white] at (0.00,-1.50) {0};
+\node[o,fill=markbg] at (0.50,-1.50) {0};
+\node[o,fill=markbg] at (1.00,-1.50) {0};
+\node[o,fill=markbg] at (1.50,-1.50) {9};
+\node[o,fill=structure!15] at (2.00,-1.50) {9};
+\node[o,fill=structure!15] at (2.50,-1.50) {9};
+\node[o,fill=white] at (0.00,-2.00) {0};
+\node[o,fill=markbg] at (0.50,-2.00) {0};
+\node[o,fill=markbg] at (1.00,-2.00) {0};
+\node[o,fill=markbg] at (1.50,-2.00) {9};
+\node[o,fill=structure!15] at (2.00,-2.00) {9};
+\node[o,fill=structure!15] at (2.50,-2.00) {9};
+\node[o,fill=white] at (0.00,-2.50) {0};
+\node[o,fill=markbg] at (0.50,-2.50) {0};
+\node[o,fill=markbg] at (1.00,-2.50) {0};
+\node[o,fill=markbg] at (1.50,-2.50) {9};
+\node[o,fill=structure!15] at (2.00,-2.50) {9};
+\node[o,fill=structure!15] at (2.50,-2.50) {9};
+\node[o,fill=white] at (4.05,-0.75) {-1};
+\node[o,fill=white] at (4.55,-0.75) {0};
+\node[o,fill=structure!1] at (5.05,-0.75) {1};
+\node[o,fill=white] at (4.05,-1.25) {-1};
+\node[o,fill=white] at (4.55,-1.25) {0};
+\node[o,fill=structure!1] at (5.05,-1.25) {1};
+\node[o,fill=white] at (4.05,-1.75) {-1};
+\node[o,fill=white] at (4.55,-1.75) {0};
+\node[o,fill=structure!1] at (5.05,-1.75) {1};
+\node[o,fill=white] at (6.60,-0.50) {0};
+\node[o,fill=white] at (7.10,-0.50) {0};
+\node[o,fill=white] at (7.60,-0.50) {0};
+\node[o,fill=white] at (8.10,-0.50) {0};
+\node[o,fill=white] at (6.60,-1.00) {0};
+\node[o,fill=structure!15] at (7.10,-1.00) {9};
+\node[o,fill=structure!15] at (7.60,-1.00) {9};
+\node[o,fill=white] at (8.10,-1.00) {0};
+\node[o,fill=white] at (6.60,-1.50) {0};
+\node[o,fill=structure!30] at (7.10,-1.50) {18};
+\node[o,fill=structure!30] at (7.60,-1.50) {18};
+\node[o,fill=white] at (8.10,-1.50) {0};
+\node[o,fill=white] at (6.60,-2.00) {0};
+\node[o,fill=markbg] at (7.10,-2.00) {27};
+\node[o,fill=structure!45] at (7.60,-2.00) {27};
+\node[o,fill=white] at (8.10,-2.00) {0};
+\node[o,fill=structure!15] at (10.00,-1.00) {9};
+\node[o,fill=structure!15] at (10.50,-1.00) {9};
+\node[o,fill=structure!45] at (10.00,-1.50) {27};
+\node[o,fill=structure!45] at (10.50,-1.50) {27};
+\node at (1.25,0.55) {ảnh xám $6\times6$}; \node at (4.55,0.0) {bộ lọc $3\times3$}; \node at (7.35,0.1) {kết quả $4\times4$}; \node[align=center] at (10.25,-0.3) {sau \texttt{MaxPool2d(2)}};
+\node at (3.2,-1.25) {$*$}; \draw[->, thick] (5.4,-1.25) -- (6.2,-1.25); \draw[->, thick] (8.5,-1.25) -- (9.6,-1.25);
+\end{tikzpicture}
+\end{center}
+\vspace{-2pt}
+\textbf{Ô tô vàng:} nhân từng cặp rồi cộng lại: $3 \times (-1\cdot 0 + 0\cdot 0 + 1\cdot 9) = 27$
+\vspace{2pt}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{itemize}
+  \item Bộ lọc này cho số lớn ở chỗ bên trái tối, bên phải sáng, tức là một cạnh dọc. Vùng đều màu cho 0
+  \item Trượt bộ lọc qua mọi vị trí, nên cạnh nằm ở đâu cũng nhận ra
+\end{itemize}
+\column{0.46\textwidth}
+\begin{itemize}
+  \item Em không tự đặt 9 số trong bộ lọc. Mạng học chúng khi huấn luyện
+  \item \code{Conv2d(3, 32, 3)} có $32\times(3\cdot3\cdot3+1) = 896$ trọng số, dù ảnh lớn hay nhỏ
+\end{itemize}
+\end{columns}
+\end{frame}
+
 \begin{frame}[fragile]{CNN nhỏ trong PyTorch}
 \small
 \begin{columns}[T]
@@ -259,6 +349,6 @@ print(sub["answer"].value_counts())
   \item Mọi ảnh cùng một nhãn thì gần như chắc chắn có lỗi
 \end{itemize}
 \vspace{2pt}
-{\small Lưu \code{p\_val} và \code{p\_test} bằng \code{np.savez} để trộn mô hình và hậu xử lý ở Buổi 6.}
+{\small Lưu \code{p\_val} và \code{p\_test} bằng \code{np.savez} để blend mô hình và hậu xử lý ở Buổi 6.}
 \end{columns}
 \end{frame}

@@ -9,18 +9,55 @@
 \column{0.48\textwidth}
 \textbf{Random Forest} (Buổi 1)
 \begin{itemize}
-  \item Các cây học độc lập, mỗi cây học toàn bộ bài toán
+  \item \textbf{Bagging}: các cây học độc lập trên các mẫu ngẫu nhiên lấy từ train
   \item Dự đoán là trung bình của các cây
 \end{itemize}
 \column{0.48\textwidth}
 \textbf{Gradient boosting}
 \begin{itemize}
-  \item Các cây nhỏ học nối tiếp, cây sau học phần sai của các cây trước
+  \item \textbf{Boosting}: các cây nhỏ học nối tiếp, cây sau học phần sai của cây trước
   \item Dự đoán là tổng của các cây, mỗi cây nhân với hệ số học $\eta$
 \end{itemize}
 \end{columns}
 \vspace{4pt}
-{\small Trên dữ liệu bảng, boosting thường là mô hình đơn mạnh nhất. Nếu có quá nhiều cây, nó sẽ học thuộc train (overfit).}
+{\small Trên dữ liệu bảng, boosting thường là mô hình đơn mạnh nhất. Quá nhiều cây thì overfit.}
+\end{frame}
+
+\begin{frame}{Boosting qua từng cây}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=7.1cm, height=3.3cm, xmin=0, xmax=10, ymin=0, ymax=10, xtick=\empty, ytick=\empty, title={\textbf{1 cây}: RMSE phần học $1{,}91$, dữ liệu mới $1{,}67$}, title style={font=\scriptsize, yshift=-5pt}]
+\addplot[only marks, mark=*, mark size=1.1pt, neutral] coordinates {(0.13,5.66)(1.77,8.58)(1.79,8.11)(1.95,7.56)(2.09,7.41)(2.26,8.93)(2.78,7.80)(2.98,7.56)(3.00,8.55)(3.19,6.09)(3.39,8.05)(3.45,8.32)(3.55,7.03)(3.65,6.23)(3.71,5.07)(4.31,4.79)(4.33,3.74)(4.35,3.98)(4.48,3.52)(4.48,3.91)(4.67,4.22)(5.15,2.12)(5.26,1.69)(5.63,1.36)(5.95,1.33)(6.07,1.03)(6.36,1.57)(6.40,3.15)(6.53,1.97)(6.63,2.69)(7.53,3.37)(7.91,5.24)(7.97,4.07)(8.26,5.47)(8.75,8.54)(9.00,6.98)(9.05,8.24)(9.20,7.96)(9.47,7.78)(9.67,7.52)};
+\addplot[const plot, structure, very thick] coordinates {(0.00,5.50)(1.00,6.11)(3.70,4.73)(8.15,6.05)(10.00,6.05)};
+\end{axis}
+\end{tikzpicture}\hspace{4pt}%
+\begin{tikzpicture}
+\begin{axis}[width=7.1cm, height=3.3cm, xmin=0, xmax=10, ymin=0, ymax=10, xtick=\empty, ytick=\empty, title={\textbf{3 cây}: RMSE phần học $1{,}24$, dữ liệu mới $1{,}12$}, title style={font=\scriptsize, yshift=-5pt}]
+\addplot[only marks, mark=*, mark size=1.1pt, neutral] coordinates {(0.13,5.66)(1.77,8.58)(1.79,8.11)(1.95,7.56)(2.09,7.41)(2.26,8.93)(2.78,7.80)(2.98,7.56)(3.00,8.55)(3.19,6.09)(3.39,8.05)(3.45,8.32)(3.55,7.03)(3.65,6.23)(3.71,5.07)(4.31,4.79)(4.33,3.74)(4.35,3.98)(4.48,3.52)(4.48,3.91)(4.67,4.22)(5.15,2.12)(5.26,1.69)(5.63,1.36)(5.95,1.33)(6.07,1.03)(6.36,1.57)(6.40,3.15)(6.53,1.97)(6.63,2.69)(7.53,3.37)(7.91,5.24)(7.97,4.07)(8.26,5.47)(8.75,8.54)(9.00,6.98)(9.05,8.24)(9.20,7.96)(9.47,7.78)(9.67,7.52)};
+\addplot[const plot, structure, very thick] coordinates {(0.00,5.93)(1.00,7.01)(3.10,6.84)(3.65,5.87)(3.70,4.49)(4.35,3.79)(7.75,4.55)(8.15,5.87)(8.55,6.86)(10.00,6.86)};
+\end{axis}
+\end{tikzpicture}
+
+\vspace{1pt}
+\begin{tikzpicture}
+\begin{axis}[width=7.1cm, height=3.3cm, xmin=0, xmax=10, ymin=0, ymax=10, xtick=\empty, ytick=\empty, title={\textbf{10 cây}: RMSE phần học $0{,}51$, dữ liệu mới $0{,}90$}, title style={font=\scriptsize, yshift=-5pt}]
+\addplot[only marks, mark=*, mark size=1.1pt, neutral] coordinates {(0.13,5.66)(1.77,8.58)(1.79,8.11)(1.95,7.56)(2.09,7.41)(2.26,8.93)(2.78,7.80)(2.98,7.56)(3.00,8.55)(3.19,6.09)(3.39,8.05)(3.45,8.32)(3.55,7.03)(3.65,6.23)(3.71,5.07)(4.31,4.79)(4.33,3.74)(4.35,3.98)(4.48,3.52)(4.48,3.91)(4.67,4.22)(5.15,2.12)(5.26,1.69)(5.63,1.36)(5.95,1.33)(6.07,1.03)(6.36,1.57)(6.40,3.15)(6.53,1.97)(6.63,2.69)(7.53,3.37)(7.91,5.24)(7.97,4.07)(8.26,5.47)(8.75,8.54)(9.00,6.98)(9.05,8.24)(9.20,7.96)(9.47,7.78)(9.67,7.52)};
+\addplot[const plot, structure, very thick] coordinates {(0.00,5.99)(1.00,7.86)(3.10,7.07)(3.30,7.47)(3.55,7.28)(3.65,6.31)(3.70,4.93)(4.35,3.84)(4.95,2.20)(5.25,2.07)(6.40,2.55)(7.10,3.29)(7.75,4.39)(8.15,5.71)(8.55,7.98)(8.90,7.55)(10.00,7.55)};
+\end{axis}
+\end{tikzpicture}\hspace{4pt}%
+\begin{tikzpicture}
+\begin{axis}[width=7.1cm, height=3.3cm, xmin=0, xmax=10, ymin=0, ymax=10, xtick=\empty, ytick=\empty, title={\textbf{300 cây}: RMSE phần học $0{,}00$, dữ liệu mới $1{,}09$}, title style={font=\scriptsize, yshift=-5pt}]
+\addplot[only marks, mark=*, mark size=1.1pt, neutral] coordinates {(0.13,5.66)(1.77,8.58)(1.79,8.11)(1.95,7.56)(2.09,7.41)(2.26,8.93)(2.78,7.80)(2.98,7.56)(3.00,8.55)(3.19,6.09)(3.39,8.05)(3.45,8.32)(3.55,7.03)(3.65,6.23)(3.71,5.07)(4.31,4.79)(4.33,3.74)(4.35,3.98)(4.48,3.52)(4.48,3.91)(4.67,4.22)(5.15,2.12)(5.26,1.69)(5.63,1.36)(5.95,1.33)(6.07,1.03)(6.36,1.57)(6.40,3.15)(6.53,1.97)(6.63,2.69)(7.53,3.37)(7.91,5.24)(7.97,4.07)(8.26,5.47)(8.75,8.54)(9.00,6.98)(9.05,8.24)(9.20,7.96)(9.47,7.78)(9.67,7.52)};
+\addplot[const plot, structure, very thick] coordinates {(0.00,5.66)(1.00,8.58)(1.80,8.11)(1.90,7.56)(2.05,7.41)(2.20,8.92)(2.55,7.80)(2.90,7.56)(3.00,8.55)(3.10,6.09)(3.30,8.05)(3.45,8.32)(3.55,7.03)(3.65,6.23)(3.70,5.06)(4.05,4.79)(4.35,3.98)(4.45,3.52)(4.50,3.91)(4.60,4.22)(4.95,2.12)(5.25,1.69)(5.45,1.36)(5.80,1.32)(6.05,1.03)(6.25,1.57)(6.40,3.15)(6.50,1.97)(6.60,2.69)(7.10,3.37)(7.75,5.24)(7.95,4.07)(8.15,5.47)(8.55,8.54)(8.90,6.98)(9.05,8.24)(9.15,7.96)(9.35,7.78)(9.60,7.52)(10.00,7.52)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\vspace{-4pt}
+\begin{itemize}\footnotesize
+  \item Mỗi cây chỉ có vài lá. Cây sau sửa phần sai còn lại, nên đường dự đoán (màu xanh) sát dữ liệu dần
+  \item Với 300 cây, đường dự đoán đi qua từng điểm: phần học gần như không sai, nhưng dữ liệu mới lại sai nhiều hơn so với lúc có 10 cây
+\end{itemize}
+{\scriptsize 40 điểm mô phỏng, \code{GradientBoostingRegressor(learning\_rate=0.3, max\_depth=2)}.}
 \end{frame}
 
 \begin{frame}{Bốn thư viện boosting}
@@ -43,6 +80,8 @@ scikit-learn & \code{HistGradientBoosting-} \code{Classifier}, \code{...Regresso
   \item Cả bốn gọi \code{fit}, \code{predict}, \code{predict\_proba} giống sklearn và tự xử lý ô thiếu ở cột số
   \item Tra tham số khi không có mạng: \code{LGBMRegressor?}, \code{help(HistGradientBoostingRegressor)}
 \end{itemize}
+\vspace{4pt}
+\thucte{\urlIEEEKaggle}{IEEE-CIS 2019}{ensemble cả XGBoost, CatBoost và LightGBM; một bản nộp là trung bình đều dự đoán của ba mô hình.}
 \end{frame}
 
 \begin{frame}[fragile]{Dùng thẳng cột phân loại, không cần one-hot}
@@ -66,6 +105,14 @@ XGBRegressor(enable_categorical=True)
 X[cot_chu] = X[cot_chu].fillna("thiếu")
 CatBoostRegressor(cat_features=cot_chu, verbose=0)
 \end{minted}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, n/.style={draw=structure, fill=structure!12, rounded corners=2pt, inner sep=3pt}]
+\node[n] (r) at (0,0.72) {hãng thuộc \{A, C, F\}?};
+\node[n] (a) at (-1.7,0) {có: A, C, F, giá cao};
+\node[n] (b) at (1.7,0) {không: B, D, E, giá thấp};
+\draw[->] (r) -- (a); \draw[->] (r) -- (b);
+\end{tikzpicture}
+\end{center}
 \column{0.40\textwidth}
 \begin{itemize}
   \item Cây chia các giá trị thành hai nhóm ngay tại nút, nên một lần cắt có thể gom nhiều hãng xe
@@ -81,15 +128,17 @@ Thử cả ba cách (one-hot, target encoding, cột gốc) rồi chọn theo CV
 \begin{columns}[T]
 \column{0.50\textwidth}
 \begin{tikzpicture}
-\begin{axis}[width=0.95\linewidth, height=5.0cm, xlabel={số cây}, ylabel={sai số},
-  xmin=0, xmax=100, ymin=0, ymax=1.05, xtick=\empty, ytick=\empty,
-  legend style={font=\scriptsize, at={(0.97,0.60)}, anchor=north east}]
+\begin{axis}[width=\linewidth, height=6.0cm, xlabel={số cây}, ylabel={sai số},
+  xmin=0, xmax=100, ymin=0, ymax=1.05, xtick={41.5}, xticklabels={số cây tốt nhất}, ytick=\empty,
+  tick label style={font=\scriptsize}, label style={font=\small}]
+\fill[orange!12] (axis cs:41.5,0) rectangle (axis cs:100,1.05);
 \addplot[structure, thick, domain=2:100, samples=60] {0.9*exp(-x/18)+0.05};
-\addlegendentry{trên phần học}
 \addplot[black, thick, dashed, domain=2:100, samples=60] {0.75*exp(-x/16)+0.25+0.0035*x};
-\addlegendentry{trên validation}
-\draw[neutral, densely dotted] (axis cs:41.5,0) -- (axis cs:41.5,1.0);
-\node[font=\scriptsize, anchor=west] at (axis cs:42.5,0.95) {tốt nhất};
+\draw[neutral, densely dotted, thick] (axis cs:41.5,0) -- (axis cs:41.5,1.05);
+\addplot[only marks, mark=*, mark size=2pt, black] coordinates {(41.5,0.451)};
+\node[font=\scriptsize, anchor=south] at (axis cs:72,0.56) {trên validation};
+\node[font=\scriptsize, structure, anchor=south] at (axis cs:72,0.10) {trên phần học};
+\node[font=\scriptsize, orange!60!black, anchor=north] at (axis cs:71,1.0) {overfit};
 \end{axis}
 \end{tikzpicture}
 \par{\scriptsize Hình minh họa, không vẽ từ số liệu thật.}
@@ -122,6 +171,9 @@ m.fit(X_hoc, y_hoc,
 print(m.best_iteration_)   # số cây tốt nhất
 \end{minted}
 {\small XGBoost: đặt \code{early\_stopping\_rounds=100} khi tạo mô hình. CatBoost: \code{fit(..., eval\_set=(X\_val, y\_val), early\_stopping\_rounds=100)}.}
+
+\vspace{4pt}
+\thucte{\urlIEEE}{IEEE-CIS 2019}{XGBoost với tối đa 5000 cây, learning rate 0,02, dừng sau 100 cây không tốt hơn.}
 \column{0.43\textwidth}
 \textbf{sklearn}: tự tách validation từ dữ liệu \code{fit}
 \begin{minted}{python}
@@ -161,4 +213,40 @@ Bước & Tham số (LightGBM / sklearn) & Ý nghĩa & Cách chỉnh \\
 \end{center}
 \vspace{2pt}
 {\small Mỗi lần chỉ đổi một tham số. Điểm thường tăng nhờ đặc trưng tốt nhiều hơn nhờ chỉnh tham số, nên dừng ở bước 2 nếu còn ý tưởng đặc trưng chưa thử.}
+\end{frame}
+
+\begin{frame}[fragile]{Permutation importance}
+\begin{columns}[T]
+\column{0.52\textwidth}
+Xáo trộn ngẫu nhiên một cột trên validation rồi chấm lại. Điểm giảm càng nhiều thì mô hình càng dựa vào cột đó.
+\begin{minted}{python}
+from sklearn.inspection import (
+    permutation_importance)
+m.fit(X_hoc, y_hoc)
+r = permutation_importance(m, X_val, y_val,
+        n_repeats=5, random_state=SEED,
+        scoring="neg_root_mean_squared_error")
+pd.Series(r.importances_mean, X_val.columns
+          ).sort_values(ascending=False)
+\end{minted}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, x=0.62cm, y=0.36cm, c/.style={minimum width=0.6cm, minimum height=0.34cm, inner sep=0pt, draw=white}]
+\foreach \i/\u/\v/\w in {3/21/50/A,2/35/80/B,1/48/20/A,0/60/65/C}
+  {\node[c,fill=gray!15] at (0,\i) {\u}; \node[c,fill=markbg] at (1,\i) {\v}; \node[c,fill=gray!15] at (2,\i) {\w};}
+\foreach \i/\u/\v/\w in {3/21/20/A,2/35/65/B,1/48/50/A,0/60/80/C}
+  {\node[c,fill=gray!15] at (5.6,\i) {\u}; \node[c,fill=markbg] at (6.6,\i) {\v}; \node[c,fill=gray!15] at (7.6,\i) {\w};}
+\draw[->, thick] (2.8,1.5) -- node[above, align=center] {\gl{xao}\\ xáo cột 2} (4.8,1.5);
+\node at (1,-1.1) {$R^2 = 0{,}85$}; \node at (6.6,-1.1) {$R^2 = 0{,}60$};
+\end{tikzpicture}
+
+{\scriptsize Giảm 0,25: mô hình dựa nhiều vào cột 2. Số minh họa.}
+\end{center}
+\column{0.44\textwidth}
+\begin{itemize}
+  \item Tính trên validation. Trên phần học, cột vô dụng vẫn có thể có điểm cao vì mô hình đã học thuộc
+  \item Giá trị gần 0 hoặc âm: thử bỏ cột đó rồi đo lại CV
+  \item Hai cột gần giống nhau thì cả hai đều có điểm thấp, vì xáo một cột mô hình vẫn dùng được cột kia. Bỏ từng cột một
+  \item \code{feature\_importances\_} của cây tính trên phần học và thường đề cao cột có nhiều giá trị khác nhau
+\end{itemize}
+\end{columns}
 \end{frame}

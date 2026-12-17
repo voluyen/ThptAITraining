@@ -27,21 +27,24 @@ File nộp vẫn theo dạng chung của Nitro: \code{subtaskID,datapointID,answ
 \begin{frame}{Bài luyện tập hôm nay}
 \begin{center}
 \small
-\renewcommand{\arraystretch}{1.35}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{1.9cm}}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}l>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{1.9cm}}
 \toprule
-Bài & Dữ liệu & Chỗ khó & Metric \\
+Bài & Độ khó & Dữ liệu & Chỗ khó & Metric \\
 \midrule
-\textbf{Gigel \& LLMs} (bài 1) & khoảng 2\,500 văn bản & ít dữ liệu, nhiều chủ đề & F1 \\
-COVID-19 & tweet tiếng Anh & nhiều nhiễu, các mức cảm xúc gần nhau & F1 \\
-The Hieroglyph Hunter (học viên khá) & chuỗi emoji và câu tiếng Anh & chỉ có vài cặp ví dụ & accuracy \\
-Digit Tags (học viên khá) & file WAV 15 giây & nhãn là cả một chuỗi chữ số & độ giống chuỗi \\
+\baitap{https://judge.nitro-ai.org/competitions/cram-school/cram-school-educational-2/2/view}{Gigel \& LLMs} & \dokho{1} & khoảng 2\,500 văn bản & ít dữ liệu, nhiều chủ đề & F1 \\
+\baitap{https://judge.nitro-ai.org/competitions/cram-school/intermediate-2/2/view}{COVID-19} & \dokho{2} & tweet tiếng Anh & nhiều nhiễu, các mức cảm xúc gần nhau & F1 \\
+\baitap{https://judge.nitro-ai.org/competitions/nitro/pre-iaio-2026/4/view}{The Hieroglyph Hunter} & \dokho{3} & chuỗi emoji và câu tiếng Anh & chỉ có vài cặp ví dụ & accuracy \\
+\baitap{https://judge.nitro-ai.org/competitions/nitro/rise-2026-open-qualifier-2/2/view}{Digit Tags} & \dokho{5} & file WAV 15 giây & nhãn là cả một chuỗi chữ số & độ giống chuỗi \\
 \bottomrule
 \end{tabular}
+
+\vspace{3pt}
+{\footnotesize Độ khó từ 1 đến 5 sao, cùng một thang cho các bài Nitro của mọi buổi.}
 \end{center}
 \vspace{4pt}
 \begin{itemize}
-  \item Làm bài 1 trước, xong mới sang bài 2. Bài chưa xong thì làm tiếp ở nhà
+  \item Độ khó tăng dần, nên làm từ trên xuống. Bài chưa xong thì làm tiếp ở nhà
   \item Tắt trợ lý AI và internet, trừ trang nộp bài
   \item Nộp một baseline chạy trên CPU trước, rồi mới cải thiện
 \end{itemize}
@@ -66,11 +69,11 @@ Digit Tags (học viên khá) & file WAV 15 giây & nhãn là cả một chuỗi
   \item Naive Bayes, LogisticRegression, LinearSVC
   \item F1 nhiều lớp: macro, weighted, micro
   \item \code{StratifiedKFold}: giữ tỷ lệ các lớp trong mỗi fold
-  \item Trộn mô hình bằng dự đoán OOF
+  \item Blend mô hình bằng dự đoán OOF
 \end{itemize}
 \end{columns}
 \vfill
-{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/cram-school-educational-2/2/view}}
+{\scriptsize Đề: \linkde{https://judge.nitro-ai.org/competitions/cram-school/cram-school-educational-2/2/view}}
 \end{frame}
 
 \begin{frame}{COVID-19}
@@ -96,7 +99,7 @@ Digit Tags (học viên khá) & file WAV 15 giây & nhãn là cả một chuỗi
 \end{itemize}
 \end{columns}
 \vfill
-{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/intermediate-2/2/view}}
+{\scriptsize Đề: \linkde{https://judge.nitro-ai.org/competitions/cram-school/intermediate-2/2/view}}
 \end{frame}
 
 \begin{frame}{The Hieroglyph Hunter}
@@ -123,7 +126,7 @@ Digit Tags (học viên khá) & file WAV 15 giây & nhãn là cả một chuỗi
 \end{itemize}
 \end{columns}
 \vfill
-{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/nitro/pre-iaio-2026/4/view}}
+{\scriptsize Đề: \linkde{https://judge.nitro-ai.org/competitions/nitro/pre-iaio-2026/4/view}}
 \end{frame}
 
 \begin{frame}[fragile]{Tìm câu gần nghĩa nhất bằng vector câu}
@@ -188,7 +191,7 @@ Chỉ dùng để so vài phương án khác nhau rõ, không để chỉnh nhi�
 \end{itemize}
 \end{columns}
 \vfill
-{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/nitro/rise-2026-open-qualifier-2/2/view}}
+{\scriptsize Đề: \linkde{https://judge.nitro-ai.org/competitions/nitro/rise-2026-open-qualifier-2/2/view}}
 \end{frame}
 
 \begin{frame}{Log thí nghiệm cho bài văn bản}
@@ -204,8 +207,8 @@ Chỉ dùng để so vài phương án khác nhau rõ, không để chỉnh nhi�
 2 & đổi LR thành LinearSVC & \dots & \dots & \dots & \dots & \\
 3 & ghép thêm ký tự (2,5) & \dots & \dots & \dots & \dots & \\
 4 & thêm \code{lam\_sach} & \dots & \dots & \dots & \dots & \\
-5 & trộn NB, LR, LinearSVC & \dots & \dots & \dots & \dots & \\
-6 & vector câu + LR, trộn với dòng 5 & \dots & \dots & \dots & \dots & \\
+5 & blend NB, LR, LinearSVC & \dots & \dots & \dots & \dots & \\
+6 & vector câu + LR, blend với dòng 5 & \dots & \dots & \dots & \dots & \\
 \bottomrule
 \end{tabular}
 \end{center}

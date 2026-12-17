@@ -1,4 +1,6 @@
-% ======================= PHẦN 5: K-MEANS VÀ PCA LÀM ĐẶC TRƯNG =======================
+% Ba frame bỏ khỏi Buổi 2 ngày 17/12/2026: K-means và PCA ít khi giúp boosting trên dữ liệu bảng tăng điểm rõ,
+% không biên dịch trong main.tex. Sơ đồ đi kèm: ../diagrams/pipeline_cum.pdf
+\newcommand{\urlOtto}{https://www.kaggle.com/competitions/otto-group-product-classification-challenge/writeups/gilberto-titericz-stanislav-semenov-1st-place-winn}
 \section{K-means và PCA làm đặc trưng}
 
 \begin{frame}{K-means: khoảng cách tới tâm cụm làm đặc trưng}
@@ -38,6 +40,8 @@ K-means gom các dòng giống nhau thành $k$ cụm mà không dùng nhãn:
   \item Số thứ tự cụm chỉ là tên gọi. Muốn dùng nó thì one-hot
 \end{itemize}
 \end{columns}
+\vspace{2pt}
+\thucte{\urlOtto}{Otto 2015}{thêm 7 cột K-means với số cụm khác nhau vào XGBoost.}
 \end{frame}
 
 \begin{frame}{PCA: tóm nhiều cột thành vài cột}
@@ -66,6 +70,8 @@ PCA tìm các hướng mà dữ liệu trải rộng nhất. Mỗi thành phần
   \item Khi làm đặc trưng, thêm vài thành phần đầu và vẫn giữ cột gốc
 \end{itemize}
 \end{columns}
+\vspace{2pt}
+\thucte{\urlIEEEKaggle}{IEEE-CIS 2019}{rút bớt các cột \code{V} bằng ba cách, trong đó có PCA trên từng nhóm cột.}
 \end{frame}
 
 \begin{frame}[fragile]{Đặt K-means và PCA vào Pipeline}
@@ -85,28 +91,4 @@ cum = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
 model = make_pipeline(cum, HistGradientBoostingRegressor(random_state=SEED))
 \end{minted}
 {\footnotesize Trong \code{make\_union}, \code{KMeans} trả về $k$ cột khoảng cách tới từng tâm. \code{FunctionTransformer()} giữ nguyên cột gốc. \code{PCA} và \code{KMeans} báo lỗi khi gặp \code{NaN} nên phải điền thiếu trước. Chúng không phải lúc nào cũng giúp boosting, nên so CV có và không có.}
-\end{frame}
-
-\begin{frame}[fragile]{Permutation importance}
-\begin{columns}[T]
-\column{0.52\textwidth}
-Xáo trộn ngẫu nhiên một cột trên validation rồi chấm lại. Điểm giảm càng nhiều thì mô hình càng dựa vào cột đó.
-\begin{minted}{python}
-from sklearn.inspection import (
-    permutation_importance)
-m.fit(X_hoc, y_hoc)
-r = permutation_importance(m, X_val, y_val,
-        n_repeats=5, random_state=SEED,
-        scoring="neg_root_mean_squared_error")
-pd.Series(r.importances_mean, X_val.columns
-          ).sort_values(ascending=False)
-\end{minted}
-\column{0.44\textwidth}
-\begin{itemize}
-  \item Tính trên validation. Trên phần học, cột vô dụng vẫn có thể có điểm cao vì mô hình đã học thuộc
-  \item Giá trị gần 0 hoặc âm: thử bỏ cột đó rồi đo lại CV
-  \item Hai cột gần giống nhau thì cả hai đều có điểm thấp, vì xáo một cột mô hình vẫn dùng được cột kia. Bỏ từng cột một
-  \item \code{feature\_importances\_} của cây tính trên phần học và thường đề cao cột có nhiều giá trị khác nhau
-\end{itemize}
-\end{columns}
 \end{frame}

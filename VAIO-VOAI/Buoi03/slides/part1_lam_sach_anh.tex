@@ -1,0 +1,136 @@
+% ======================= PHẦN 1: LÀM SẠCH DỮ LIỆU ẢNH =======================
+\section{Làm sạch dữ liệu ảnh}
+
+\begin{frame}[fragile]{Ảnh trong máy là một mảng số}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{minted}{python}
+from PIL import Image
+import numpy as np
+
+img = Image.open("train/001.jpg").convert("RGB")
+a = np.asarray(img)
+a.shape, a.dtype      # (128, 128, 3) uint8
+a.min(), a.max()      # trong khoảng 0 đến 255
+\end{minted}
+\begin{itemize}
+  \item Ảnh màu có 3 kênh đỏ, lục, lam. Ảnh xám có 1 kênh
+  \item \code{uint8} chỉ chứa 0 đến 255, cộng trừ dễ tràn số. Đổi sang \code{float32} trước khi tính
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{PyTorch đặt kênh lên trước}
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Thư viện & Shape \\
+\midrule
+PIL, numpy & $H \times W \times C$ \\
+PyTorch, 1 ảnh & $C \times H \times W$ \\
+PyTorch, 1 batch & $N \times C \times H \times W$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small $N$: số ảnh trong batch, $C$: số kênh, $H$: chiều cao, $W$: chiều rộng}
+
+\vspace{4pt}
+\textbf{Đổi tên lớp thành số} $0, 1, \dots, K-1$
+\begin{minted}{python}
+lop = sorted(train["label"].unique())
+lop2id = {c: i for i, c in enumerate(lop)}
+y = train["label"].map(lop2id).values
+\end{minted}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Ảnh không đồng nhất: kiểm tra trước khi huấn luyện}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+def kiem_tra(p):
+    try:
+        with Image.open(p) as im:
+            im.load()              # đọc hết pixel
+            return im.mode, im.size
+    except Exception:
+        return "hỏng", None
+
+tt = pd.DataFrame([kiem_tra(p) for p in paths],
+                  columns=["mode", "size"])
+print(tt["mode"].value_counts())
+print(tt["size"].value_counts().head())
+
+# chỉ bỏ file hỏng ở train
+tot = (tt["mode"] != "hỏng").values
+paths, y = np.array(paths)[tot], np.array(y)[tot]
+\end{minted}
+\column{0.42\textwidth}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+Gặp & Xử lý \\
+\midrule
+\code{RGB} lẫn \code{L}, \code{RGBA}, \code{P} & \code{.convert("RGB")} cho mọi ảnh \\
+toàn ảnh xám & \code{.convert("L")}; mạng pretrained thì RGB \\
+\code{I;16} (xám 16 bit) & đưa về 0 đến 255 trước, vì \code{convert("L")} cắt giá trị trên 255 \\
+nhiều cỡ ảnh & \code{Resize((h, w))} \\
+file hỏng & train: bỏ. Test: vẫn nộp, đoán lớp gặp nhiều nhất \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \code{Image.open} chỉ đọc đầu file, \code{load()} mới phát hiện file hỏng
+\end{itemize}
+\end{columns}
+\vspace{2pt}
+\thucte{\urlRSNA}{RSNA 2019}{đổi ảnh CT nhiều bit thành ba ảnh 8 bit theo ba khoảng độ sáng, xếp vào ba kênh.}
+\end{frame}
+
+\begin{frame}[fragile]{Ảnh trùng và nhãn mâu thuẫn}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{minted}{python}
+import hashlib
+
+def ma(p):           # hai ảnh giống hệt có cùng mã
+    with Image.open(p) as im:
+        a = np.asarray(im.convert("RGB"))
+    return hashlib.md5(a.tobytes()).hexdigest()
+
+d = pd.DataFrame({"p": paths, "y": y})
+d["ma"] = [ma(p) for p in d["p"]]
+g = d.groupby("ma")["y"]
+d["so_nhan"] = g.transform("nunique")
+print(d["ma"].duplicated().sum())   # số ảnh thừa
+print((d["so_nhan"] > 1).sum())     # nhãn mâu thuẫn
+
+d = d[d["so_nhan"] == 1].drop_duplicates("ma")
+paths, y = d["p"].values, d["y"].values
+\end{minted}
+\column{0.42\textwidth}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize, scale=0.9]
+\foreach \x/\t in {0/{nhãn: bệnh A}, 2.6/{nhãn: bệnh B}} {
+  \begin{scope}[shift={(\x,0)}]
+  \fill[gray!12] (0,0) rectangle (2,1.4); \draw[neutral] (0,0) rectangle (2,1.4);
+  \fill[green!45!black!60] (0.2,0.7) .. controls (0.7,1.4) and (1.4,1.35) .. (1.8,0.7) .. controls (1.4,0.05) and (0.7,0) .. (0.2,0.7);
+  \draw[white, thick] (0.2,0.7) -- (1.8,0.7);
+  \fill[brown!80!black] (0.8,0.95) circle (0.09) (1.2,0.5) circle (0.12) (1.35,0.92) circle (0.06);
+  \node[below] at (1,0) {\t};
+  \end{scope}}
+\node at (2.3,0.7) {$=$};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item Ảnh trùng nằm ở cả phần học và validation thì điểm validation cao giả. Bỏ bớt trước khi chia
+  \item Cùng một ảnh mà hai nhãn: xem bằng mắt rồi sửa, hoặc bỏ
+  \item Cách này chỉ bắt được ảnh giống hệt từng pixel. Ảnh đã đổi cỡ thì so vector đặc trưng (phần Luyện tập)
+\end{itemize}
+\end{columns}
+\vspace{2pt}
+\thucte{\urlPlant}{Plant Pathology 2020}{gặp ảnh trùng khác nhãn. Nhãn mới = 70\% nhãn gốc + 30\% dự đoán OOF.}
+\end{frame}

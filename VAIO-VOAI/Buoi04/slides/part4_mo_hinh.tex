@@ -126,7 +126,7 @@ Bảng này cho biết lớp nào kéo điểm xuống.
 \end{columns}
 \end{frame}
 
-\begin{frame}[fragile]{Trộn các mô hình văn bản}
+\begin{frame}[fragile]{Blending các mô hình văn bản}
 \small
 \begin{columns}[T]
 \column{0.57\textwidth}
@@ -145,19 +145,19 @@ for ten, m in mo_hinh.items():
     pt[ten] = (pipe.fit(train["text"], y)
                    .predict_proba(test["text"]))
 
-def tron(P, w):
+def blend(P, w):
     return sum(wi * P[t] for wi, t in zip(w, P))
 luoi = [w for w in product(np.linspace(0, 1, 11),
             repeat=3) if abs(sum(w) - 1) < 1e-9]
 w = max(luoi, key=lambda w: f1_score(
-        y, tron(oof, w).argmax(1), average="macro"))
+        y, blend(oof, w).argmax(1), average="macro"))
 \end{minted}
 \column{0.39\textwidth}
 \begin{itemize}
   \item \code{y} là số từ \code{LabelEncoder}, cột $k$ ứng với lớp $k$
   \item \code{CalibratedClassifierCV} đổi điểm của LinearSVC thành xác suất
   \item Thử 66 bộ trọng số có tổng bằng 1, vì F1 thay đổi theo bậc
-  \item Mô hình theo từ và mô hình theo ký tự cũng đáng trộn với nhau
+  \item Mô hình theo từ và mô hình theo ký tự cũng đáng blend với nhau
 \end{itemize}
 \begin{alertblock}{Cùng một \code{cv}}
 Mọi mô hình dùng chung cách chia fold thì mới ghép được cột OOF.
@@ -175,7 +175,7 @@ y = le.fit_transform(train["label"])   # làm từ đầu
 
 # ... cross-validation, chọn w như trang trước
 
-idx = tron(pt, w).argmax(1)
+idx = blend(pt, w).argmax(1)
 sub = pd.DataFrame({
     "subtaskID": 1,
     "datapointID": test["id"].values,
@@ -195,7 +195,7 @@ np.savez("van_ban.npz", y=y,
   \item NFC, TF-IDF theo từ, LR, CV, nộp
   \item Thêm TF-IDF theo ký tự
   \item Làm sạch thêm, chỉnh \code{C}
-  \item Trộn ba mô hình
+  \item Blend ba mô hình
   \item Sau đó mới nghĩ tới Transformer
 \end{enumerate}
 \textbf{Kiểm tra}

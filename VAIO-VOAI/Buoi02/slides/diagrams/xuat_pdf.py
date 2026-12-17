@@ -8,12 +8,14 @@ Chạy:  python xuat_pdf.py            (xuất tất cả)
        python xuat_pdf.py pipeline   (xuất một sơ đồ)
 """
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = next((c for c in map(shutil.which, ("google-chrome", "chromium", "chromium-browser")) if c),
+              "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 HERE = Path(__file__).resolve().parent
 FONTS = ("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600"
          "&family=Geist+Mono:wght@400;500;600&display=swap")

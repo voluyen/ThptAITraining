@@ -14,13 +14,13 @@ Giáo viên giới thiệu bằng slide, không chạy notebook trên lớp.
 | --- | --- | --- |
 | 5 phút | Mục tiêu, các kỹ thuật mới, từ vựng | 3–5 |
 | 10 phút | Chữa MNIST: so điểm và thời gian của fine-tune và trích đặc trưng | 6–7 |
-| 45 phút | Baseline văn bản: NFC, link, emoji, teencode; TF-IDF theo từ và ký tự; Naive Bayes, LogisticRegression, LinearSVC; F1 nhiều lớp; trộn; file nộp | 8–21 |
+| 45 phút | Baseline văn bản: NFC, link, emoji, teencode; TF-IDF theo từ và ký tự; Naive Bayes, LogisticRegression, LinearSVC; F1 nhiều lớp; blending; file nộp | 8–21 |
 | 30 phút | Transformer và vector câu: khi nào đáng dùng, chọn mô hình, chạy không có mạng, tokenizer, văn bản dài, fine-tune, ước lượng thời gian, phương án CPU | 22–30 |
 | 15 phút | Âm thanh: tần số lấy mẫu, cùng độ dài và âm lượng, ảnh phổ mel, CNN của Buổi 3 | 31–34 |
-| 55 phút | Học viên làm Gigel & LLMs, ai xong làm COVID-19; Hieroglyph Hunter và Digit Tags cho học viên khá; tắt AI và internet trừ cổng nộp | 35–42 |
+| 55 phút | Học viên làm bài theo độ khó tăng dần: Gigel & LLMs (1 sao), COVID-19 (2 sao), The Hieroglyph Hunter (3 sao), Digit Tags (5 sao); tắt AI và internet trừ cổng nộp | 35–42 |
 | 20 phút | Chữa lỗi, đo tác dụng của NFC, kiến thức tự học, giao bài | 43–50 |
 
-Nếu thiếu giờ: bỏ qua slide 16 (văn bản và cột số, hai bài chính không bắt buộc cần tới) và slide 24 (bảng mô hình, học viên đọc ở nhà). Slide 40 (tìm câu gần nghĩa) chỉ cần cho Hieroglyph Hunter. Slide 47–48 (cửa sổ trượt, CTC, tăng cường dữ liệu) chủ yếu cho Digit Tags.
+Nếu thiếu giờ: bỏ qua slide 16 (văn bản và cột số, hai bài đầu không bắt buộc cần tới) và slide 24 (bảng mô hình, học viên đọc ở nhà). Slide 40 (tìm câu gần nghĩa) chỉ cần cho Hieroglyph Hunter. Slide 47–48 (cửa sổ trượt, CTC, tăng cường dữ liệu) chủ yếu cho Digit Tags.
 
 Lúc học viên làm bài phải tắt internet, nên ai muốn thử vector câu hay Transformer cần tải mô hình về **trước buổi học**. Nhắc học viên chạy đoạn "lúc còn mạng" ở slide 25 trong phần tự học của Buổi 3. Bài Gigel & LLMs và COVID-19 không cần mô hình pretrained để có baseline.
 
@@ -36,6 +36,8 @@ Chọn từ các cuộc thi đã kết thúc, ở chế độ "Solve Tasks" (ai 
 | 4 | Digit Tags | RISE Open Qualifier 2 | https://judge.nitro-ai.org/competitions/nitro/rise-2026-open-qualifier-2/2/view | âm thanh 15 giây, 48 kHz, nhiễu trắng xen giữa; nhãn là cả chuỗi chữ số; chỉ 300 file có nhãn |
 
 Số liệu bảng xếp hạng chính thức (ghi ngày 15/12/2026): Hieroglyph Hunter 15 người thử, trung vị 100, 8 người đạt 100; Digit Tags 22 người thử, trung vị 7, 3 người đạt 100. Digit Tags khó hơn hẳn ba bài còn lại, nên giao làm bài tự học dài.
+
+**Độ khó trên slide (1–5 sao, cùng một thang cho mọi buổi):** Gigel & LLMs 1, COVID-19 2, The Hieroglyph Hunter 3, Digit Tags 5. Đây là đánh giá của người soạn, không phải số liệu của Nitro: dựa vào số liệu ở trên, cấp của cuộc thi và số kỹ thuật phải kết hợp. Slide không gắn bài với loại học viên; mọi học viên làm theo thứ tự độ khó tăng dần.
 
 Trang bài luyện tập chỉ nêu đề, lý thuyết và kỹ thuật liên quan, **không** hướng dẫn giải. Khi học viên hỏi, gợi ý bằng câu hỏi:
 
@@ -78,4 +80,4 @@ Chưa kiểm tra: fine-tune trên GPU; PhoBERT (giới hạn 256 token và yêu 
 
 - Trên lớp: mọi học viên có bản nộp hợp lệ cho Gigel & LLMs trong 30 phút đầu, bằng TF-IDF và mô hình tuyến tính trên CPU.
 - Tự học: viết lại baseline TF-IDF có NFC từ trí nhớ dưới 15 phút.
-- Trước Buổi 5: nhận đủ notebook văn bản kèm điểm CV của từng mô hình và bản trộn; mỗi học viên đã nạp được một mô hình vector câu khi ngắt mạng.
+- Trước Buổi 5: nhận đủ notebook văn bản kèm điểm CV của từng mô hình và bản blend; mỗi học viên đã nạp được một mô hình vector câu khi ngắt mạng.

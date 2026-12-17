@@ -1,0 +1,45 @@
+% Frame bỏ khỏi Buổi 2 ngày 17/12/2026: không phải bước cần thiết, lọc rò rỉ và so CV với điểm công khai
+% là đủ cho đa số bài. Không biên dịch trong main.tex. Chỉ cần khi CV và điểm công khai lệch nhiều,
+% hoặc đề cho biết test khác train.
+
+\begin{frame}[fragile]{Adversarial validation: train và test khác nhau ở đâu?}
+\begin{columns}[T]
+\column{0.57\textwidth}
+\begin{minted}{python}
+# bỏ id và nhãn, nhãn mới: 0 = train, 1 = test
+ca = pd.concat([X, X_test], ignore_index=True)
+la_test = np.r_[np.zeros(len(X)), np.ones(len(X_test))]
+for c in ca.select_dtypes(exclude="number"):
+    ca[c] = ca[c].astype("category")
+
+clf = lgb.LGBMClassifier(n_estimators=200, verbose=-1)
+cv = StratifiedKFold(5, shuffle=True, random_state=SEED)
+p = cross_val_predict(clf, ca, la_test, cv=cv,
+                      method="predict_proba")[:, 1]
+print(roc_auc_score(la_test, p))
+
+clf.fit(ca, la_test)
+pd.Series(clf.feature_importances_, ca.columns
+          ).sort_values(ascending=False).head(10)
+\end{minted}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize]
+\foreach \dx/\m/\t in {0/0.15/{AUC gần 0,5}, 4.2/1.25/{AUC cao}} {
+\begin{scope}[shift={(\dx,0)}]
+\draw[structure, thick, fill=structure, fill opacity=0.2] plot[domain=0:3.3, samples=40] (\x,{0.75*exp(-(\x-1.1)^2/0.22)});
+\draw[orange!85!black, thick, fill=orange, fill opacity=0.2] plot[domain=0:3.3, samples=40] (\x,{0.75*exp(-(\x-1.1-\m)^2/0.22)});
+\draw[neutral] (0,0) -- (3.3,0); \node[anchor=north] at (1.65,0) {\t};
+\end{scope}}
+\node[structure] at (4.5,0.68) {train}; \node[orange!85!black] at (7.35,0.68) {test};
+\end{tikzpicture}
+\end{center}
+\column{0.39\textwidth}
+Huấn luyện một mô hình phân biệt dòng train với dòng test.
+\begin{itemize}
+  \item AUC gần 0,5: hai tập giống nhau, có thể tin CV
+  \item AUC cao, ví dụ trên 0,8: có cột lệch giữa hai tập. Xem các cột đứng đầu bảng
+  \item Với mỗi cột lệch, thử bỏ cột hoặc đổi thành tỷ lệ, thứ hạng trong nhóm, rồi đo lại CV
+  \item Cột lệch là ngày tháng hay mã nhóm thì nên đổi cách chia validation cho giống đề
+\end{itemize}
+\end{columns}
+\end{frame}

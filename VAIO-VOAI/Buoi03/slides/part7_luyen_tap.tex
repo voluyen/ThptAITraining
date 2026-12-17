@@ -28,19 +28,22 @@ File nộp vẫn theo dạng chung của Nitro: \code{subtaskID,datapointID,answ
 \begin{center}
 \small
 \renewcommand{\arraystretch}{1.35}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{1.7cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}l>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{1.8cm}}
 \toprule
-Bài & Dữ liệu & Chỗ khó & Metric \\
+Bài & Độ khó & Dữ liệu & Chỗ khó & Metric \\
 \midrule
-\textbf{Brain Anomaly Detection} (bài 1) & ảnh xám, lát cắt não & có thêm subtask tính trên pixel & F1 \\
-Down the Rabbit Hole & ảnh màu, lá bài & 53 lớp, hai lá có thể chỉ khác một ký hiệu nhỏ & F1 weighted \\
-Gabi's coloring book (học viên khá) & tranh vẽ và ảnh chụp & subtask chính không có nhãn & accuracy, ARI \\
+\baitap{https://judge.nitro-ai.org/competitions/cram-school/cram-school-practice/2/view}{Brain Anomaly Detection} & \dokho{1} & ảnh xám, lát cắt não & có thêm subtask tính trên pixel & F1 \\
+\baitap{https://judge.nitro-ai.org/competitions/cram-school/intermediate-2/1/view}{Down the Rabbit Hole} & \dokho{2} & ảnh màu, lá bài & 53 lớp, hai lá có thể chỉ khác một ký hiệu nhỏ & F1 weighted \\
+\baitap{https://judge.nitro-ai.org/competitions/algolymp/preonia-ix-x-2026/2/view}{Gabi's coloring book} & \dokho{4} & tranh vẽ và ảnh chụp & subtask chính không có nhãn & accuracy, ARI \\
 \bottomrule
 \end{tabular}
+
+\vspace{3pt}
+{\footnotesize Độ khó từ 1 đến 5 sao, cùng một thang cho các bài Nitro của mọi buổi.}
 \end{center}
 \vspace{4pt}
 \begin{itemize}
-  \item Làm bài 1 trước, xong mới sang bài 2. Bài chưa xong thì làm tiếp ở nhà
+  \item Độ khó tăng dần, nên làm từ trên xuống. Bài chưa xong thì làm tiếp ở nhà
   \item Tắt trợ lý AI và internet, trừ trang nộp bài
   \item Làm đủ các bước kiểm tra trước khi chạy dài. Nộp một baseline sớm rồi mới cải thiện
 \end{itemize}
@@ -69,7 +72,7 @@ Gabi's coloring book (học viên khá) & tranh vẽ và ảnh chụp & subtask 
 \end{itemize}
 \end{columns}
 \vfill
-{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/cram-school-practice/2/view}}
+{\scriptsize Đề: \linkde{https://judge.nitro-ai.org/competitions/cram-school/cram-school-practice/2/view}}
 \end{frame}
 
 \begin{frame}{Down the Rabbit Hole}
@@ -97,7 +100,7 @@ Gabi's coloring book (học viên khá) & tranh vẽ và ảnh chụp & subtask 
 \end{itemize}
 \end{columns}
 \vfill
-{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/cram-school/intermediate-2/1/view}}
+{\scriptsize Đề: \linkde{https://judge.nitro-ai.org/competitions/cram-school/intermediate-2/1/view}}
 \end{frame}
 
 \begin{frame}{Gabi's coloring book}
@@ -122,7 +125,7 @@ Gabi's coloring book (học viên khá) & tranh vẽ và ảnh chụp & subtask 
 \end{itemize}
 \end{columns}
 \vfill
-{\scriptsize Đề: \code{https://judge.nitro-ai.org/competitions/algolymp/preonia-ix-x-2026/2/view}}
+{\scriptsize Đề: \linkde{https://judge.nitro-ai.org/competitions/algolymp/preonia-ix-x-2026/2/view}}
 \end{frame}
 
 \begin{frame}[fragile]{So sánh và phân cụm ảnh bằng vector đặc trưng}

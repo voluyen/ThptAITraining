@@ -40,8 +40,24 @@
            tabsize=4, highlightcolor=markbg}
 \newcommand{\hlc}[1]{\colorbox{markbg}{#1}}
 \newcommand{\code}[1]{\texttt{#1}}
+% Link bấm được: \linkde{địa chỉ} in cả địa chỉ; \baitap{địa chỉ}{tên bài} in tên bài, xuống dòng được
+\newcommand{\linkde}[1]{\href{#1}{\textcolor{structure}{\underline{\code{#1}}}}}
+\newcommand{\baitap}[2]{\href{#1}{\textcolor{structure}{#2}}}
+\newcommand{\nitro}{\href{https://judge.nitro-ai.org}{\textcolor{structure}{\underline{\code{judge.nitro-ai.org}}}}}
 % Sơ đồ vẽ bằng skill diagram-design (nguồn: diagrams/*.html, xuất PDF bằng diagrams/xuat_pdf.py)
 \graphicspath{{diagrams/}}
+
+% Link bài giải nhất, dùng ở các dòng \thucte và hai slide cuối part6.
+\newcommand{\lk}[2]{\href{#1}{\underline{#2}}}
+\newcommand{\urlRSNA}{https://pmc.ncbi.nlm.nih.gov/articles/PMC8377493}
+\newcommand{\urlPlant}{https://www.kaggle.com/competitions/plant-pathology-2020-fgvc7/writeups/alipay-tian-suan-security-lab-1st-place-solution-s}
+\newcommand{\urlMel}{https://arxiv.org/abs/2010.05351}
+\newcommand{\urlCas}{https://www.kaggle.com/competitions/cassava-leaf-disease-classification/writeups/golddiggaz-1st-place-solution}
+\newcommand{\urlPaw}{https://www.kaggle.com/c/petfinder-pawpularity-score/discussion/301686}
+\newcommand{\urlUIE}{https://arxiv.org/abs/2210.08473}
+\newcommand{\urlDawn}{https://www.fast.ai/posts/2018-04-30-dawnbench-fastai.html}
+% \thucte{link}{cuộc thi}{nội dung}: ví dụ từ bài giải nhất, đặt ngay tại slide dạy kỹ thuật
+\newcommand{\thucte}[3]{{\footnotesize\textcolor{structure}{\textbf{\lk{#1}{Giải nhất #2}:}} #3\par}}
 
 % pgfplots (đường cong loss, lịch learning rate, dò learning rate)
 \colorlet{barfill}{structure!35}
@@ -53,9 +69,13 @@
 \institute[Viện Chuyển đổi số]{Viện Chuyển đổi số\\Trường Đại học Công Thương Thành phố Hồ Chí Minh}
 \date{}
 
-% Mục lục hai cột. "Chữa bài tự học" là \section* nên ẩn khỏi mục lục nhưng beamer vẫn đếm là phần 1: cột trái 2-5, cột phải 6-10.
-\newcommand{\toccols}[1][]{\begin{columns}[T]\column{0.46\textwidth}\tableofcontents[#1hideallsubsections,sections={2-5}]\column{0.46\textwidth}\tableofcontents[#1hideallsubsections,sections={6-10}]\end{columns}}
+% Mục lục hai cột: cột trái phần 1-5, cột phải phần 6-10.
+\newcommand{\toccols}[1][]{\begin{columns}[T]\column{0.46\textwidth}\tableofcontents[#1hideallsubsections,sections={1-5}]\column{0.46\textwidth}\tableofcontents[#1hideallsubsections,sections={6-10}]\end{columns}}
 % Mục lục và trang chuyển phần: đầu mỗi \section hiện lại mục lục, phần hiện tại được làm nổi.
 \setbeamertemplate{section in toc}[sections numbered]
 \AtBeginSection[]{%
   \begin{frame}[plain,noframenumbering]{Nội dung}\toccols[currentsection,sectionstyle=show/shaded,]\end{frame}}
+
+% Độ khó của bài luyện tập, 1 đến 5 sao, dùng chung thang cho mọi buổi: \dokho{3}
+\newcommand{\sao}[2]{\ifnum#1<#2\relax\textcolor{black!20}{$\bigstar$}\else\textcolor{orange!90!black}{$\bigstar$}\fi}
+\newcommand{\dokho}[1]{\mbox{\scriptsize\sao{#1}{1}\sao{#1}{2}\sao{#1}{3}\sao{#1}{4}\sao{#1}{5}}}

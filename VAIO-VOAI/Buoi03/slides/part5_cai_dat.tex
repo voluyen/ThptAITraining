@@ -1,5 +1,5 @@
-% ======================= PHẦN 5: CÀI ĐẶT HUẤN LUYỆN =======================
-\section{Cài đặt huấn luyện}
+% ======================= PHẦN 5: CÀI ĐẶT VÀ KIỂM TRA HUẤN LUYỆN =======================
+\section{Cài đặt và kiểm tra huấn luyện}
 
 \begin{frame}[fragile]{AdamW và weight decay}
 \small
@@ -86,6 +86,8 @@ sch = OneCycleLR(opt, max_lr=1e-3,
 \end{minted}
 Chọn một trong hai. Gọi \code{sch.step()} sau \code{opt.step()} ở mỗi batch, không phải mỗi epoch.
 \end{columns}
+\vspace{2pt}
+\thucte{\urlDawn}{DAWNBench 2018}{huấn luyện CIFAR-10 nhanh nhất nhờ lịch 1cycle (\code{OneCycleLR}) và số 16 bit.}
 \end{frame}
 
 \begin{frame}[fragile]{Mixed precision (AMP)}
@@ -115,53 +117,16 @@ def train_one_epoch(model, loader, loss_fn, opt,
     return tong / len(loader.dataset)
 \end{minted}
 \column{0.41\textwidth}
-Tính phần lớn phép toán bằng số 16 bit thay cho 32 bit. Trên GPU NVIDIA cách này thường nhanh hơn và tốn ít bộ nhớ hơn.
+Tính bằng số 16 bit thay cho 32 bit. Trên GPU NVIDIA thường nhanh hơn, tốn ít bộ nhớ hơn.
 \begin{itemize}
   \item \code{autocast} tự chọn phép toán nào dùng 16 bit. Chỉ bọc phần tính \code{model(x)} và loss
-  \item \code{GradScaler}: gradient quá nhỏ sẽ thành 0 ở 16 bit, nên nhân loss lên trước \code{backward}, rồi chia lại trước khi sửa trọng số
+  \item \code{GradScaler}: nhân loss lên để gradient nhỏ không thành 0 ở 16 bit, rồi chia lại trước khi sửa trọng số
   \item Ví dụ: $10^{-8}$ ở 16 bit thành 0. Nhân $65\,536$ được $6{,}6\cdot10^{-4}$, còn giữ được
   \item Máy không có GPU NVIDIA thì \code{AMP} là \code{False}, hàm vẫn chạy như cũ
 \end{itemize}
 \end{columns}
-\end{frame}
-
-\begin{frame}[fragile]{TTA: dự đoán trên vài bản của cùng một ảnh}
-\begin{columns}[T]
-\column{0.52\textwidth}
-\begin{minted}{python}
-@torch.no_grad()
-def predict_tta(model, loader):
-    model.eval()
-    ra = []
-    for x, _ in loader:
-        x = x.to(DEVICE)
-        p = model(x).softmax(1)
-        # lật ngang
-        p = p + model(x.flip(3)).softmax(1)
-        ra.append((p / 2).cpu())
-    return torch.cat(ra).numpy()
-\end{minted}
-\textbf{Ví dụ:} xác suất lớp 1 của một ảnh
-\begin{center}
-\small
-\begin{tabular}{ccc}
-\toprule
-Ảnh gốc & Ảnh lật & Trung bình \\
-\midrule
-0,46 & 0,62 & 0,54 \\
-\bottomrule
-\end{tabular}
-\end{center}
-\column{0.44\textwidth}
-\begin{itemize}
-  \item Chỉ dùng phép biến đổi không làm đổi nhãn, giống các phép đã dùng lúc học
-  \item \code{flip(3)} lật theo chiều rộng, vì tensor có thứ tự $N\times C\times H\times W$
-  \item Thời gian dự đoán tăng gấp đôi, không phải huấn luyện lại
-  \item So trên validation, chỉ giữ khi metric tốt lên
-\end{itemize}
-\vspace{4pt}
-\textbf{Trộn mô hình} cũng làm trên xác suất: ví dụ mạng fine-tune với LogisticRegression trên đặc trưng. Chọn trọng số trên validation như Buổi 2.
-\end{columns}
+\vspace{2pt}
+\thucte{\urlMel}{SIIM-ISIC Melanoma 2020}{mọi mạng dùng AMP, một epoch warmup rồi cosine.}
 \end{frame}
 
 \begin{frame}[fragile]{Khi không có trọng số pretrained}
@@ -196,4 +161,178 @@ for p in paths:
   \item Hai ảnh trùng tên ở hai thư mục sẽ ghi đè nhau. Khi đó thêm tên lớp vào tên file
 \end{itemize}
 \end{columns}
+\end{frame}
+
+\begin{frame}{Trình tự kiểm tra}
+\small
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{c>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{8.2cm}}
+\toprule
+Bước & Làm gì & Kết quả mong đợi \\
+\midrule
+1 & Xem một batch & shape đúng, nhãn nằm trong $0$ đến $K-1$, hiện vài ảnh thấy đúng nhãn \\
+2 & Tính loss khi chưa học & gần $\ln K$: 2 lớp là 0,69; 10 lớp là 2,30; 53 lớp là 3,97 \\
+3 & Overfit một batch & loss về gần 0 \\
+4 & Dò learning rate & chọn được \code{lr} để bắt đầu \\
+5 & Chạy 1 đến 2 epoch trên 10\% dữ liệu & ra được file nộp hợp lệ \\
+6 & Đo thời gian một epoch đầy đủ & biết còn chạy được bao nhiêu epoch \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2pt}
+Một lần chạy đủ có thể mất hàng chục phút. Sáu bước này giúp lỗi shape, lỗi nhãn và lỗi file nộp lộ ra trong vài phút đầu.
+
+\vspace{2pt}
+Tập con phải giữ đủ các lớp, nên lấy bằng \code{train\_test\_split} với \code{train\_size=0.1, stratify=y\_hoc}.
+\end{frame}
+
+\begin{frame}[fragile]{Overfit một batch}
+\small
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{minted}{python}
+x, yb = next(iter(dl_hoc))
+x, yb = x.to(DEVICE), yb.to(DEVICE)
+
+m = CNNNho(K).to(DEVICE)
+opt = torch.optim.AdamW(m.parameters(), lr=1e-3)
+loss_fn = nn.CrossEntropyLoss()
+
+m.train()
+for i in range(200):
+    opt.zero_grad()
+    loss = loss_fn(m(x), yb)
+    loss.backward()
+    opt.step()
+    if i % 20 == 0:
+        print(i, round(loss.item(), 4))
+\end{minted}
+Cùng một batch học lặp lại 200 lần. Mạng đủ mạnh sẽ thuộc lòng 64 ảnh này và loss về gần 0.
+\column{0.44\textwidth}
+\textbf{Nếu loss không về gần 0}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.3cm}}
+\toprule
+Dấu hiệu & Kiểm tra \\
+\midrule
+đứng yên ở $\ln K$ & \code{opt} có đúng tham số của mô hình này không, \code{lr} có quá nhỏ không \\
+giảm rồi dừng ở mức cao & nhãn có khớp ảnh không, có softmax trước loss không \\
+nhảy lung tung, \code{nan} & giảm \code{lr}, xem lại \code{Normalize}, quên \code{zero\_grad()} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2pt}
+Phép thử này chỉ kiểm tra code huấn luyện, không cho biết mô hình đoán ảnh mới tốt hay không. Làm xong, tạo lại mô hình và \code{opt} trước khi huấn luyện thật.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Dò learning rate}
+\small
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{minted}{python}
+import copy
+from itertools import chain, islice, repeat
+
+def do_lr(model, loader, loss_fn,
+          dau=1e-6, cuoi=1.0, n=100):
+    m = copy.deepcopy(model).train()  # giữ bản gốc
+    opt = torch.optim.AdamW(m.parameters(), lr=dau)
+    lrs, ls = [], []
+    lap = chain.from_iterable(repeat(loader))
+    for i, (x, y) in enumerate(islice(lap, n)):
+        lr = dau * (cuoi / dau) ** (i / (n - 1))
+        for g in opt.param_groups:
+            g["lr"] = lr
+        opt.zero_grad()
+        loss = loss_fn(m(x.to(DEVICE)), y.to(DEVICE))
+        loss.backward()
+        opt.step()
+        lrs.append(lr); ls.append(loss.item())
+        if ls[-1] > 4 * min(ls): break  # loss đã nổ
+    return lrs, ls
+\end{minted}
+\column{0.42\textwidth}
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=\linewidth, height=3.7cm, xlabel={lr (thang log)}, ylabel={loss},
+  xmin=1e-6, xmax=1, ymin=0, ymax=3.2, xtick={1e-6,1e-4,1e-2,1}, ytick=\empty,
+  tick label style={font=\scriptsize}, label style={font=\scriptsize}]
+\addplot[structure, thick, smooth] coordinates {(1e-6,2.3) (1e-5,2.29) (6e-5,2.2) (2e-4,1.95) (1e-3,1.2) (4e-3,0.72) (1e-2,0.62) (3e-2,0.85) (1e-1,1.8) (2e-1,3.1)};
+\draw[black, densely dashed] (axis cs:1e-3,0) -- (axis cs:1e-3,3.2);
+\node[font=\scriptsize, anchor=south east] at (axis cs:9e-4,0.15) {chọn quanh đây};
+\end{semilogxaxis}
+\end{tikzpicture}
+\par{\scriptsize Hình minh họa, không vẽ từ số liệu thật.}
+\begin{itemize}
+  \item Tăng \code{lr} dần qua 100 batch, ghi loss từng bước
+  \item Chọn \code{lr} ở đoạn loss đang giảm nhanh, nhỏ hơn điểm thấp nhất khoảng 10 lần
+  \item Dùng làm \code{lr} của AdamW, hoặc \code{max\_lr} của OneCycle
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Đọc đường cong loss}
+\begin{columns}[T]
+\column{0.47\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.8cm, xlabel={epoch}, ylabel={loss},
+  xmin=0, xmax=30, ymin=0, ymax=2.6, xtick=\empty, ytick=\empty,
+  legend style={font=\scriptsize, at={(0.97,0.97)}, anchor=north east}]
+\addplot[structure, thick, domain=0:30, samples=60] {2.1*exp(-x/6)+0.08};
+\addlegendentry{trên tập học}
+\addplot[black, thick, dashed, domain=0:30, samples=60] {1.9*exp(-x/6)+0.45+0.022*x};
+\addlegendentry{trên validation}
+\draw[neutral, densely dotted] (axis cs:16,0) -- (axis cs:16,1.2);
+\node[font=\scriptsize, anchor=south] at (axis cs:16,1.2) {checkpoint tốt nhất};
+\end{axis}
+\end{tikzpicture}
+\par{\scriptsize Hình minh họa, không vẽ từ số liệu thật.}
+
+\vspace{4pt}
+Sau mỗi epoch, ghi loss tập học, loss validation và metric vào một danh sách rồi vẽ lại.
+\column{0.50\textwidth}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.7cm}}
+\toprule
+Quan sát & Thử \\
+\midrule
+Cả hai cùng cao (underfit) & tăng \code{lr}, thêm epoch, mở thêm lớp, mạng lớn hơn \\
+Tập học giảm, validation tăng lại (overfit) & augmentation, \code{weight\_decay}, Dropout, mạng pretrained, đóng băng nhiều lớp hơn \\
+Nhảy lung tung hoặc \code{nan} & giảm \code{lr}, thêm warmup \\
+Loss validation thấp hơn tập học & hay gặp khi có augmentation và Dropout. Chênh quá nhiều thì tìm ảnh trùng giữa hai tập \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Gợi ý: thấy gì trong bài ảnh thì thử kỹ thuật nào?}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.03}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{4.5cm}}
+\toprule
+Dấu hiệu & Thử & Có thể không giúp khi \\
+\midrule
+Chỉ có vài trăm đến vài nghìn ảnh & mạng pretrained, trích đặc trưng & đề cấm trọng số pretrained \\
+Tập học tốt, validation kém & thêm augmentation, tăng \code{weight\_decay} & phép biến đổi làm đổi nhãn \\
+Các lớp chỉ khác nhau ở chi tiết nhỏ & tăng cỡ ảnh: 128, 224, 320 & ảnh gốc vốn nhỏ, không đủ thời gian chạy \\
+Lớp ít mẫu bị đoán kém & trọng số trong loss & metric là accuracy \\
+Nhiều ảnh của cùng một người, một vật & chia validation theo nhóm & mỗi nhóm chỉ có một ảnh \\
+Ảnh test mờ hơn, tối hơn train & thêm phép làm mờ, đổi độ sáng khi học & test khác ở loại vật, không ở cách chụp \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{1pt}
+\textbf{Cách thử:} không kỹ thuật nào tốt cho mọi bài, nên để validation quyết định.
+\begin{enumerate}\small
+  \item Mỗi lần đổi một thứ, giữ nguyên tập validation và seed
+  \item Giữ lại khi mức tăng lớn hơn độ lệch giữa hai lần chạy khác seed. Nếu không thì bỏ, thử ý khác
+\end{enumerate}
 \end{frame}
