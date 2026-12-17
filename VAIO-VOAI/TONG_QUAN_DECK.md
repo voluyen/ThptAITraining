@@ -13,7 +13,7 @@ Các nguồn khác:
 | Buổi | Chủ đề | Deck | Số frame trong các phần |
 | --- | --- | --- | --- |
 | 1 | Dữ liệu bảng: từ dữ liệu thô đến file nộp | Đã dạy | 43 |
-| 2 | Dữ liệu bảng: đặc trưng, boosting, ensemble | Đã chỉnh theo khung mới | 46 |
+| 2 | Dữ liệu bảng: đặc trưng, boosting, ensemble | Đã chỉnh theo khung mới | 51 |
 | 3 | Ảnh với PyTorch | Đã chỉnh theo khung mới | 49 |
 | 4 | Văn bản và âm thanh | Đã chỉnh theo khung mới | 48 |
 | 5 | Tìm kiếm, tác tử, suy luận xác suất | Chưa có deck, đã có phần để dành ở `Buoi04` | – |
@@ -34,6 +34,8 @@ Dùng bảng này để tránh dạy trùng hoặc dùng một khái niệm trư
 | F1, ngưỡng, `class_weight`, chỉ số theo nhóm | B1 `part2`, `part5` | B2 `part1`; F1 nhiều lớp ở B4 `part4` |
 | Log-target | B1 `part3` | |
 | Target encoding, ghép bảng phụ | B2 `part3` | Đặc trưng theo khách hàng ở B3 `part1` |
+| Thống kê theo nhóm (nhiều chỉ số), ghép cặp cột chữ, bảng gợi ý kỹ thuật nên thử | B2 `part3` | |
+| Ngày và số nhiều định dạng, cột hằng, cột trùng, cột lộ đáp án | B2 `part2` | |
 | Boosting, early stopping | B2 `part4` | |
 | K-means, PCA | B2 `part5` | Phân cụm ảnh ở B3 `part7` |
 | Dự đoán out-of-fold, trộn, stacking | B2 `part6` | Trộn mô hình văn bản ở B4 `part4`, `part9` |
@@ -73,18 +75,18 @@ Mục tiêu: sửa dữ liệu bẩn, tạo đặc trưng (kể cả từ bảng
 | --- | --- | --- |
 | `part0_mo_dau.tex` | 2 | Mục tiêu, các kỹ thuật mới |
 | `part1_chua_bai.tex` | 2 | CO₂: ba cách chia; đọc bảng sai số theo nhóm |
-| `part2_bo_sung_buoi1.tex` | 2 | Sửa dữ liệu bẩn; giá trị chỉ có ở test, giá trị hiếm |
-| `part3_dac_trung.tex` | 6 | Tỷ lệ, tương tác, thống kê theo nhóm; tách số, ngày tháng, danh sách; ghép bảng phụ; target encoding trong fold |
+| `part2_bo_sung_buoi1.tex` | 4 | Sửa dữ liệu bẩn; ngày và số nhiều định dạng; cột hằng, cột trùng, cột đáng ngờ; giá trị chỉ có ở test, giá trị hiếm |
+| `part3_dac_trung.tex` | 10 | Tỷ lệ, tương tác, tần suất (tính từ một bảng nguồn chung); thống kê theo nhóm nhiều chỉ số; tách số, ngày tháng, danh sách; ghép bảng phụ; target encoding trong fold; ghép cặp cột chữ; số ô thiếu, thứ hạng, làm tròn, chia khoảng; bảng gợi ý kỹ thuật nên thử |
 | `part4_boosting.tex` | 6 | So với Random Forest, bốn thư viện, cột phân loại gốc, early stopping, thứ tự chỉnh tham số |
-| `part5_cum_pca.tex` | 6 | Khoảng cách tới tâm cụm, chuẩn hóa, PCA, đặt vào Pipeline, so CV, permutation importance |
-| `part6_ensemble.tex` | 6 | OOF, chọn mô hình khác loại, khi nào trộn có lợi, trọng số, stacking |
+| `part5_cum_pca.tex` | 4 | Khoảng cách tới tâm cụm, PCA, đặt vào Pipeline, permutation importance |
+| `part6_ensemble.tex` | 7 | OOF, chọn mô hình khác loại (có ExtraTrees), khi nào trộn có lợi, trọng số, OOF nhiều lớp, stacking |
 | `part7_luyen_tap.tex` | 7 | Cổng Nitro, ba bài luyện tập, cột văn bản trong bảng, log thí nghiệm |
 | `part8_chien_luoc_nop.tex` | 3 | Bảng xếp hạng công khai, trình tự nộp, xem dòng sai nhiều nhất |
 | `part9_tu_hoc.tex` | 6 | `run_cv`, lag và rolling, OJIA, adversarial validation; giao bài, tổng kết |
 
 - **Luyện tập (Nitro):** AutoValue (bài chính), Code Blue Protocol, The Golden Card of the Codru.
 - **Tự học:** `run_cv`, lag/rolling cho CO₂, OJIA Credit Score, adversarial validation.
-- **Để dành (`slides/de_danh/`):** `van_ban_cho_buoi4.tex` (9 frame, nguồn để soạn Buổi 4), `phan_cum_doc_them.tex` (4 frame, đọc thêm: elbow, silhouette, GMM, DBSCAN).
+- **Để dành (`slides/de_danh/`):** `van_ban_cho_buoi4.tex` (9 frame, nguồn để soạn Buổi 4), `phan_cum_doc_them.tex` (4 frame, đọc thêm: elbow, silhouette, GMM, DBSCAN), `chuan_hoa_so_cv_cum_pca.tex` (2 frame rút khỏi `part5`: ví dụ chuẩn hóa, bảng so CV).
 
 ## Buổi 3 – Ảnh với PyTorch
 
@@ -151,6 +153,7 @@ Dòng mới nhất ở trên. Mỗi dòng ghi đổi gì và vì sao. Chi tiết
 
 | Ngày | Buổi | Thay đổi | Lý do |
 | --- | --- | --- | --- |
+| 17/12/2026 | 2 | Thêm 7 frame: ngày và số nhiều định dạng, cột thừa, thống kê theo nhóm, ghép cặp cột chữ, số ô thiếu và thứ hạng, bảng gợi ý, OOF nhiều lớp. Sửa hàm mẫu để train và test dùng chung thống kê nhóm. Rút K-means/PCA từ 6 còn 4 frame | Học viên có thêm kỹ thuật để tự thử theo từng bài; cách cũ cho cùng một nhóm hai giá trị khác nhau |
 | 17/12/2026 | 2, 3, 4 | Ghi chú giáo viên: đổi "khung 6 buổi" thành "khung 7 buổi". Slide không đổi | Khung đã thêm Buổi 7 |
 | 17/12/2026 | Chung | Cập nhật tình trạng Buổi 3–4 trong khung, đường dẫn trong `Buoi01/README.md`, dòng chú thích đầu các file `de_danh/`. Slide không đổi | Các chỗ này còn theo bản cũ |
 | 17/12/2026 | Chung | Tạo file tổng quan này | Sửa và rà soát không phải đọc lại mọi deck |

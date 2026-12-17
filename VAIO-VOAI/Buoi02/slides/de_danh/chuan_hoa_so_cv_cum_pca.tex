@@ -1,0 +1,67 @@
+% Hai frame bỏ khỏi part5_cum_pca.tex (Buổi 2) ngày 17/12/2026 để dành chỗ cho các kỹ thuật tạo đặc trưng,
+% không biên dịch trong main.tex.
+
+\begin{frame}{Chuẩn hóa trước khi dùng K-means và PCA}
+\begin{columns}[T]
+\column{0.50\textwidth}
+Hai người, đo bằng hai cột:
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & Thu nhập (đồng/tháng) & Tuổi \\
+\midrule
+An & 10\,000\,000 & 20 \\
+Bình & 10\,050\,000 & 60 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Khoảng cách là $\sqrt{50\,000^2 + 40^2} \approx 50\,000$. Con số này gần như chỉ do thu nhập, còn 40 tuổi chênh lệch không có ảnh hưởng.
+\column{0.46\textwidth}
+\code{StandardScaler} trừ trung bình rồi chia độ lệch chuẩn của từng cột:
+\[
+z = \frac{x - \bar{x}}{s}
+\]
+\begin{itemize}
+  \item Sau chuẩn hóa, mọi cột có trung bình 0, độ lệch chuẩn 1 và đóng góp ngang nhau vào khoảng cách
+  \item Với PCA cũng vậy. Nếu không chuẩn hóa, thành phần đầu gần như là cột có đơn vị lớn nhất
+  \item Cột lệch nhiều như thu nhập, giá thì lấy \code{log1p} trước
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{So điểm CV có và không có đặc trưng mới}
+\begin{columns}[T]
+\column{0.50\textwidth}
+Giữ nguyên mô hình và \code{cv}, chỉ thêm hoặc bỏ đặc trưng mới. Điền bảng này trong log thí nghiệm:
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Thí nghiệm & CV trung bình & Fold tốt hơn gốc \\
+\midrule
+gốc & \dots & \\
++ PCA 5 & \dots & \dots/5 \\
++ K-means 8 & \dots & \dots/5 \\
++ cả hai & \dots & \dots/5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Đặc trưng cụm và PCA không phải lúc nào cũng có ích, nhất là khi mô hình chính là boosting.
+\column{0.46\textwidth}
+\textbf{Khi nào giữ một thay đổi?}
+\begin{itemize}
+  \item Điểm trung bình tốt lên
+  \item Ít nhất 4 trên 5 fold cùng tốt lên
+\end{itemize}
+So từng fold với nhau vì các fold vốn khó dễ khác nhau.
+
+\vspace{4pt}
+\textbf{Lỗi thường gặp}
+\begin{itemize}
+  \item Fit \code{KMeans} hoặc \code{PCA} trên toàn bộ train trước khi chia CV
+  \item Quên chuẩn hóa
+  \item Đưa cột id hoặc cột nhãn vào K-means
+\end{itemize}
+\end{columns}
+\end{frame}

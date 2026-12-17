@@ -14,7 +14,8 @@ def run_cv(model, X, y, X_test, folds,
                do mô hình chưa học dòng đó dự đoán
     pred_test: trung bình dự đoán X_test của các fold
     diem_fold: list điểm metric từng fold
-    proba:     True -> dùng predict_proba[:, 1]
+    proba:     True -> dùng predict_proba: lấy cột 1
+               nếu hai lớp, đủ K cột nếu nhiều lớp
     """
 \end{minted}
 Lưu cả hai loại dự đoán để dùng lại ở Buổi 6:
@@ -51,6 +52,7 @@ g = df.groupby("nhom")
 df["x_lag1"] = g["x"].shift(1)
 
 # rolling: trung bình 4 bước trước đó
+# (transform trả về một giá trị cho mỗi dòng)
 df["x_tb4"] = g["x"].transform(
     lambda s: s.shift(1).rolling(
         4, min_periods=1).mean())
@@ -86,6 +88,7 @@ df["y_lag"] = g["y"].shift(h)
   \item Sửa dữ liệu bẩn: số dạng chuỗi, giá trị vô lý
   \item Chia validation theo nhóm: \code{GroupKFold}, \code{StratifiedGroupKFold}
   \item Đặc trưng tổng hợp theo nhóm: \code{groupby().agg()} rồi \code{merge}
+  \item OOF và trộn xác suất cho ba lớp
   \item Gradient boosting với cột phân loại gốc
   \item Ensemble
 \end{itemize}

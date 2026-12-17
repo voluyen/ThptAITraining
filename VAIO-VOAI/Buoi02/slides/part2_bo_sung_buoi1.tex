@@ -38,6 +38,90 @@ df.loc[vo_ly, "tuoi"] = np.nan
 \end{columns}
 \end{frame}
 
+\begin{frame}[fragile]{Ngày và số viết theo nhiều định dạng}
+\small
+\begin{columns}[T]
+\column{0.57\textwidth}
+\begin{minted}{python}
+# 1. ngày: đọc lần lượt từng định dạng
+s = df["ngay"]
+d = pd.to_datetime(s, format="%Y-%m-%d",
+                   errors="coerce")
+d = d.fillna(pd.to_datetime(s, format="%d/%m/%Y",
+                            errors="coerce"))
+print(s[d.isna() & s.notna()].unique()[:20])
+
+# 2. số kiểu Việt Nam, châu Âu: "1.200,50"
+so = (df["gia"].str.replace(".", "", regex=False)
+               .str.replace(",", ".", regex=False))
+df["gia"] = pd.to_numeric(so, errors="coerce")
+
+# 3. khoảng giá trị: "5-10" -> 7.5
+df["tb"] = (df["khoang"].str.extract(r"(\d+)-(\d+)")
+              .astype(float).mean(axis=1))
+
+# 4. ký hiệu thiếu: khai báo ngay khi đọc file
+df = pd.read_csv(f, na_values=["?", "-", "không rõ"])
+\end{minted}
+\column{0.39\textwidth}
+\textbf{Vì sao cần ghi rõ định dạng?}
+\begin{center}
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+Ô gốc & Không ghi & Ghi rõ \\
+\midrule
+\code{2024-01-15} & 15/1/2024 & 15/1/2024 \\
+\code{15/01/2024} & \code{NaT} & 15/1/2024 \\
+\code{03/04/2024} & \code{NaT} & 3/4/2024 \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\footnotesize \code{NaT}: ô ngày bị thiếu. Không ghi định dạng thì pandas 2 đoán theo ô đầu tiên rồi áp dụng cho cả cột.}
+\begin{itemize}\footnotesize
+  \item Dòng \code{print} cho xem các ô chưa đọc được
+  \item \code{03/04}: ngày hay tháng đứng trước? Tìm ô có số lớn hơn 12 để biết
+  \item Dấu chấm là phần nghìn hay thập phân? Xem vài chục ô trước khi đổi
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Cột hằng, cột trùng, cột đáng ngờ}
+\small
+\begin{columns}[T]
+\column{0.57\textwidth}
+\begin{minted}{python}
+# 1. cột hằng: chỉ có một giá trị
+hang_so = [c for c in X
+           if X[c].nunique(dropna=False) <= 1]
+
+# 2. cột trùng hoàn toàn với một cột khác
+trung = X.columns[X.T.duplicated()].tolist()
+
+bo = list(set(hang_so + trung))
+X, X_test = X.drop(columns=bo), X_test.drop(columns=bo)
+
+# 3. mỗi cột số tự đoán nhãn tốt đến đâu?
+cay = DecisionTreeRegressor(max_depth=4)
+diem = {c: cross_val_score(cay, X[[c]].fillna(-1), y,
+                           cv=cv, scoring="r2").mean()
+        for c in X.select_dtypes("number")}
+pd.Series(diem).sort_values(ascending=False).head(10)
+\end{minted}
+\column{0.39\textwidth}
+\begin{itemize}
+  \item Cột hằng và cột trùng không thêm thông tin. Bỏ đi cho gọn và chạy nhanh hơn
+  \item Một cột đứng riêng mà $R^2$ gần 1 thì nhiều khả năng chứa sẵn đáp án, ví dụ cột \code{gia\_sau\_thue} khi cần đoán \code{gia}
+\end{itemize}
+\textbf{Gặp cột đáng ngờ, tự hỏi:}
+\begin{enumerate}
+  \item Cột này có trong test không?
+  \item Ở test, giá trị có được điền và phân phối có giống train không?
+\end{enumerate}
+Nếu câu trả lời là không thì bỏ cột đó, vì điểm CV sẽ cao hơn nhiều so với điểm test.
+\end{columns}
+\end{frame}
+
 \begin{frame}[fragile]{Giá trị chỉ có ở test và giá trị hiếm}
 \begin{minted}{python}
 OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=10)

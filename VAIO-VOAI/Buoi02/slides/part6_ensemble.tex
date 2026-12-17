@@ -49,11 +49,12 @@ Mô hình & Lớp trong sklearn & Lưu ý \\
 Tuyến tính & \code{Ridge}, \code{Lasso}, \code{LogisticRegression} & chạy nhanh; chỉnh \code{alpha} hoặc \code{C} \\
 SVM & \code{SVR}, \code{SVC} & chậm khi quá khoảng 10\,000 dòng; muốn \code{SVC} trả về xác suất thì bọc trong \code{CalibratedClassifierCV} \\
 MLP & \code{MLPRegressor}, \code{MLPClassifier} & đặt \code{early\_stopping=True}; kết quả thay đổi theo seed \\
+ExtraTrees & \code{ExtraTreesRegressor}, \code{ExtraTreesClassifier} & giống Random Forest nhưng ngưỡng cắt chọn ngẫu nhiên; chạy nhanh, sai khác boosting \\
 \bottomrule
 \end{tabular}
 \end{center}
 \begin{itemize}
-  \item Cả ba nhóm đều cần điền thiếu, one-hot và chuẩn hóa. Đặt các bước này trong \code{Pipeline}
+  \item Ba nhóm đầu cần điền thiếu, one-hot và chuẩn hóa. ExtraTrees cần điền thiếu và mã hóa cột chữ, không cần chuẩn hóa. Đặt các bước này trong \code{Pipeline}
   \item Hồi quy: mô hình tuyến tính và MLP có thể đoán ra ngoài khoảng nhãn. Cắt lại bằng \code{np.clip} theo min, max của nhãn train
 \end{itemize}
 \end{frame}
@@ -129,6 +130,54 @@ nop = T @ r.x
 \end{columns}
 \end{frame}
 
+\begin{frame}[fragile]{OOF và trộn khi có từ ba lớp}
+\small
+\begin{columns}[T]
+\column{0.57\textwidth}
+\begin{minted}{python}
+lop = np.unique(y)                # ví dụ [-1, 0, 1]
+K = len(lop)
+
+def oof_nhieu_lop(model):
+    oof = np.zeros((len(X), K))        # K cột xác suất
+    pred_test = np.zeros((len(X_test), K))
+    for hoc, val in cv.split(X, y):    # StratifiedKFold
+        m = clone(model).fit(X.iloc[hoc], y.iloc[hoc])
+        oof[val] = m.predict_proba(X.iloc[val])
+        pred_test += m.predict_proba(X_test) / cv.n_splits
+    return oof, pred_test
+
+def diem(p):              # p: n dòng, K cột xác suất
+    return f1_score(y, lop[p.argmax(axis=1)],
+                    average="macro")
+
+s, w = max((diem(w*oof_A + (1-w)*oof_B), w)
+           for w in np.linspace(0, 1, 21))
+nop = lop[(w*test_A + (1-w)*test_B).argmax(axis=1)]
+\end{minted}
+\column{0.39\textwidth}
+\textbf{Ví dụ một dòng}, trộn đều hai mô hình
+\begin{center}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Lớp & $-1$ & 0 & 1 & Đoán \\
+\midrule
+A & 0,50 & 0,40 & 0,10 & $-1$ \\
+B & 0,10 & 0,60 & 0,30 & 0 \\
+Trộn & 0,30 & 0,50 & 0,20 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\footnotesize
+  \item Trộn xác suất rồi mới lấy \code{argmax}
+  \item \code{argmax} trả về vị trí cột, \code{lop[...]} đổi vị trí về nhãn
+  \item \code{StratifiedKFold} giữ đủ các lớp trong mỗi fold, nên \code{predict\_proba} có đủ $K$ cột
+  \item XGBoost cần nhãn 0, 1, \dots, $K-1$: đổi bằng \code{LabelEncoder}
+\end{itemize}
+\end{columns}
+\end{frame}
+
 \begin{frame}[fragile]{Stacking}
 \small
 \begin{columns}[T]
@@ -148,7 +197,7 @@ print(rmse(y, p))
 meta.fit(A, y)             # A: các cột OOF
 nop = meta.predict(T)      # T: các cột test
 \end{minted}
-{\small Phân loại: thay bằng \code{LogisticRegression}, các cột của \code{A} là xác suất OOF.}
+{\small Phân loại: thay bằng \code{LogisticRegression}, các cột của \code{A} là xác suất OOF. Nhiều lớp: \code{A = np.hstack([oof\_A, oof\_B])}.}
 \column{0.42\textwidth}
 \textbf{Dữ liệu học} (số minh họa)
 \begin{center}

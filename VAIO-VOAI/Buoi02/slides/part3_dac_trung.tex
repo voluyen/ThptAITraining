@@ -5,13 +5,14 @@
 \begin{center}
 \footnotesize
 \renewcommand{\arraystretch}{1.1}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{5.0cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{5.9cm}}
 \toprule
 Loại & Ví dụ & Khi nào có ích \\
 \midrule
 Tỷ lệ & giá / diện tích, like / (like + dislike) & hai cột chỉ có nghĩa khi đặt cạnh nhau \\
 Tương tác & tuổi $\times$ số năm dùng & ảnh hưởng của cột này phụ thuộc cột kia \\
 Thống kê theo nhóm & số dặm trung bình của cùng hãng xe & cần so một dòng với các dòng cùng nhóm \\
+Ghép cặp cột chữ & hãng + kiểu thân thành ``Toyota\_SUV'' & hai cột chữ đi cùng nhau có ý nghĩa riêng \\
 Tần suất & số lần một giá trị xuất hiện & cột chữ có rất nhiều giá trị khác nhau \\
 Tách từ chuỗi & ``3.5L V6'' thành 3,5 và 6 & số nằm trong cột chữ \\
 Ngày tháng & năm, tháng, thứ, khoảng cách hai ngày & có cột ngày \\
@@ -26,22 +27,71 @@ Ghép bảng phụ & tổng tiền giao dịch của mỗi khách & đề cho nh
 
 \begin{frame}[fragile]{Tỷ lệ, tương tác, thống kê theo nhóm, tần suất}
 \begin{minted}{python}
-def them_dac_trung(df):
+def them_dac_trung(df, nguon):          # nguon: bảng dùng để tính thống kê
     df = df.copy()
     df["ty_le"]     = df["a"] / (df["b"] + 1)         # +1: tránh chia cho 0
     df["tuong_tac"] = df["a"] * df["c"]
     # thống kê theo nhóm: mỗi dòng nhận trung bình của nhóm mình
-    df["tb_a_nhom"] = df.groupby("nhom")["a"].transform("mean")
+    df["tb_a_nhom"] = df["nhom"].map(nguon.groupby("nhom")["a"].mean())
     df["lech_nhom"] = df["a"] - df["tb_a_nhom"]       # cao hay thấp hơn trung bình nhóm
-    # tần suất: giá trị này xuất hiện bao nhiêu lần
-    df["tan_suat"]  = df["nhom"].map(df["nhom"].value_counts())
+    # tần suất: giá trị này chiếm bao nhiêu phần trong nguon
+    df["tan_suat"]  = df["nhom"].map(nguon["nhom"].value_counts(normalize=True))
     return df
+
+train_moi, test_moi = them_dac_trung(train, train), them_dac_trung(test, train)
 \end{minted}
 \begin{itemize}
-  \item \code{transform("mean")} trả về một giá trị cho mỗi dòng của \code{df}, còn \code{agg} trả về một dòng cho mỗi nhóm
+  \item Train và test dùng chung một \code{nguon}, nên cùng một nhóm luôn nhận cùng một giá trị. Tính riêng trên từng bảng thì hãng A có thể nhận 50 ở train và 62 ở test
+  \item Nhóm chỉ có ở test nhận \code{NaN}. Nếu đề cho dùng test không nhãn, có thể lấy \code{nguon = pd.concat([train, test])}
   \item Thống kê trên cột đặc trưng không làm lộ nhãn. Thống kê trên nhãn, ví dụ giá trung bình theo hãng, phải tính trong từng fold bằng target encoding
-  \item Tần suất phụ thuộc số dòng. Train và test khác cỡ thì dùng tỷ lệ: \code{value\_counts(normalize=True)}
 \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Thống kê theo nhóm: không chỉ có trung bình}
+\small
+\begin{columns}[T]
+\column{0.57\textwidth}
+\begin{minted}{python}
+def thong_ke_nhom(d, nguon, khoa, cot):
+    g = nguon.groupby(khoa)[cot]
+    tk = g.agg(["mean", "std", "min", "max", "nunique"])
+    tk["q25"] = g.quantile(0.25)
+    tk["q75"] = g.quantile(0.75)
+    ten = cot + "_theo_" + "_".join(khoa) + "_"
+    return d.join(tk.add_prefix(ten), on=khoa)
+
+goc = train.copy()
+for khoa in (["hang"], ["hang", "nam"]):
+    train = thong_ke_nhom(train, goc, khoa, "km")
+    test  = thong_ke_nhom(test,  goc, khoa, "km")
+
+# lệch bao nhiêu lần độ lệch chuẩn so với nhóm
+for d in (train, test):
+    d["km_z"] = ((d["km"] - d["km_theo_hang_mean"])
+                 / (d["km_theo_hang_std"] + 1e-9))
+\end{minted}
+\column{0.39\textwidth}
+\textbf{Ví dụ:} cùng trung bình 60 nghìn km
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+Hãng & \code{mean} & \code{std} & \code{min} & \code{max} \\
+\midrule
+A: 55, 60, 65 & 60 & 5 & 55 & 65 \\
+B: 10, 60, 110 & 60 & 50 & 10 & 110 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Cây xét từng dòng nên không tự tính được các số này
+  \item Nhóm theo một cột, rồi thử nhóm theo hai cột
+\end{itemize}
+\textbf{Nên thử khi} có cột chữ gom được nhiều dòng (hãng, thành phố, khách hàng).
+
+\textbf{Ít có ích khi} mỗi nhóm chỉ vài dòng: \code{std}, \code{min}, \code{max} dao động mạnh, nhóm một dòng có \code{std} là \code{NaN}.
+\end{columns}
 \end{frame}
 
 \begin{frame}[fragile]{Tách số từ chuỗi, ngày tháng, cột danh sách}
@@ -185,4 +235,121 @@ cross_val_score(model, X, y, cv=cv, scoring="neg_root_mean_squared_error")
   \item \code{fit\_transform} tự chia phần học thành nhiều phần như sơ đồ, nên đặt \code{TargetEncoder} trong \code{Pipeline} là an toàn
   \item \code{fit(X, y).transform(X)} không chia như vậy. Đừng gọi kiểu này trên dữ liệu dùng để học
 \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Ghép cặp cột chữ}
+\small
+\begin{columns}[T]
+\column{0.57\textwidth}
+\begin{minted}{python}
+from itertools import combinations
+
+cot_ghep = ["hang", "kieu_than", "nhien_lieu"]
+cot_moi = []
+for a, b in combinations(cot_ghep, 2):     # 3 cặp
+    ten = f"{a}__{b}"
+    for d in (X, X_test):
+        d[ten] = (d[a].astype(str) + "_"
+                  + d[b].astype(str))
+    cot_moi.append(ten)
+
+# cột mới có nhiều giá trị: dùng target encoding
+te = ColumnTransformer(
+    [("te", TargetEncoder(random_state=SEED),
+      cot_chu + cot_moi)],
+    remainder="passthrough")
+model = make_pipeline(te,
+    HistGradientBoostingRegressor(random_state=SEED))
+\end{minted}
+\column{0.39\textwidth}
+\textbf{Ví dụ} (giá trung bình, số minh họa)
+\begin{center}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+ & Sedan & SUV \\
+\midrule
+Hãng A & 20 & 45 \\
+Hãng B & 30 & 32 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Từ sedan sang SUV, giá hãng A tăng 25 còn hãng B chỉ tăng 2. Giá trị ghép \code{A\_SUV} nói thẳng điều này.
+
+\textbf{Nên thử khi} hai cột cùng tả một đối tượng và mỗi cặp vẫn có nhiều dòng.
+
+\textbf{Ít có ích khi} phần lớn cặp chỉ có vài dòng, hoặc khi dùng CatBoost (đã tự ghép cột phân loại).
+
+10 cột cho tới 45 cặp, nên ghép vài cột quan trọng trước.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Số ô thiếu, thứ hạng, làm tròn, chia khoảng}
+\small
+\begin{columns}[T]
+\column{0.53\textwidth}
+\begin{minted}{python}
+for d in (X, X_test):
+    # 1. số ô thiếu của dòng (tính trước khi điền)
+    d["so_o_thieu"] = d[cot_goc].isna().sum(axis=1)
+    # 2. thứ hạng trong nhóm, từ 0 đến 1
+    d["km_hang"] = (d.groupby("nam")["km"]
+                     .rank(pct=True))
+    # 3. làm tròn tới 10 000
+    d["km_tron"] = (d["km"] / 10_000).round()
+    # 4. chữ số cuối
+    d["so_cuoi"] = d["ma_so"] % 10
+
+# 5. chia 10 khoảng đông bằng nhau, biên lấy từ train
+_, bien = pd.qcut(X["km"], 10, retbins=True,
+                  duplicates="drop")
+bien[0], bien[-1] = -np.inf, np.inf
+for d in (X, X_test):
+    d["km_khoang"] = pd.cut(d["km"], bien,
+                            labels=False)
+\end{minted}
+\column{0.43\textwidth}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{4.0cm}}
+\toprule
+Kỹ thuật & Nên thử khi \\
+\midrule
+Số ô thiếu & việc bỏ trống có lý do \\
+Thứ hạng & ý nghĩa phụ thuộc nhóm: 80\,000 km là nhiều với xe 2023, ít với xe 2010 \\
+Làm tròn & cần một cột số để nhóm hoặc ghép cặp \\
+Chữ số cuối & dữ liệu do máy sinh, mã có quy luật \\
+Chia khoảng & mô hình tuyến tính, quan hệ với nhãn không thẳng \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\footnotesize Thứ hạng tính riêng trên từng bảng, \code{pct=True} giữ train và test cùng thang 0 đến 1. Cây đã tự cắt cột số nên chia khoảng thường không giúp boosting.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Gợi ý: thấy gì trong dữ liệu thì thử kỹ thuật nào?}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+Dấu hiệu & Thử & Có thể không giúp khi \\
+\midrule
+Hai cột số liên quan nhau & tỷ lệ, hiệu, tích & mẫu số gần 0, hai cột gần như trùng \\
+Cột chữ gom được nhiều dòng & thống kê theo nhóm, độ lệch, thứ hạng & mỗi nhóm chỉ vài dòng \\
+Cột chữ có hàng trăm giá trị & target encoding, tần suất & phần lớn giá trị chỉ có một dòng \\
+Hai cột chữ cùng tả một đối tượng & ghép cặp rồi target encoding & cặp quá hiếm, hoặc đang dùng CatBoost \\
+Nhiều ô thiếu & số ô thiếu mỗi dòng, cột cờ thiếu & ô thiếu rải ngẫu nhiên \\
+Có cột ngày & năm, tháng, thứ, số ngày đã qua & test nằm ở năm chưa có trong train \\
+Đề cho thêm file & gộp theo khóa rồi \code{merge} & ít khóa khớp với train \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{1pt}
+\textbf{Cách thử:} không kỹ thuật nào tốt cho mọi bài, nên để CV quyết định.
+\begin{enumerate}\small
+  \item Thêm từng nhóm đặc trưng một, giữ nguyên mô hình, \code{cv} và seed
+  \item Giữ lại khi điểm trung bình và ít nhất 4 trên 5 fold cùng tốt lên. Nếu không thì bỏ, thử ý khác
+\end{enumerate}
 \end{frame}

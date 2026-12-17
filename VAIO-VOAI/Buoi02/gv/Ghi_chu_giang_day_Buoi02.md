@@ -2,23 +2,25 @@
 
 Lịch trình, thời lượng và mốc thời gian dưới đây **không** đưa vào slide hay tài liệu của học viên.
 
-Slide: `slides/main.pdf` (49 trang theo số ở chân trang, không tính trang mục lục đầu mỗi phần). Biên dịch: `slides/build.sh`. Sơ đồ: `slides/diagrams/ve_so_do.py` sinh HTML, `xuat_pdf.py` xuất PDF (cần Chrome và mạng để tải font).
+Slide: `slides/main.pdf` (54 trang theo số ở chân trang, không tính trang mục lục đầu mỗi phần). Biên dịch: `slides/build.sh`. Sơ đồ: `slides/diagrams/ve_so_do.py` sinh HTML, `xuat_pdf.py` xuất PDF (cần Chrome và mạng để tải font).
 
-Phần văn bản và phân cụm của bản 4 buổi nằm ở `slides/de_danh/`: `van_ban_cho_buoi4.tex` dùng cho Buổi 4, `phan_cum_doc_them.tex` là phần đọc thêm.
+Phần văn bản và phân cụm của bản 4 buổi nằm ở `slides/de_danh/`: `van_ban_cho_buoi4.tex` dùng cho Buổi 4, `phan_cum_doc_them.tex` là phần đọc thêm. `chuan_hoa_so_cv_cum_pca.tex` gồm hai frame rút khỏi phần K-means/PCA (ví dụ chuẩn hóa, bảng so CV).
 
 ## Lịch buổi học (3 giờ online, theo khung 7 buổi)
 
 | Thời lượng | Hoạt động | Slide |
 | --- | --- | --- |
 | 5 phút | Mục tiêu, các kỹ thuật mới | 3–4 |
-| 25 phút | Chữa CO₂ và bảng sai số theo nhóm; bổ sung Buổi 1: dữ liệu bẩn, giá trị lạ và hiếm | 5–8 |
-| 45 phút | Live-code: tạo đặc trưng, ghép bảng, target encoding, boosting, cột phân loại gốc, early stopping, thứ tự chỉnh tham số | 9–20 |
-| 15 phút | Live-code: K-means + PCA làm đặc trưng, permutation importance | 21–26 |
-| 20 phút | Live-code: OOF, trộn mô hình khác loại, trọng số, stacking | 27–32 |
-| 55 phút | Học viên làm AutoValue, ai xong làm Code Blue Protocol và The Golden Card of the Codru; tắt AI và internet trừ cổng nộp | 33–39 |
-| 15 phút | Chiến lược nộp, phân tích lỗi, kiến thức tự học, giao bài | 40–48 |
+| 25 phút | Chữa CO₂ và bảng sai số theo nhóm; bổ sung Buổi 1: dữ liệu bẩn, ngày và số nhiều định dạng, cột thừa, giá trị lạ và hiếm | 5–10 |
+| 50 phút | Giới thiệu kỹ thuật và code: tạo đặc trưng, thống kê theo nhóm, ghép bảng, target encoding, ghép cặp cột chữ, bảng gợi ý; boosting, cột phân loại gốc, early stopping, thứ tự chỉnh tham số | 11–26 |
+| 10 phút | K-means + PCA làm đặc trưng, permutation importance | 27–30 |
+| 20 phút | Live-code: OOF, trộn mô hình khác loại, trọng số, bài nhiều lớp, stacking | 31–37 |
+| 55 phút | Học viên làm AutoValue, ai xong làm Code Blue Protocol và The Golden Card of the Codru; tắt AI và internet trừ cổng nộp | 38–44 |
+| 15 phút | Chiến lược nộp, phân tích lỗi, kiến thức tự học, giao bài | 45–53 |
 
-Slide 37 (TF-IDF cho cột văn bản) chỉ cần cho Code Blue Protocol vì văn bản dời sang Buổi 4. Bỏ qua nếu không ai làm tới bài này.
+Các kỹ thuật tạo đặc trưng chỉ giới thiệu ý tưởng và code. Không kỹ thuật nào chắc chắn tăng điểm, nên để học viên tự chọn vài kỹ thuật theo bảng gợi ý ở slide 20, thử trên bài luyện tập và ghi vào log. Nếu thiếu thời gian, lướt nhanh slide 9, 19 và 36.
+
+Slide 42 (TF-IDF cho cột văn bản) chỉ cần cho Code Blue Protocol vì văn bản dời sang Buổi 4. Bỏ qua nếu không ai làm tới bài này.
 
 ## Bài luyện tập trên Nitro AI Judge
 
@@ -42,19 +44,23 @@ Slide 5 (CO₂): `HistGradientBoostingRegressor(max_iter=300, random_state=2026)
 
 Slide 6: ví dụ SE là số minh họa (recall 0,4; n = 25 và 400), không lấy từ dữ liệu.
 
-Slide 18: đường cong early stopping là hình minh họa, đã ghi rõ trên slide.
+Slide 8: cột "Không ghi" kiểm bằng pandas 2.3.3 với ba ô theo đúng thứ tự trên slide, `errors="coerce"`.
 
-Slide 13: ví dụ target encoding: (50·40 + 2·30)/52 = 39,6; (1·90 + 2·30)/3 = 50.
+Slide 13 và 18: bảng hãng A, B là số minh họa.
 
-Slide 23 (PCA): 20 cột số của `Buoi01/data/yield_estimation/train.csv`, điền thiếu trung vị, StandardScaler; tích lũy phương sai: 5 thành phần 0,507; 10 thành phần 0,754; 16 thành phần 0,951.
+Slide 24: đường cong early stopping là hình minh họa, đã ghi rõ trên slide.
 
-Slide 37: đã chạy thử – `ColumnTransformer` với `["text"]` cho ma trận 1 dòng.
+Slide 16: ví dụ target encoding: (50·40 + 2·30)/52 = 39,6; (1·90 + 2·30)/3 = 50.
 
-Slide 30 (khi nào trộn có lợi): tính từ công thức trên slide với σ_A = 1, σ_B = 1,2; w tốt nhất = (σ_B² − ρσ_Aσ_B) / (σ_A² + σ_B² − 2ρσ_Aσ_B), cắt về tối đa 1.
+Slide 28 (PCA): 20 cột số của `Buoi01/data/yield_estimation/train.csv`, điền thiếu trung vị, StandardScaler; tích lũy phương sai: 5 thành phần 0,507; 10 thành phần 0,754; 16 thành phần 0,951.
 
-Slide 32 (stacking): bảng OOF là số minh họa, đã ghi rõ trên slide.
+Slide 42: đã chạy thử – `ColumnTransformer` với `["text"]` cho ma trận 1 dòng.
 
-Quy tắc "ít nhất 4/5 fold cùng tốt lên" (slide 25, 39, 48) thay cho quy tắc cũ (phải tốt hơn độ lệch giữa các fold). Các fold khó dễ khác nhau nên độ lệch giữa các fold thường lớn hơn nhiều so với mức cải thiện; so theo từng fold công bằng hơn.
+Slide 34 (khi nào trộn có lợi): tính từ công thức trên slide với σ_A = 1, σ_B = 1,2; w tốt nhất = (σ_B² − ρσ_Aσ_B) / (σ_A² + σ_B² − 2ρσ_Aσ_B), cắt về tối đa 1.
+
+Slide 37 (stacking): bảng OOF là số minh họa, đã ghi rõ trên slide.
+
+Quy tắc "ít nhất 4/5 fold cùng tốt lên" (slide 20, 44, 53) thay cho quy tắc cũ (phải tốt hơn độ lệch giữa các fold). Các fold khó dễ khác nhau nên độ lệch giữa các fold thường lớn hơn nhiều so với mức cải thiện; so theo từng fold công bằng hơn.
 
 ### Số liệu của phần để dành (`slides/de_danh/`)
 

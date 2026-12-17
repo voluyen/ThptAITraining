@@ -20,6 +20,9 @@
 \end{tikzpicture}
 
 {\scriptsize Dấu $\times$ là tâm cụm, $k=3$.}
+
+\vspace{4pt}
+\textbf{Chuẩn hóa trước.} Nếu không, cột có số lớn (thu nhập) lấn át cột có số nhỏ (tuổi) khi tính khoảng cách.
 \column{0.54\textwidth}
 K-means gom các dòng giống nhau thành $k$ cụm mà không dùng nhãn:
 \begin{enumerate}
@@ -29,44 +32,16 @@ K-means gom các dòng giống nhau thành $k$ cụm mà không dùng nhãn:
   \item Lặp lại bước 2 và 3 đến khi tâm không đổi
 \end{enumerate}
 \textbf{Làm đặc trưng:} thêm $k$ cột, mỗi cột là khoảng cách tới một tâm.
-\begin{itemize}
-  \item Kết quả phụ thuộc tâm ban đầu. \code{n\_init=10} chạy 10 lần và giữ lần tốt nhất
+\begin{itemize}\footnotesize
+  \item \code{n\_init=10}: chạy 10 lần với tâm ban đầu khác nhau, giữ lần tốt nhất
   \item Chọn $k$ theo điểm CV của mô hình cuối, ví dụ thử 4, 8, 16
   \item Số thứ tự cụm chỉ là tên gọi. Muốn dùng nó thì one-hot
 \end{itemize}
 \end{columns}
 \end{frame}
 
-\begin{frame}{Chuẩn hóa trước khi dùng K-means và PCA}
-\begin{columns}[T]
-\column{0.50\textwidth}
-Hai người, đo bằng hai cột:
-\begin{center}
-\small
-\begin{tabular}{lcc}
-\toprule
- & Thu nhập (đồng/tháng) & Tuổi \\
-\midrule
-An & 10\,000\,000 & 20 \\
-Bình & 10\,050\,000 & 60 \\
-\bottomrule
-\end{tabular}
-\end{center}
-Khoảng cách là $\sqrt{50\,000^2 + 40^2} \approx 50\,000$. Con số này gần như chỉ do thu nhập, còn 40 tuổi chênh lệch không có ảnh hưởng.
-\column{0.46\textwidth}
-\code{StandardScaler} trừ trung bình rồi chia độ lệch chuẩn của từng cột:
-\[
-z = \frac{x - \bar{x}}{s}
-\]
-\begin{itemize}
-  \item Sau chuẩn hóa, mọi cột có trung bình 0, độ lệch chuẩn 1 và đóng góp ngang nhau vào khoảng cách
-  \item Với PCA cũng vậy. Nếu không chuẩn hóa, thành phần đầu gần như là cột có đơn vị lớn nhất
-  \item Cột lệch nhiều như thu nhập, giá thì lấy \code{log1p} trước
-\end{itemize}
-\end{columns}
-\end{frame}
-
 \begin{frame}{PCA: tóm nhiều cột thành vài cột}
+\small
 \begin{columns}[T]
 \column{0.50\textwidth}
 \begin{tikzpicture}
@@ -87,14 +62,15 @@ PCA tìm các hướng mà dữ liệu trải rộng nhất. Mỗi thành phần
   \item \code{explained\_variance\_ratio\_}: phần phương sai mỗi thành phần giữ được
   \item \code{PCA(n\_components=0.95)}: tự chọn số thành phần đủ giữ 95\%
   \item Dữ liệu Yield cần tới 16 trên 20 thành phần để giữ 95\%, tức là các cột ít trùng lặp nhau
-  \item Khi làm đặc trưng, thêm vài thành phần đầu bên cạnh cột gốc và vẫn giữ cột gốc
+  \item Chuẩn hóa trước, nếu không thành phần đầu gần như là cột có đơn vị lớn nhất
+  \item Khi làm đặc trưng, thêm vài thành phần đầu và vẫn giữ cột gốc
 \end{itemize}
 \end{columns}
 \end{frame}
 
 \begin{frame}[fragile]{Đặt K-means và PCA vào Pipeline}
 \begin{center}
-\includegraphics[width=0.66\textwidth]{pipeline_cum}
+\includegraphics[width=0.60\textwidth]{pipeline_cum}
 \end{center}
 \vspace{-6pt}
 \begin{minted}{python}
@@ -108,43 +84,7 @@ cum = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
                      KMeans(n_clusters=8, n_init=10, random_state=SEED)))
 model = make_pipeline(cum, HistGradientBoostingRegressor(random_state=SEED))
 \end{minted}
-{\footnotesize Trong \code{make\_union}, \code{KMeans} trả về $k$ cột khoảng cách tới từng tâm. \code{FunctionTransformer()} giữ nguyên cột gốc. \code{PCA} và \code{KMeans} báo lỗi khi gặp \code{NaN} nên phải điền thiếu trước.}
-\end{frame}
-
-\begin{frame}{So điểm CV có và không có đặc trưng mới}
-\begin{columns}[T]
-\column{0.50\textwidth}
-Giữ nguyên mô hình và \code{cv}, chỉ thêm hoặc bỏ đặc trưng mới. Điền bảng này trong log thí nghiệm:
-\begin{center}
-\small
-\begin{tabular}{lcc}
-\toprule
-Thí nghiệm & CV trung bình & Fold tốt hơn gốc \\
-\midrule
-gốc & \dots & \\
-+ PCA 5 & \dots & \dots/5 \\
-+ K-means 8 & \dots & \dots/5 \\
-+ cả hai & \dots & \dots/5 \\
-\bottomrule
-\end{tabular}
-\end{center}
-Đặc trưng cụm và PCA không phải lúc nào cũng có ích, nhất là khi mô hình chính là boosting.
-\column{0.46\textwidth}
-\textbf{Khi nào giữ một thay đổi?}
-\begin{itemize}
-  \item Điểm trung bình tốt lên
-  \item Ít nhất 4 trên 5 fold cùng tốt lên
-\end{itemize}
-So từng fold với nhau vì các fold vốn khó dễ khác nhau.
-
-\vspace{4pt}
-\textbf{Lỗi thường gặp}
-\begin{itemize}
-  \item Fit \code{KMeans} hoặc \code{PCA} trên toàn bộ train trước khi chia CV
-  \item Quên chuẩn hóa
-  \item Đưa cột id hoặc cột nhãn vào K-means
-\end{itemize}
-\end{columns}
+{\footnotesize Trong \code{make\_union}, \code{KMeans} trả về $k$ cột khoảng cách tới từng tâm. \code{FunctionTransformer()} giữ nguyên cột gốc. \code{PCA} và \code{KMeans} báo lỗi khi gặp \code{NaN} nên phải điền thiếu trước. Chúng không phải lúc nào cũng giúp boosting, nên so CV có và không có.}
 \end{frame}
 
 \begin{frame}[fragile]{Permutation importance}
