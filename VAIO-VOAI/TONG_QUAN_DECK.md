@@ -13,7 +13,7 @@ Các nguồn khác:
 | Buổi | Chủ đề | Deck | Số frame trong các phần |
 | --- | --- | --- | --- |
 | 1 | Dữ liệu bảng: từ dữ liệu thô đến file nộp | Đã dạy | 43 |
-| 2 | Dữ liệu bảng: đặc trưng, boosting, ensemble | Đã chỉnh theo khung mới | 53 |
+| 2 | Dữ liệu bảng: đặc trưng, boosting, ensemble | Đã chỉnh theo khung mới | 52 |
 | 3 | Ảnh với PyTorch | Đã chỉnh theo khung mới | 54 |
 | 4 | Văn bản và âm thanh | Đã chỉnh theo khung mới | 48 |
 | 5 | Tìm kiếm, tác tử, suy luận xác suất | Chưa có deck, đã có phần để dành ở `Buoi04` | – |
@@ -76,16 +76,16 @@ Mục tiêu: sửa dữ liệu bẩn, tạo đặc trưng (kể cả từ bảng
 | --- | --- | --- |
 | `part0_mo_dau.tex` | 2 | Mục tiêu, các kỹ thuật mới |
 | `part2_bo_sung_buoi1.tex` | 4 | Sửa dữ liệu bẩn; ngày và số nhiều định dạng; cột hằng, cột trùng, cột đáng ngờ; giá trị chỉ có ở test, giá trị hiếm |
-| `part3_dac_trung.tex` | 12 | Hình vẽ tỷ lệ và so với nhóm, hình so sánh one-hot, ordinal, target encoding; tỷ lệ, tương tác, tần suất (tính từ một bảng nguồn chung); thống kê theo nhóm nhiều chỉ số; tách số, ngày tháng, danh sách; ghép bảng phụ; target encoding trong fold; ghép cặp cột chữ; số ô thiếu, thứ hạng, làm tròn, chia khoảng; bảng gợi ý kỹ thuật nên thử |
+| `part3_dac_trung.tex` | 12 | Bảng ví dụ tỷ lệ và so với nhóm, hình so sánh one-hot, ordinal, target encoding; tỷ lệ, tương tác, tần suất (tính từ một bảng nguồn chung); thống kê theo nhóm nhiều chỉ số; tách số, ngày tháng, danh sách; ghép bảng phụ; target encoding trong fold; ghép cặp cột chữ; số ô thiếu, thứ hạng, làm tròn, chia khoảng; bảng gợi ý kỹ thuật nên thử |
 | `part4_boosting.tex` | 8 | So với Random Forest, hình boosting qua từng cây, bốn thư viện, cột phân loại gốc, early stopping, thứ tự chỉnh tham số, permutation importance |
 | `part6_ensemble.tex` | 12 | Hình bốn cách kết hợp (bagging, boosting, voting/blending, stacking), voting hard và soft, hình dữ liệu qua hai tầng stacking; OOF, chọn mô hình khác loại (có ExtraTrees), khi nào blending có lợi (hình phần sai bù trừ, không công thức), trọng số, OOF nhiều lớp, stacking và meta-model; ví dụ bốn bài giải nhất (IEEE-CIS, RecSys 2020, hai cuộc Kaggle Playground 2025) và hình vẽ hai ý tưởng |
 | `part7_luyen_tap.tex` | 7 | Cổng Nitro, ba bài luyện tập, cột văn bản trong bảng, log thí nghiệm |
 | `part8_chien_luoc_nop.tex` | 3 | Bảng xếp hạng công khai, trình tự nộp, xem dòng sai nhiều nhất |
-| `part9_tu_hoc.tex` | 5 | `run_cv`, lag và rolling, OJIA; giao bài, tổng kết |
+| `part9_tu_hoc.tex` | 4 | `run_cv`, lag và rolling, OJIA; tổng kết |
 
 - **Luyện tập (Nitro):** AutoValue (2 sao), Code Blue Protocol (3), The Golden Card of the Codru (4).
 - **Tự học:** `run_cv`, lag/rolling cho CO₂, OJIA Credit Score.
-- **Để dành (`slides/de_danh/`):** `van_ban_cho_buoi4.tex` (9 frame, nguồn để soạn Buổi 4), `phan_cum_doc_them.tex` (4 frame, đọc thêm: elbow, silhouette, GMM, DBSCAN), `chuan_hoa_so_cv_cum_pca.tex` (2 frame: ví dụ chuẩn hóa, bảng so CV), `kmeans_pca_lam_dac_trung.tex` (3 frame: khoảng cách tới tâm cụm, PCA, đặt vào Pipeline), `chua_bai_co2_sai_so_nhom.tex` (2 frame: kết quả ba cách chia CO₂, đọc bảng sai số theo nhóm), `adversarial_validation.tex` (1 frame: mô hình phân biệt train với test).
+- **Để dành (`slides/de_danh/`):** `van_ban_cho_buoi4.tex` (9 frame, nguồn để soạn Buổi 4), `phan_cum_doc_them.tex` (4 frame, đọc thêm: elbow, silhouette, GMM, DBSCAN), `chuan_hoa_so_cv_cum_pca.tex` (2 frame: ví dụ chuẩn hóa, bảng so CV), `kmeans_pca_lam_dac_trung.tex` (3 frame: khoảng cách tới tâm cụm, PCA, đặt vào Pipeline), `chua_bai_co2_sai_so_nhom.tex` (2 frame: kết quả ba cách chia CO₂, đọc bảng sai số theo nhóm), `adversarial_validation.tex` (1 frame: mô hình phân biệt train với test), `bai_tu_hoc.tex` (1 frame: danh sách bài tự học).
 
 ## Buổi 3 – Ảnh với PyTorch
 
@@ -152,6 +152,9 @@ Dòng mới nhất ở trên. Mỗi dòng ghi đổi gì và vì sao. Chi tiết
 
 | Ngày | Buổi | Thay đổi | Lý do |
 | --- | --- | --- | --- |
+| 17/12/2026 | 2 | Bỏ slide 54 (danh sách bài tự học), chuyển vào `de_danh/`; deck còn 55 slide. Khung không đổi, giáo viên giao bài theo khung | Theo yêu cầu người dùng |
+| 17/12/2026 | 2 | Slide 11: bỏ gợi ý gộp test vào bảng nguồn khi tính thống kê nhóm; ghi rõ chỉ tính từ train | Gộp test thì không còn đánh giá đúng khả năng tổng quát hóa, và trái với lỗi rò rỉ đã dạy ở Buổi 1 |
+| 17/12/2026 | 2 | Slide 7: bỏ đoạn chạy cây tính R² cho từng cột, thay bằng câu hỏi suy luận "lúc dự đoán đã biết giá trị này chưa?" và so cột đó ở train với test. Slide 8: nói rõ cách đổi hãng hiếm thành "khác". Slide 9, 13: ví dụ tách số dễ hiểu hơn. Slide 10: thay hai hình bằng hai bảng số nhỏ. Số trang không đổi | Khi thi, tự suy luận nhanh hơn chạy mô hình từng cột; ví dụ và hình cũ khó hiểu |
 | 17/12/2026 | 2 | Bỏ frame adversarial validation (slide 54) và bài tự học đi kèm, chuyển vào `de_danh/`; deck còn 56 slide. Khung 7 buổi sửa theo | Không cần thiết: lọc kỹ rò rỉ và so CV với điểm công khai là đủ cho đa số bài |
 | 17/12/2026 | 2 | Thêm glyph (biểu tượng nhỏ trong ô) vào các sơ đồ ở slide 4, 17, 21, 28–31, 37, 40, 48; slide 21 thêm cột phần sai nhỏ dần, slide 30 thêm thanh xác suất. Bộ glyph chung: `slides/diagrams/glyph.py`, sinh ra `slides/glyphs.tex`. `xuat_pdf.py` chạy được cả trên Linux | Ô sơ đồ chỉ có chữ, khó nhận ra nhanh ô nào là dữ liệu, mô hình hay cách kết hợp |
 | 17/12/2026 | 2, 3, 4 | Buổi 2 thêm 3 frame hình ensemble (slide 29, 30, 37). Cả ba buổi: link đề bài Nitro bấm được (`\linkde`, `\baitap`, `\nitro`), kể cả tên bài ở slide mục tiêu và danh sách bài | Cần hình cho voting, stacking, meta-model; link cũ chỉ là chữ |

@@ -14,7 +14,7 @@ Tương tác & tuổi $\times$ số năm dùng & ảnh hưởng của cột này
 Thống kê theo nhóm & số dặm trung bình của cùng hãng xe & cần so một dòng với các dòng cùng nhóm \\
 Ghép cặp cột chữ & hãng + kiểu thân thành ``Toyota\_SUV'' & hai cột chữ đi cùng nhau có ý nghĩa riêng \\
 Tần suất & số lần một giá trị xuất hiện & cột chữ có rất nhiều giá trị khác nhau \\
-Tách từ chuỗi & ``3.5L V6'' thành 3,5 và 6 & số nằm trong cột chữ \\
+Tách từ chuỗi & ``75 m²'' thành số 75 & số nằm lẫn với chữ \\
 Ngày tháng & năm, tháng, thứ, khoảng cách hai ngày & có cột ngày \\
 Cột danh sách & ``Action,Indie'' thành 2 cột 0/1 & một ô chứa nhiều giá trị \\
 Ghép bảng phụ & tổng tiền giao dịch của mỗi khách & đề cho nhiều file \\
@@ -27,52 +27,51 @@ Ghép bảng phụ & tổng tiền giao dịch của mỗi khách & đề cho nh
 
 \begin{frame}{Vì sao tính sẵn tỷ lệ và so với nhóm?}
 \small
+Mỗi lần cắt, cây chỉ hỏi về \textbf{một cột}, ví dụ ``giá > 5 tỷ?''. Cần so hai cột thì tính sẵn một cột mới (tô vàng).
 \begin{columns}[T]
 \column{0.49\textwidth}
-\textbf{Tỷ lệ:} nhãn phụ thuộc giá / diện tích
+\textbf{Tỷ lệ:} nhà này đắt hay rẻ?
 \begin{center}
-\begin{tikzpicture}
-\begin{axis}[width=6.0cm, height=4.5cm, xmin=0, xmax=10, ymin=0, ymax=10, xtick=\empty, ytick=\empty,
-  xlabel={diện tích}, ylabel={giá}, label style={font=\scriptsize}]
-\addplot[only marks, mark=*, mark size=1.6pt, structure] coordinates {(6.4,8.7)(3.6,8.5)(1.0,8.1)(3.2,4.8)(6.4,9.5)(1.3,5.4)(5.0,8.9)(1.1,2.7)(3.3,8.6)(5.4,8.3)(6.5,7.4)(1.8,5.7)(5.4,8.5)(4.1,6.1)(1.5,4.3)(2.1,8.3)};
-\addplot[only marks, mark=square*, mark size=1.5pt, orange!85!black] coordinates {(7.7,2.9)(7.9,5.0)(9.6,7.8)(6.3,1.4)(6.4,5.4)(5.3,3.1)(7.0,2.7)(4.2,1.0)(8.1,2.3)(3.8,2.3)(8.0,4.3)(9.4,6.1)(6.8,2.3)(4.8,3.1)(4.5,1.8)(9.3,2.8)};
-\addplot[black, thick] coordinates {(0,1.25)(1.25,1.25)(1.25,2.5)(2.5,2.5)(2.5,3.75)(3.75,3.75)(3.75,5)(5,5)(5,6.25)(6.25,6.25)(6.25,7.5)(7.5,7.5)(7.5,8.75)(8.75,8.75)(8.75,10)};
-\end{axis}
-\end{tikzpicture}
-
-\begin{tikzpicture}[font=\scriptsize]
-\draw[neutral,->] (0,0) -- (5,0) node[right] {tỷ lệ};
-\foreach \x in {0.4,0.75,1.0,1.35,1.6,1.95} \fill[orange!85!black] (\x-0.05,-0.05) rectangle +(0.1,0.1);
-\foreach \x in {2.9,3.2,3.5,3.9,4.2,4.6} \fill[structure] (\x,0) circle (1.6pt);
-\draw[thick] (2.4,-0.22) -- (2.4,0.22) node[above] {một lần cắt};
-\end{tikzpicture}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrr>{\columncolor{markbg}}rl}
+\toprule
+Nhà & Giá & Diện tích & Giá / m² & Nhãn \\
+\midrule
+A & 3 tỷ & 30 m² & 100 triệu & đắt \\
+B & 3 tỷ & 100 m² & 30 triệu & rẻ \\
+C & 10 tỷ & 100 m² & 100 triệu & đắt \\
+D & 10 tỷ & 250 m² & 40 triệu & rẻ \\
+\bottomrule
+\end{tabular}
 \end{center}
-{\footnotesize Cây chỉ cắt ngang hoặc dọc nên phải đi bậc thang. Có cột tỷ lệ thì một lần cắt là đủ.}
+\begin{itemize}
+  \item Chỉ nhìn giá: A, B bằng nhau mà khác nhãn
+  \item Chỉ nhìn diện tích: B, C cũng vậy
+  \item Có giá / m²: hỏi ``> 70 triệu?'' là tách đúng cả bốn nhà
+\end{itemize}
 \column{0.49\textwidth}
-\textbf{So với nhóm:} cùng 80 nghìn km
+\textbf{So với nhóm:} xe này chạy nhiều hay ít?
 \begin{center}
-\begin{tikzpicture}[font=\scriptsize, x=0.027cm]
-\foreach \y/\t in {2.0/Xe 2023, 0.6/Xe 2010} {
-  \draw[neutral] (0,\y) -- (205,\y);
-  \node[anchor=south west, font=\scriptsize\bfseries] at (-3,\y+0.28) {\t};
-}
-\foreach \v in {12,20,28,35} \fill[structure] (\v,2.0) circle (2pt);
-\foreach \v in {125,150,165,190} \fill[structure] (\v,0.6) circle (2pt);
-\fill[orange!85!black] (80,2.0) circle (2.8pt) (80,0.6) circle (2.8pt);
-\draw[dashed, orange!85!black] (80,-0.1) -- (80,3.0) node[above] {80};
-\draw[thick] (35,1.82) -- (35,2.18) (142,0.42) -- (142,0.78);
-\node[anchor=north] at (35,1.84) {TB 35};
-\node[anchor=north] at (142,0.44) {TB 142};
-\draw[->, thick] (37,2.3) -- (78,2.3) node[midway, above] {$+45$};
-\draw[->, thick] (140,0.9) -- (82,0.9) node[midway, above] {$-62$};
-\foreach \v in {0,100,200} \node[neutral, anchor=north] at (\v,-0.1) {\v};
-\node[neutral, anchor=north] at (50,-0.1) {nghìn km};
-\end{tikzpicture}
-\end{center}
-{\footnotesize Cột km gốc coi hai xe như nhau. Cột ``lệch so với trung bình nhóm'' cho thấy một xe chạy rất nhiều, một xe chạy ít so với các xe cùng năm.}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrr>{\columncolor{markbg}}rl}
+\toprule
+Xe & Đã chạy & TB cùng đời & Lệch & Kết luận \\
+\midrule
+Đời 2023 & 80 & 35 & $+45$ & chạy nhiều \\
+Đời 2010 & 80 & 142 & $-62$ & chạy ít \\
+\bottomrule
+\end{tabular}
 
-\vspace{4pt}
-{\scriptsize Số minh họa.}
+\vspace{2pt}
+{\scriptsize Đơn vị: nghìn km. TB: trung bình các xe cùng đời. Số minh họa.}
+\end{center}
+\begin{itemize}
+  \item Chỉ nhìn cột ``đã chạy'': hai xe giống hệt nhau
+  \item Nhưng 80 nghìn km là nhiều với xe mới, là ít với xe cũ
+  \item Lệch = số km của xe $-$ trung bình nhóm: dương là chạy nhiều, âm là chạy ít
+\end{itemize}
 \end{columns}
 \end{frame}
 
@@ -93,7 +92,7 @@ train_moi, test_moi = them_dac_trung(train, train), them_dac_trung(test, train)
 \end{minted}
 \begin{itemize}
   \item Train và test dùng chung một \code{nguon}, nên cùng một nhóm luôn nhận cùng một giá trị. Tính riêng trên từng bảng thì hãng A có thể nhận 50 ở train và 62 ở test
-  \item Nhóm chỉ có ở test nhận \code{NaN}. Nếu đề cho dùng test không nhãn, có thể lấy \code{nguon = pd.concat([train, test])}
+  \item \code{nguon} luôn là train, \textbf{không} gộp test vào: test đóng vai dữ liệu mới chưa từng thấy. Nhóm chỉ có ở test nhận \code{NaN}, xử lý như ô thiếu
   \item Thống kê trên cột đặc trưng không làm lộ nhãn. Thống kê trên nhãn, ví dụ giá trung bình theo hãng, phải tính trong từng fold bằng target encoding
 \end{itemize}
 \end{frame}
@@ -151,7 +150,7 @@ B: 10, 60, 110 & 60 & 50 & 10 & 110 \\
 \begin{columns}[T]
 \column{0.55\textwidth}
 \begin{minted}{python}
-# 1. số nằm trong chữ: "3.5L V6 24V"
+# 1. "3.5L V6 24V" (động cơ 3,5 lít) -> 3.5
 df["dung_tich"] = (df["engine"]
     .str.extract(r"(\d+\.\d+)L")[0].astype(float))
 # "12,500 mi" -> 12500

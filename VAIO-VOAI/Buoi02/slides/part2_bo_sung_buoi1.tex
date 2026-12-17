@@ -101,24 +101,38 @@ trung = X.columns[X.T.duplicated()].tolist()
 bo = list(set(hang_so + trung))
 X, X_test = X.drop(columns=bo), X_test.drop(columns=bo)
 
-# 3. mỗi cột số tự đoán nhãn tốt đến đâu?
-cay = DecisionTreeRegressor(max_depth=4)
-diem = {c: cross_val_score(cay, X[[c]].fillna(-1), y,
-                           cv=cv, scoring="r2").mean()
-        for c in X.select_dtypes("number")}
-pd.Series(diem).sort_values(ascending=False).head(10)
+# 3. cột chỉ có ở train: bình thường chỉ còn cột nhãn
+print(set(train.columns) - set(test.columns))
+
+# 4. xem riêng cột đáng ngờ ở hai bảng
+for d in (train, test):
+    print(d["gia_sau_thue"].isna().mean())   # tỷ lệ thiếu
+    print(d["gia_sau_thue"].describe())
 \end{minted}
+Cột hằng và cột trùng không thêm thông tin, bỏ đi cho gọn và chạy nhanh hơn.
 \column{0.39\textwidth}
+\textbf{Cột đáng ngờ} có thể chứa sẵn đáp án. Đọc tên cột, mô tả đề và tự hỏi: \textbf{lúc dự đoán, đã biết giá trị này chưa?}
+
+\textbf{Ví dụ:} đoán \code{gia} nhà
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lll}
+\toprule
+Cột & Đã biết chưa? &  \\
+\midrule
+\code{dien\_tich} & rồi & dùng \\
+\code{gia\_sau\_thue} & chưa, tính từ giá & nghi \\
+\code{ngay\_tra\_du} & chưa, có sau khi bán & nghi \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Bỏ cột đáng ngờ} nếu ở test cột đó:
 \begin{itemize}
-  \item Cột hằng và cột trùng không thêm thông tin. Bỏ đi cho gọn và chạy nhanh hơn
-  \item Một cột đứng riêng mà $R^2$ gần 1 thì nhiều khả năng chứa sẵn đáp án, ví dụ cột \code{gia\_sau\_thue} khi cần đoán \code{gia}
+  \item không có, hoặc gần như trống hết
+  \item khác hẳn train, ví dụ toàn số 0
 \end{itemize}
-\textbf{Gặp cột đáng ngờ, tự hỏi:}
-\begin{enumerate}
-  \item Cột này có trong test không?
-  \item Ở test, giá trị có được điền và phân phối có giống train không?
-\end{enumerate}
-Nếu câu trả lời là không thì bỏ cột đó, vì điểm CV sẽ cao hơn nhiều so với điểm test.
+Giữ lại thì CV cao nhưng điểm test thấp.
 \end{columns}
 \end{frame}
 
@@ -151,10 +165,10 @@ Z (chỉ có ở test) & 0 & 0 & 1 \\
 \end{itemize}
 \end{columns}
 \vspace{4pt}
-\textbf{Gộp bằng pandas} khi không dùng one-hot, với danh sách giữ lại lấy từ train:
+\textbf{Không dùng one-hot?} Tự đổi tên các hãng hiếm thành ``khác''. Ở ví dụ trên, A và B giữ nguyên; C, D, Z thành ``khác'':
 \begin{minted}{python}
-dem = train["hang"].value_counts()
-giu = dem[dem >= 10].index
+dem = train["hang"].value_counts()      # đếm số dòng của mỗi hãng trong train
+giu = dem[dem >= 10].index              # các hãng đủ 10 dòng: A, B
 for d in (train, test):
     d["hang"] = d["hang"].where(d["hang"].isin(giu), "khác")
 \end{minted}

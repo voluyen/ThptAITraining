@@ -2,9 +2,9 @@
 
 Lịch trình, thời lượng và mốc thời gian dưới đây **không** đưa vào slide hay tài liệu của học viên.
 
-Slide: `slides/main.pdf` (56 trang theo số ở chân trang, không tính trang mục lục đầu mỗi phần). Biên dịch: `slides/build.sh`. Sơ đồ: `slides/diagrams/ve_so_do.py` sinh HTML, `xuat_pdf.py` xuất PDF (cần Chrome và mạng để tải font).
+Slide: `slides/main.pdf` (55 trang theo số ở chân trang, không tính trang mục lục đầu mỗi phần). Biên dịch: `slides/build.sh`. Sơ đồ: `slides/diagrams/ve_so_do.py` sinh HTML, `xuat_pdf.py` xuất PDF (cần Chrome và mạng để tải font).
 
-Phần văn bản và phân cụm của bản 4 buổi nằm ở `slides/de_danh/`: `van_ban_cho_buoi4.tex` dùng cho Buổi 4, `phan_cum_doc_them.tex` là phần đọc thêm. `chuan_hoa_so_cv_cum_pca.tex` gồm hai frame rút khỏi phần K-means/PCA (ví dụ chuẩn hóa, bảng so CV). `kmeans_pca_lam_dac_trung.tex` gồm ba frame K-means và PCA làm đặc trưng, đã bỏ khỏi buổi này. `chua_bai_co2_sai_so_nhom.tex` gồm hai frame chữa bài tự học Buổi 1.
+Phần văn bản và phân cụm của bản 4 buổi nằm ở `slides/de_danh/`: `van_ban_cho_buoi4.tex` dùng cho Buổi 4, `phan_cum_doc_them.tex` là phần đọc thêm. `chuan_hoa_so_cv_cum_pca.tex` gồm hai frame rút khỏi phần K-means/PCA (ví dụ chuẩn hóa, bảng so CV). `kmeans_pca_lam_dac_trung.tex` gồm ba frame K-means và PCA làm đặc trưng, đã bỏ khỏi buổi này. `chua_bai_co2_sai_so_nhom.tex` gồm hai frame chữa bài tự học Buổi 1. `bai_tu_hoc.tex` là trang danh sách bài tự học đã bỏ khỏi slide; giáo viên giao bài theo mục Tự học của Buổi 2 trong khung.
 
 ## Lịch buổi học (3 giờ online, theo khung 7 buổi)
 
@@ -15,7 +15,7 @@ Phần văn bản và phân cụm của bản 4 buổi nằm ở `slides/de_danh
 | 60 phút | Giới thiệu kỹ thuật và code: tạo đặc trưng, thống kê theo nhóm, ghép bảng, target encoding, ghép cặp cột chữ, bảng gợi ý; boosting, cột phân loại gốc, early stopping, thứ tự chỉnh tham số; permutation importance | 9–28 |
 | 20 phút | Live-code: hình bốn cách ensemble, voting, OOF, blending mô hình khác loại, trọng số, bài nhiều lớp, stacking; ví dụ các đội giải nhất | 29–40 |
 | 60 phút | Học viên làm bài theo độ khó tăng dần: AutoValue (2 sao), Code Blue Protocol (3 sao), The Golden Card of the Codru (4 sao); tắt AI và internet trừ cổng nộp | 41–47 |
-| 15 phút | Chiến lược nộp, phân tích lỗi, kiến thức tự học, giao bài | 48–55 |
+| 15 phút | Chiến lược nộp, phân tích lỗi, kiến thức tự học, giao bài | 48–54 |
 
 Các kỹ thuật tạo đặc trưng chỉ giới thiệu ý tưởng và code. Không kỹ thuật nào chắc chắn tăng điểm, nên để học viên tự chọn vài kỹ thuật theo bảng gợi ý ở slide 20, thử trên bài luyện tập và ghi vào log. Nếu thiếu thời gian, lướt nhanh slide 7, 19 và 36.
 
@@ -51,6 +51,8 @@ Slide chỉ nêu lý thuyết và kỹ thuật liên quan, **không** hướng d
 
 ## Số liệu trên slide
 
+Slide 7 (cột đáng ngờ): nhận ra bằng suy luận từ tên cột và mô tả đề, không chạy mô hình cho từng cột. `gia_sau_thue`, `ngay_tra_du` là ví dụ tự đặt. Cột đáng ngờ nhưng ở test vẫn có đủ giá trị, giống train, thì vẫn dùng được.
+
 Slide 6: cột "Không ghi" kiểm bằng pandas 2.3.3 với ba ô theo đúng thứ tự trên slide, `errors="coerce"`.
 
 Slide 12 và 18: bảng hãng A, B là số minh họa.
@@ -75,7 +77,7 @@ Slide 39 (các đội giải nhất): đã đối chiếu với trang gốc ngà
 
 Hình minh họa, mỗi hình chỉ cần 30 giây đến 1 phút:
 
-- Slide 10 (tỷ lệ, so với nhóm), 28 (xáo cột), 52 (lag, rolling): số minh họa. Slide 10: trung bình 35 và 142 đã tính cả xe 80 nghìn km.
+- Slide 10 (tỷ lệ, so với nhóm), 28 (xáo cột), 52 (lag, rolling): số minh họa. Slide 10 dùng hai bảng số thay cho hình. Cho học viên tự che cột tô vàng rồi thử đoán nhãn: chỉ nhìn giá hoặc chỉ nhìn diện tích đều không đoán được.
 - Slide 16 (ba cách mã hóa): trung bình chung 32, m = 2; A = (84 + 64)/4 = 37, B = (20 + 64)/3 = 28, C = (56 + 64)/4 = 30. Bảng tính trên toàn bộ dòng cho dễ nhìn; nhắc học viên rằng khi làm bài, mã của mỗi dòng phải tính từ các fold khác.
 - Slide 22 (boosting qua từng cây): tính bằng `slides/diagrams/so_lieu_hinh_boosting.py`, 40 điểm mô phỏng, RMSE trên 2000 điểm mới là 1,67; 1,12; 0,90; 1,09 sau 1, 3, 10, 300 cây.
 
@@ -88,7 +90,7 @@ Slide 40 (hình vẽ): bảng giao dịch là số minh họa tự đặt. Cách
 - Playground là cuộc thi luyện tập hằng tháng của Kaggle, dữ liệu tổng hợp. Làm tròn và tách chữ số hợp với loại dữ liệu này, đừng kỳ vọng ở dữ liệu thật. Hai bài giải chạy trên GPU; trong phòng thi 5 giờ chỉ nên thử vài nhóm đặc trưng và 3–5 mô hình.
 - Pargent và cộng sự, Computational Statistics 2022: lasso, random forest, gradient boosting, k-NN, SVM.
 
-Quy tắc "ít nhất 4/5 fold cùng tốt lên" (slide 20, 47, 55) thay cho quy tắc cũ (phải tốt hơn độ lệch giữa các fold). Các fold khó dễ khác nhau nên độ lệch giữa các fold thường lớn hơn nhiều so với mức cải thiện; so theo từng fold công bằng hơn.
+Quy tắc "ít nhất 4/5 fold cùng tốt lên" (slide 20, 47, 54) thay cho quy tắc cũ (phải tốt hơn độ lệch giữa các fold). Các fold khó dễ khác nhau nên độ lệch giữa các fold thường lớn hơn nhiều so với mức cải thiện; so theo từng fold công bằng hơn.
 
 ### Số liệu của phần để dành (`slides/de_danh/`)
 
